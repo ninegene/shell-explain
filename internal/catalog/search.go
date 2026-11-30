@@ -187,3 +187,32 @@ func fuzzyScore(term, text string) int {
 func isWordRune(r rune) bool {
 	return r >= 'a' && r <= 'z' || r >= '0' && r <= '9' || r > 127
 }
+
+// FuzzyPositions returns the rune indexes of text (lower case) that match term
+// the way FuzzyExamples scores it: the first substring match, or else the
+// leftmost in-order letters inside the window fuzzyScore allows. It returns nil
+// when term does not match.
+func FuzzyPositions(term, text string) []int {
+	tr, xr := []rune(term), []rune(text)
+	if len(tr) == 0 {
+		return nil
+	}
+	if i := strings.Index(text, term); i >= 0 {
+		start := len([]rune(text[:i]))
+		pos := make([]int, len(tr))
+		for k := range pos {
+			pos[k] = start + k
+		}
+		return pos
+	}
+	var pos []int
+	for i, r := range xr {
+		if len(pos) < len(tr) && r == tr[len(pos)] {
+			pos = append(pos, i)
+		}
+	}
+	if len(pos) < len(tr) || pos[len(pos)-1]-pos[0]+1 > 2*len(tr)+2 {
+		return nil
+	}
+	return pos
+}

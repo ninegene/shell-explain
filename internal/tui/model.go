@@ -5,11 +5,13 @@ package tui
 
 import (
 	"fmt"
+	"regexp"
+	"slices"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"charm.land/bubbles/v2/textinput"
-	"charm.land/bubbles/v2/viewport"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 
@@ -24,7 +26,9 @@ type Env struct {
 	// Select chooses the documentation for a command; it must not start processes.
 	Select func(e *catalog.Entry) (detect.Selection, error)
 	// Copy returns the command that puts text on the clipboard.
-	Copy  func(text string) tea.Cmd
+	Copy func(text string) tea.Cmd
+	// Open returns the command that opens a web link in the browser.
+	Open  func(url string) tea.Cmd
 	Color bool
 	Query string
 }
@@ -40,13 +44,24 @@ type clearStatusMsg struct{ seq int }
 type Model struct {
 	env   Env
 	input textinput.Model
-	ref   viewport.Model
 
 	width, height int
 	hits          []catalog.ExampleHit
 	cursor        int
 	showRef       bool
 	refID         string
+	refLines      []string // rendered reference, one entry per screen line
+	refPlain      []string // the same lines without color codes, for searching
+	refEx         []int    // per line: index into refExamples, or -1
+	refExamples   []catalog.Example
+	refCur        int // the selected line
+	refTop        int // first line on screen
+	refSearching  bool
+	refSearch     textinput.Model
+	refQuery      string
+	refDir        int    // +1 for "/", -1 for "?"
+	searching     bool   // the list's search prompt has the keyboard
+	committed     string // the search kept when the prompt was last closed with enter
 	sels          map[string]detect.Selection
 	status        string
 	statusSeq     int // identifies the latest copy result, so an old timer cannot clear a newer one
@@ -57,15 +72,17 @@ func New(env Env) *Model {
 	if env.Copy == nil {
 		env.Copy = CopyToClipboard
 	}
+	if env.Open == nil {
+		env.Open = OpenURL
+	}
 	in := textinput.New()
 	in.Prompt = "search: "
-	in.Placeholder = "type a command or what you want to do"
+	in.Placeholder = "a command, or what you want to do"
 	in.SetValue(env.Query)
 	in.CursorEnd()
-	_ = in.Focus()
-	vp := viewport.New()
-	vp.SoftWrap = true
-	m := &Model{env: env, input: in, ref: vp, sels: map[string]detect.Selection{}, width: 80, height: 24}
+	in.Blur()
+	m := &Model{env: env, input: in, refSearch: textinput.New(), refDir: 1, sels: map[string]detect.Selection{}, width: 80, height: 24}
+	m.committed = env.Query
 	m.layout()
 	m.refilter()
 	return m
@@ -90,18 +107,13 @@ func (m *Model) Examples() []string {
 
 func (m *Model) Init() tea.Cmd { return textinput.Blink }
 
-// detailRows is the height of the description panel under the list: up to
-// three wrapped lines of the highlighted example's description, then its code.
-const detailRows = 4
-
 // body is the number of list rows: what is left after the search line, the
-// title, the key hints and the description panel.
-func (m *Model) body() int { return max(m.height-3-detailRows, 3) }
+// title and the key hints.
+func (m *Model) body() int { return max(m.height-3, 3) }
 
 func (m *Model) layout() {
 	m.input.SetWidth(max(m.width-len(m.input.Prompt)-1, 10))
-	m.ref.SetWidth(max(m.width-2, 10))
-	m.ref.SetHeight(max(m.height-3, 3))
+	m.refSearch.SetWidth(max(m.width-2, 10))
 }
 
 // refilter lists the examples that fuzzy-match the query, best first.
@@ -128,7 +140,12 @@ func (m *Model) copySelected() tea.Cmd {
 	return m.env.Copy(h.Code)
 }
 
-// openReference shows the full reference of the highlighted example's command.
+// refHeight is the number of reference lines on screen: the title and the
+// bottom row (key hints or the search prompt) take the other two.
+func (m *Model) refHeight() int { return max(m.height-2, 1) }
+
+// openReference shows the full reference of the highlighted example's command
+// with the selected line on that example.
 func (m *Model) openReference() {
 	h := m.Selected()
 	if h == nil {
@@ -148,21 +165,157 @@ func (m *Model) openReference() {
 			}
 			m.sels[e.ID] = sel
 		}
-		text, err := cli.RenderLookup(m.env.Catalog, e, sel, cli.LookupOptions{Details: true, Width: m.ref.Width() - 2, Color: m.env.Color, Heading: m.dim})
+		text, err := cli.RenderLookup(m.env.Catalog, e, sel, cli.LookupOptions{Details: true, Width: max(m.width-2, 10), Color: m.env.Color, Heading: m.dim})
 		if err != nil {
 			m.status = err.Error()
 			return
 		}
-		lines := strings.Split(strings.TrimRight(text, "\n"), "\n")
-		for i := range lines {
-			lines[i] = "  " + lines[i]
+		m.refLines = strings.Split(strings.TrimRight(text, "\n"), "\n")
+		m.refPlain = make([]string, len(m.refLines))
+		for i, l := range m.refLines {
+			m.refPlain[i] = ansiRE.ReplaceAllString(l, "")
 		}
-		m.ref.SetContent(strings.Join(lines, "\n") + "\n")
-		m.ref.GotoTop()
+		m.refExamples = nil
+		for _, sec := range sectionsOf(e, sel) {
+			m.refExamples = append(m.refExamples, catalog.ParseExamples(sec.Markdown)...)
+		}
+		m.refExamples = slices.DeleteFunc(m.refExamples, func(x catalog.Example) bool { return x.Code == "" })
+		// Tie each example to the lines that show its code, in order.
+		m.refEx = make([]int, len(m.refLines))
+		for i := range m.refEx {
+			m.refEx[i] = -1
+		}
+		m.refCur, m.refTop, m.refSearching = 0, 0, false
+		from := 0
+		for n, ex := range m.refExamples {
+			want := strings.TrimSpace(firstLine(ex.Code))
+			for j := from; j < len(m.refPlain); j++ {
+				if !strings.Contains(m.refPlain[j], want) {
+					continue
+				}
+				span := strings.Count(ex.Code, "\n") + 1
+				for k := j; k < min(j+span, len(m.refEx)); k++ {
+					m.refEx[k] = n
+				}
+				if ex.Code == h.Code && m.refCur == 0 {
+					m.refCur = j
+				}
+				from = j + span
+				break
+			}
+		}
 		m.refID, m.showRef, m.status = e.ID, true, ""
+		m.refShow()
 		return
 	}
 }
+
+// centerTop returns the first visible row that puts row cur in the middle of
+// a window of height rows over total rows, without scrolling past either end.
+func centerTop(cur, height, total int) int {
+	return min(max(cur-height/2, 0), max(total-height, 0))
+}
+
+// refShow keeps the selected line in the middle of the screen.
+func (m *Model) refShow() {
+	m.refCur = min(max(m.refCur, 0), max(len(m.refLines)-1, 0))
+	m.refTop = centerTop(m.refCur, m.refHeight(), len(m.refLines))
+}
+
+func (m *Model) refMove(delta int) {
+	m.refCur += delta
+	m.status = ""
+	m.refShow()
+}
+
+var urlRE = regexp.MustCompile(`https?://[^\s<>"']+`)
+
+// refURL returns the first web link on the selected line, or "".
+func (m *Model) refURL() string {
+	if m.refCur < 0 || m.refCur >= len(m.refPlain) {
+		return ""
+	}
+	u := urlRE.FindString(m.refPlain[m.refCur])
+	return strings.TrimRight(u, ".,;:)]")
+}
+
+// copyRefLine copies the example whose code is on the selected line; on any
+// other line it does nothing.
+func (m *Model) copyRefLine() tea.Cmd {
+	if m.refCur < 0 || m.refCur >= len(m.refEx) || m.refEx[m.refCur] < 0 {
+		return nil
+	}
+	m.status = "Copying…"
+	return m.env.Copy(m.refExamples[m.refEx[m.refCur]].Code)
+}
+
+// refFind moves the selected line to the next line in direction dir (from the
+// selected one, wrapping around) that contains the last search text. A search
+// is case-insensitive unless it contains a capital letter, like less -i.
+func (m *Model) refFind(dir int) {
+	q := m.refQuery
+	if q == "" {
+		m.status = "No previous search"
+		return
+	}
+	fold := q == strings.ToLower(q)
+	hit := func(i int) bool {
+		if fold {
+			return strings.Contains(strings.ToLower(m.refPlain[i]), q)
+		}
+		return strings.Contains(m.refPlain[i], q)
+	}
+	n := len(m.refPlain)
+	total := 0
+	for i := range n {
+		if hit(i) {
+			total++
+		}
+	}
+	prefix := "/"
+	if m.refDir < 0 {
+		prefix = "?"
+	}
+	if total == 0 {
+		m.status = "Pattern not found: " + q
+		return
+	}
+	for k := 1; k <= n; k++ {
+		if i := ((m.refCur+dir*k)%n + n) % n; hit(i) {
+			m.refCur = i
+			pos := 0
+			for j := 0; j <= i; j++ {
+				if hit(j) {
+					pos++
+				}
+			}
+			m.status = fmt.Sprintf("%s%s  line %d of %d matching", prefix, q, pos, total)
+			m.refShow()
+			return
+		}
+	}
+}
+
+// startSearch opens the search prompt: "/" looks forward, "?" backward.
+func (m *Model) startSearch(dir int) tea.Cmd {
+	m.refDir, m.refSearching, m.status = dir, true, ""
+	m.refSearch.Prompt = "/"
+	if dir < 0 {
+		m.refSearch.Prompt = "?"
+	}
+	m.refSearch.SetValue("")
+	return m.refSearch.Focus()
+}
+
+func sectionsOf(e *catalog.Entry, sel detect.Selection) []catalog.Section {
+	sections, err := e.Select(sel.Implementation, "")
+	if err != nil {
+		return nil
+	}
+	return slices.DeleteFunc(sections, func(s catalog.Section) bool { return !s.IsExamples() })
+}
+
+var ansiRE = regexp.MustCompile("\x1b\\[[0-9;]*m")
 
 func (m *Model) dim(s string) string {
 	if m.env.Color {
@@ -178,7 +331,12 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.width, m.height = msg.Width, msg.Height
 		m.layout()
 		if m.showRef {
+			// Render again for the new width, but stay on the line the reader
+			// was on (the line numbers can change when the text wraps again).
+			cur := m.refCur
 			m.openReference()
+			m.refCur = cur
+			m.refShow()
 		}
 		return m, nil
 	case copiedMsg:
@@ -188,6 +346,15 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.status = "Copied to " + msg.how
 		}
 		// Show the result briefly, then bring the key hints back.
+		m.statusSeq++
+		seq := m.statusSeq
+		return m, tea.Tick(statusDuration, func(time.Time) tea.Msg { return clearStatusMsg{seq} })
+	case openedMsg:
+		if msg.err != nil {
+			m.status = "Cannot open " + msg.url + ": " + msg.err.Error()
+		} else {
+			m.status = "Opened " + msg.url
+		}
 		m.statusSeq++
 		seq := m.statusSeq
 		return m, tea.Tick(statusDuration, func(time.Time) tea.Msg { return clearStatusMsg{seq} })
@@ -208,31 +375,76 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m *Model) refKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
-	switch msg.String() {
+	k := msg.String()
+	if m.refSearching {
+		switch k {
+		case "ctrl+c", "ctrl+d":
+			return m, tea.Quit
+		case "esc":
+			m.refSearching = false
+			return m, nil
+		case "enter":
+			m.refSearching = false
+			if v := m.refSearch.Value(); v != "" {
+				m.refQuery = v
+			}
+			m.refFind(m.refDir)
+			return m, nil
+		}
+		var cmd tea.Cmd
+		m.refSearch, cmd = m.refSearch.Update(msg)
+		return m, cmd
+	}
+	switch k {
 	case "ctrl+c", "ctrl+d":
 		return m, tea.Quit
-	case "esc", "tab", "q":
+	case "esc", "tab", "q", "backspace":
 		m.showRef = false
-	case "ctrl+y", "y":
-		return m, m.copySelected()
+		m.status = ""
+	case "y", "ctrl+y":
+		return m, m.copyRefLine()
+	case "/":
+		return m, m.startSearch(1)
+	case "?":
+		return m, m.startSearch(-1)
+	case "n":
+		m.refFind(m.refDir)
+	case "N":
+		m.refFind(-m.refDir)
+	case "enter":
+		// Enter opens the link on the selected line; elsewhere it moves down.
+		if url := m.refURL(); url != "" {
+			m.status = "Opening " + url + "…"
+			return m, m.env.Open(url)
+		}
+		m.refMove(1)
 	case "down", "j", "ctrl+n":
-		m.ref.ScrollDown(1)
+		m.refMove(1)
 	case "up", "k", "ctrl+p":
-		m.ref.ScrollUp(1)
-	case "pgdown", "space", " ":
-		m.ref.PageDown()
-	case "pgup":
-		m.ref.PageUp()
+		m.refMove(-1)
+	case "pgdown", "space", " ", "f":
+		m.refMove(m.refHeight())
+	case "pgup", "b":
+		m.refMove(-m.refHeight())
+	case "g", "home":
+		m.refMove(-len(m.refLines))
+	case "G", "end":
+		m.refMove(len(m.refLines))
 	}
 	return m, nil
 }
 
 func (m *Model) key(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
-	switch msg.String() {
+	k := msg.String()
+	switch k {
 	case "ctrl+c", "ctrl+d":
 		return m, tea.Quit
-	case "enter", "ctrl+y":
+	case "ctrl+y":
 		return m, m.copySelected()
+	case "tab":
+		m.endSearch(true)
+		m.openReference()
+		return m, nil
 	case "ctrl+n", "down":
 		m.move(1)
 		return m, nil
@@ -245,25 +457,73 @@ func (m *Model) key(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case "pgup":
 		m.move(-m.body())
 		return m, nil
-	case "tab":
-		m.openReference()
-		return m, nil
+	}
+	if m.searching {
+		switch k {
+		case "enter":
+			m.endSearch(true)
+			return m, nil
+		case "esc":
+			m.endSearch(false)
+			return m, nil
+		}
+		before := m.input.Value()
+		var cmd tea.Cmd
+		m.input, cmd = m.input.Update(msg)
+		if m.input.Value() != before {
+			m.status = ""
+			m.refilter()
+		}
+		return m, cmd
+	}
+	// Browsing: every letter is a command, so nothing is typed by accident.
+	switch k {
+	case "/", "?":
+		m.searching, m.status = true, ""
+		m.input.Prompt = k
+		return m, m.input.Focus()
+	case "y":
+		return m, m.copySelected()
+	case "j", "space", " ":
+		if k == "j" {
+			m.move(1)
+		} else {
+			m.move(m.body())
+		}
+	case "k":
+		m.move(-1)
+	case "g", "home":
+		m.move(-len(m.hits))
+	case "G", "end":
+		m.move(len(m.hits))
 	case "esc":
-		if m.input.Value() != "" {
+		if m.committed != "" {
+			m.committed = ""
 			m.input.SetValue("")
 			m.refilter()
 			return m, nil
 		}
 		return m, tea.Quit
+	case "q":
+		return m, tea.Quit
 	}
-	before := m.input.Value()
-	var cmd tea.Cmd
-	m.input, cmd = m.input.Update(msg)
-	if m.input.Value() != before {
-		m.status = ""
-		m.refilter()
+	return m, nil
+}
+
+// endSearch closes the search prompt. With keep, the words typed stay as the
+// filter; without, the filter goes back to what it was before the prompt.
+func (m *Model) endSearch(keep bool) {
+	if !m.searching {
+		return
 	}
-	return m, cmd
+	m.searching = false
+	m.input.Blur()
+	if keep {
+		m.committed = strings.TrimSpace(m.input.Value())
+		return
+	}
+	m.input.SetValue(m.committed)
+	m.refilter()
 }
 
 // row lays out one example on one line: its first code line, then its short
@@ -282,83 +542,151 @@ func (m *Model) row(h catalog.ExampleHit, selected bool, codeW int) string {
 		codeW = avail
 	}
 	marker := "  "
+	base := lipgloss.NewStyle()
+	comment := lipgloss.NewStyle().Foreground(lipgloss.Green)
 	if selected {
+		// The selected row is one reverse-video bar across the screen.
 		marker = "▸ "
+		base = base.Bold(true).Reverse(true)
+		comment = base
 	}
-	line := marker + fit(code, codeW)
+	line := m.styled(marker, base, false) + m.styled(fit(code, codeW), base, true)
 	if note != "" {
 		rest := max(avail-codeW-2, 0)
 		cm := fit("  # "+note, rest+2)
-		if m.env.Color {
-			cm = lipgloss.NewStyle().Foreground(lipgloss.Green).Render(cm)
-		}
-		if selected && m.env.Color {
-			line = lipgloss.NewStyle().Bold(true).Render(line)
-		}
-		return line + cm
-	}
-	if selected && m.env.Color {
-		line = lipgloss.NewStyle().Bold(true).Render(line)
+		line += m.styled(cm, comment, true)
 	}
 	return line
 }
 
-// detail returns exactly detailRows lines describing the highlighted example:
-// its full description, wrapped (ending in an ellipsis if it needs more than
-// three lines), then the first line of its code directly under it, padded with blank
-// lines to a fixed height. The code is bold and the
-// description green, as in the command line output.
-func (m *Model) detail() []string {
-	lines := make([]string, detailRows)
-	h := m.Selected()
-	if h == nil {
-		return lines
+// terms are the words of the list search.
+func (m *Model) terms() []string { return strings.Fields(strings.ToLower(m.input.Value())) }
+
+// Matches are reverse video, except on the selected row, which is reversed
+// already: there they are bold and underlined.
+var (
+	highlight    = lipgloss.NewStyle().Reverse(true)
+	highlightSel = lipgloss.NewStyle().Bold(true).Underline(true)
+)
+
+// styled renders text in base and, when marks is set, shows the letters the
+// search words match in reverse video. Without color it returns text as is.
+func (m *Model) styled(text string, base lipgloss.Style, marks bool) string {
+	if !m.env.Color {
+		return text
 	}
-	desc := h.Description
-	if desc == "" {
-		desc = h.Short
+	rs := []rune(text)
+	if !marks || len(m.terms()) == 0 {
+		return base.Render(text)
 	}
-	text := wrapWords(strings.TrimSpace(desc), max(m.width-2, 10), detailRows-1)
-	for i, l := range text {
-		l = "# " + l
-		if m.env.Color {
-			l = lipgloss.NewStyle().Foreground(lipgloss.Green).Render(l)
+	lower := []rune(strings.ToLower(text))
+	if len(lower) != len(rs) {
+		return base.Render(text)
+	}
+	on := make([]bool, len(rs))
+	for _, t := range m.terms() {
+		for _, i := range catalog.FuzzyPositions(t, string(lower)) {
+			on[i] = true
 		}
-		lines[i] = l
 	}
-	code := firstLine(h.Code)
-	if m.env.Color {
-		code = lipgloss.NewStyle().Bold(true).Render(code)
+	var b strings.Builder
+	for i := 0; i < len(rs); {
+		j := i
+		for j < len(rs) && on[j] == on[i] {
+			j++
+		}
+		if on[i] {
+			hl := highlight
+			if base.GetReverse() {
+				hl = highlightSel
+			}
+			b.WriteString(base.Inherit(hl).Render(string(rs[i:j])))
+		} else {
+			b.WriteString(base.Render(string(rs[i:j])))
+		}
+		i = j
 	}
-	lines[len(text)] = code
-	return lines
+	return b.String()
 }
 
-// wrapWords wraps s to width columns and returns at most maxLines lines; when
-// text is left over the last line ends with an ellipsis.
-func wrapWords(s string, width, maxLines int) []string {
-	var lines []string
-	cur := ""
-	for _, w := range strings.Fields(s) {
-		switch {
-		case cur == "":
-			cur = w
-		case len([]rune(cur))+1+len([]rune(w)) <= width:
-			cur += " " + w
-		default:
-			lines = append(lines, cur)
-			cur = w
-		}
+// bar draws line (which may carry color codes; plain is the same text without
+// them) as a reverse-video bar across the whole width. Without color the
+// line is returned as it is, so the marker alone shows the selection.
+func (m *Model) bar(line, plain string) string {
+	if !m.env.Color {
+		return line
 	}
-	if cur != "" {
-		lines = append(lines, cur)
-	}
-	if len(lines) > maxLines {
-		lines = lines[:maxLines]
-		lines[maxLines-1] = strings.TrimRight(fit(lines[maxLines-1], width-1), " ") + "…"
-	}
-	return lines
+	pad := max(m.width-2-len([]rune(plain)), 0)
+	// Color codes inside the line may switch reverse video off; turn it on
+	// again after each one.
+	line = ansiRE.ReplaceAllStringFunc(line, func(seq string) string { return seq + "\x1b[7m" })
+	return "\x1b[7m" + line + strings.Repeat(" ", pad) + "\x1b[0m"
 }
+
+// highlightLine shows every occurrence of query in a line that may carry color
+// codes in reverse video, keeping its colors. The match is case-insensitive
+// when fold is set. The line's visible text is unchanged.
+func highlightLine(line, query string, fold, selected bool) string {
+	start, stop := "\x1b[7m", "\x1b[27m"
+	if selected {
+		start, stop = "\x1b[1;4m", "\x1b[22;24m"
+	}
+	if query == "" {
+		return line
+	}
+	plain := []rune(ansiRE.ReplaceAllString(line, ""))
+	qr := []rune(query)
+	if fold {
+		plain, qr = []rune(strings.ToLower(string(plain))), []rune(strings.ToLower(query))
+	}
+	// Find the rune ranges of the matches.
+	in := make([]bool, len(plain))
+	any := false
+	for i := 0; i+len(qr) <= len(plain); {
+		if string(plain[i:i+len(qr)]) == string(qr) {
+			for k := i; k < i+len(qr); k++ {
+				in[k] = true
+			}
+			any = true
+			i += len(qr)
+			continue
+		}
+		i++
+	}
+	if !any {
+		return line
+	}
+	var b strings.Builder
+	p, on := 0, false
+	for i := 0; i < len(line); {
+		if loc := ansiAt.FindStringIndex(line[i:]); loc != nil && loc[0] == 0 {
+			b.WriteString(line[i : i+loc[1]])
+			if on {
+				b.WriteString("\x1b[7m") // the sequence may have reset the style
+			}
+			i += loc[1]
+			continue
+		}
+		r, size := utf8.DecodeRuneInString(line[i:])
+		if p < len(in) && in[p] != on {
+			on = in[p]
+			if on {
+				b.WriteString(start)
+			} else {
+				b.WriteString(stop)
+			}
+		}
+		b.WriteRune(r)
+		i += size
+		p++
+	}
+	if on {
+		b.WriteString(stop)
+	}
+	return b.String()
+}
+
+var ansiAt = regexp.MustCompile("^\\x1b\\[[0-9;]*m")
 
 // View implements tea.Model.
 func (m *Model) View() tea.View {
@@ -367,23 +695,50 @@ func (m *Model) View() tea.View {
 	clip := lipgloss.NewStyle().MaxWidth(m.width)
 	var rows []string
 	if m.showRef {
-		rows = append(rows, bold.Render("Reference: "+m.refID), m.ref.View())
-		footer := faint.Render("↑/↓ or j/k scroll · space/pgdn page · y copy example · tab/esc back · ctrl+c quit")
-		if m.status != "" {
+		rows = append(rows, bold.Render("Reference: "+m.refID))
+		for i := 0; i < m.refHeight(); i++ {
+			idx, r := m.refTop+i, ""
+			if idx < len(m.refLines) {
+				line := m.refLines[idx]
+				if m.env.Color {
+					line = highlightLine(line, m.refQuery, m.refQuery == strings.ToLower(m.refQuery), idx == m.refCur)
+				}
+				r = "  " + line
+				if idx == m.refCur {
+					r = m.bar("▸ "+line, m.refPlain[idx])
+				}
+			}
+			rows = append(rows, clip.Render(r))
+		}
+		hint := "↑/↓ move · / ? search · n/N next/prev · space page · backspace/esc back"
+		if m.refCur < len(m.refEx) && m.refEx[m.refCur] >= 0 {
+			hint = "y copy this example · " + hint
+		} else if m.refURL() != "" {
+			hint = "enter open link · " + hint
+		}
+		footer := faint.Render(hint)
+		switch {
+		case m.refSearching:
+			footer = m.refSearch.View()
+		case m.status != "":
 			footer = bold.Render(m.status)
 		}
 		rows = append(rows, clip.Render(footer))
 	} else {
 		body := m.body()
-		first := 0
-		if m.cursor >= body {
-			first = m.cursor - body + 1
-		}
+		first := centerTop(m.cursor, body, len(m.hits))
 		title := "No examples match. Esc clears the search."
 		if len(m.hits) > 0 {
 			title = fmt.Sprintf("Examples %d/%d", m.cursor+1, len(m.hits))
 		}
-		rows = append(rows, m.input.View(), bold.Render(title))
+		top := faint.Render("press / or ? to search the examples")
+		switch {
+		case m.searching:
+			top = m.input.View()
+		case m.committed != "":
+			top = "search: " + bold.Render(m.committed)
+		}
+		rows = append(rows, clip.Render(top), bold.Render(title))
 		// Comments line up in one column: as far right as the longest visible
 		// command needs, but never past 55% of the width.
 		codeW := 0
@@ -398,14 +753,14 @@ func (m *Model) View() tea.View {
 			}
 			rows = append(rows, clip.Render(r))
 		}
-		footer := faint.Render("↑/↓ choose · enter copy · tab full reference · esc clear/quit")
+		footer := faint.Render("↑/↓ choose · / ? search · tab full reference · y copy · esc clear/quit")
+		if m.searching {
+			footer = faint.Render("type to narrow the list · ↑/↓ choose · enter keep · esc cancel · tab full reference")
+		}
 		if m.status != "" {
 			footer = bold.Render(m.status)
 		}
 		rows = append(rows, clip.Render(footer))
-		for _, l := range m.detail() {
-			rows = append(rows, clip.Render(l))
-		}
 	}
 	v := tea.NewView(strings.Join(rows, "\n"))
 	v.AltScreen = true

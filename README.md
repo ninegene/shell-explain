@@ -98,19 +98,30 @@ explain glossary kernel
 
 ### Interactive browser
 
-On a terminal, `explain` with no arguments (or `explain browse [WORDS]`) opens a browser: a search box, a list of commands and a preview of the selected one. The two column titles (`Commands i/n`, `Examples i/n`) show your position, and the focused pane's title is bold. Typing filters the list the way `explain search` does, by command metadata or by a matching example, and the preview shows the matching examples (with a hint to press `enter` for the command's full reference). With no search, or a command that matched only by name, it shows the same text `explain COMMAND` prints. It uses no network, starts no process to detect the implementation (like `--no-probe`), and never runs an example.
+On a terminal, `explain` with no arguments (or `explain browse [WORDS]`) opens a browser: one list of every example in the collection, each with its command and a short comment. Press `/` or `?` and type to narrow the list with a fuzzy search: your words match in order but not necessarily next to each other, against the command name, the description and the code, so `extrct` still finds the extract examples. Press `tab` to read the full reference of the highlighted example's command, with the line of that example selected. The selected line is a reverse-video bar when color is on. The browser uses no network, starts no process to detect the implementation (like `--no-probe`), and never runs an example.
+
+In the list:
 
 | Key | Action |
 | --- | --- |
-| type | Filter the list |
-| `↑` `↓`, `ctrl+p` `ctrl+n` | Move through the list |
-| `tab` | Focus the preview; `tab` or `esc` returns |
-| `↑` `↓` (or `←` `→`, `p` `n`) in the preview | Select the previous or next example; the preview scrolls to keep it in view |
-| `j` `k` in the preview | Scroll a line |
-| `ctrl+y`, or `y` in the preview | Copy the selected example's code |
-| `enter` | Toggle the full reference (like `--details`); the preview title then reads `Details · Examples` |
-| `pgup` `pgdn` | Scroll the preview |
+| `/` or `?` | Search: the list narrows as you type; `enter` keeps the search, `esc` goes back to the earlier one |
+| `↑` `↓`, `j` `k`, `ctrl+p` `ctrl+n` | Move the selection (it stays in the middle of the screen) |
+| `pgup` `pgdn`, `space`, `g` `G` | Page, or jump to the first or last example |
+| `y` or `ctrl+y` | Copy the selected example's code |
+| `tab` | Open the full reference of the example's command |
 | `esc` | Clear the search; on an empty search, quit |
+| `q`, `ctrl+c` | Quit |
+
+In the full reference:
+
+| Key | Action |
+| --- | --- |
+| `↑` `↓`, `j` `k` | Move the selected line |
+| `pgup` `pgdn`, `space`, `b`, `f`, `g` `G` | Page, or jump to the top or bottom |
+| `/` or `?` | Search forward or backward like `less`: case-insensitive unless the text has a capital letter; `n` and `N` jump to the next and previous match; matches are highlighted |
+| `y` | Copy the example on the selected line; on any other line it does nothing |
+| `enter` | On a line with a web link, open it in the browser; on any other line, move down |
+| `backspace`, `esc`, `tab`, `q` | Back to the list, keeping its search |
 | `ctrl+c` | Quit |
 
 Copying uses `pbcopy` on macOS and `wl-copy`, `xclip` or `xsel` on Linux, and falls back to the terminal's OSC 52 clipboard sequence when none is installed.

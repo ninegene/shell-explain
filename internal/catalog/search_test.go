@@ -96,3 +96,15 @@ func TestFuzzyExamples(t *testing.T) {
 		t.Fatal("a word-start match should beat a mid-word one")
 	}
 }
+
+func TestFuzzyPositions(t *testing.T) {
+	if got := FuzzyPositions("bar", "foo bar"); len(got) != 3 || got[0] != 4 || got[2] != 6 {
+		t.Fatalf("substring positions %v", got)
+	}
+	if got := FuzzyPositions("grp", "grep"); len(got) != 3 || got[0] != 0 || got[1] != 1 || got[2] != 3 {
+		t.Fatalf("scattered positions %v", got)
+	}
+	if FuzzyPositions("xyz", "grep") != nil || FuzzyPositions("", "grep") != nil {
+		t.Fatal("no match should give nil")
+	}
+}
