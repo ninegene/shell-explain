@@ -53,3 +53,28 @@ func CopyToClipboard(text string) tea.Cmd {
 	}
 	return tea.Batch(tea.SetClipboard(text), func() tea.Msg { return copiedMsg{how: "terminal clipboard (OSC 52)"} })
 }
+
+// openedMsg reports the outcome of opening a link.
+type openedMsg struct {
+	url string
+	err error
+}
+
+// OpenURL returns a command that opens url in the default browser with the
+// system's opener. The URL is passed as one argument, never through a shell.
+func OpenURL(url string) tea.Cmd {
+	program := "xdg-open"
+	if runtime.GOOS == "darwin" {
+		program = "open"
+	}
+	return func() tea.Msg {
+		path, err := exec.LookPath(program)
+		if err != nil {
+			return openedMsg{url: url, err: err}
+		}
+		if err := exec.Command(path, url).Start(); err != nil {
+			return openedMsg{url: url, err: fmt.Errorf("%s: %w", program, err)}
+		}
+		return openedMsg{url: url}
+	}
+}

@@ -94,3 +94,135 @@ func (c *Catalog) SearchExamples(query string, limit int) []ExampleHit {
 	}
 	return hits
 }
+
+// FuzzyExamples returns the examples that match every word of query as a
+// fuzzy (in-order, not necessarily adjacent) match against the command name,
+// the description or short label, or the code, best matches first; ties keep
+// catalog and authored order. An empty query returns every example in that
+// order. A limit of zero or less means no limit. Nothing is executed.
+func (c *Catalog) FuzzyExamples(query string, limit int) []ExampleHit {
+	terms := strings.Fields(strings.ToLower(query))
+	index := c.exampleIndex()
+	type scored struct {
+		hit   ExampleHit
+		score int
+	}
+	var found []scored
+	for _, h := range index {
+		total := 0
+		for _, t := range terms {
+			best := -1
+			for _, f := range []struct {
+				text  string
+				bonus int
+			}{{strings.ToLower(h.Command), 30}, {h.lead, 10}, {strings.ToLower(h.Code), 0}} {
+				if s := fuzzyScore(t, f.text); s >= 0 {
+					best = max(best, s+f.bonus)
+				}
+			}
+			if best < 0 {
+				total = -1
+				break
+			}
+			total += best
+		}
+		if total >= 0 {
+			found = append(found, scored{h, total})
+		}
+	}
+	sort.SliceStable(found, func(i, j int) bool { return found[i].score > found[j].score })
+	hits := make([]ExampleHit, 0, len(found))
+	for _, f := range found {
+		hits = append(hits, f.hit)
+	}
+	if limit > 0 && len(hits) > limit {
+		hits = hits[:limit]
+	}
+	return hits
+}
+
+// fuzzyScore scores how well term matches text (both lower case), or returns
+// -1 when it does not. A substring match beats a scattered one, and matches at
+// the start of a word or early in the text score higher. A scattered match
+// must fit in a window of about twice the term's length, so short terms do not
+// match unrelated long text.
+func fuzzyScore(term, text string) int {
+	if term == "" {
+		return 0
+	}
+	if i := strings.Index(text, term); i >= 0 {
+		rs := []rune(text[:i])
+		score := 200 + 10*len([]rune(term)) - min(len(rs), 60)
+		if len(rs) == 0 || !isWordRune(rs[len(rs)-1]) {
+			score += 40
+		}
+		return score
+	}
+	xr := []rune(text)
+	pos := fuzzyWindow([]rune(term), xr)
+	if pos == nil {
+		return -1
+	}
+	score, prev := 0, -2
+	for _, i := range pos {
+		score += 10
+		if i == prev+1 {
+			score += 15
+		}
+		if i == 0 || !isWordRune(xr[i-1]) {
+			score += 10
+		}
+		prev = i
+	}
+	return score
+}
+
+// fuzzyWindow returns the rune indexes of the tightest in-order match of tr in
+// xr, trying each place the first letter occurs and matching the rest
+// leftmost from there, or nil if no match fits in a window of about twice the
+// term's length. Ties go to the earliest start.
+func fuzzyWindow(tr, xr []rune) []int {
+	var best []int
+	for start, r := range xr {
+		if r != tr[0] {
+			continue
+		}
+		pos := []int{start}
+		for i := start + 1; i < len(xr) && len(pos) < len(tr); i++ {
+			if xr[i] == tr[len(pos)] {
+				pos = append(pos, i)
+			}
+		}
+		if len(pos) < len(tr) {
+			break // later starts have even less text left
+		}
+		if span := pos[len(pos)-1] - pos[0] + 1; span <= 2*len(tr)+2 && (best == nil || span < best[len(best)-1]-best[0]+1) {
+			best = pos
+		}
+	}
+	return best
+}
+
+func isWordRune(r rune) bool {
+	return r >= 'a' && r <= 'z' || r >= '0' && r <= '9' || r > 127
+}
+
+// FuzzyPositions returns the rune indexes of text (lower case) that match term
+// the way FuzzyExamples scores it: the first substring match, or else the
+// leftmost in-order letters inside the window fuzzyScore allows. It returns nil
+// when term does not match.
+func FuzzyPositions(term, text string) []int {
+	tr, xr := []rune(term), []rune(text)
+	if len(tr) == 0 {
+		return nil
+	}
+	if i := strings.Index(text, term); i >= 0 {
+		start := len([]rune(text[:i]))
+		pos := make([]int, len(tr))
+		for k := range pos {
+			pos[k] = start + k
+		}
+		return pos
+	}
+	return fuzzyWindow(tr, xr)
+}
