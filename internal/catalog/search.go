@@ -158,30 +158,49 @@ func fuzzyScore(term, text string) int {
 		}
 		return score
 	}
-	tr, xr := []rune(term), []rune(text)
-	first, last, score, prev := -1, -1, 0, -2
-	ti := 0
-	for i, r := range xr {
-		if ti < len(tr) && r == tr[ti] {
-			if first < 0 {
-				first = i
-			}
-			last = i
-			score += 10
-			if i == prev+1 {
-				score += 15
-			}
-			if i == 0 || !isWordRune(xr[i-1]) {
-				score += 10
-			}
-			prev = i
-			ti++
-		}
-	}
-	if ti < len(tr) || last-first+1 > 2*len(tr)+2 {
+	xr := []rune(text)
+	pos := fuzzyWindow([]rune(term), xr)
+	if pos == nil {
 		return -1
 	}
+	score, prev := 0, -2
+	for _, i := range pos {
+		score += 10
+		if i == prev+1 {
+			score += 15
+		}
+		if i == 0 || !isWordRune(xr[i-1]) {
+			score += 10
+		}
+		prev = i
+	}
 	return score
+}
+
+// fuzzyWindow returns the rune indexes of the tightest in-order match of tr in
+// xr, trying each place the first letter occurs and matching the rest
+// leftmost from there, or nil if no match fits in a window of about twice the
+// term's length. Ties go to the earliest start.
+func fuzzyWindow(tr, xr []rune) []int {
+	var best []int
+	for start, r := range xr {
+		if r != tr[0] {
+			continue
+		}
+		pos := []int{start}
+		for i := start + 1; i < len(xr) && len(pos) < len(tr); i++ {
+			if xr[i] == tr[len(pos)] {
+				pos = append(pos, i)
+			}
+		}
+		if len(pos) < len(tr) {
+			break // later starts have even less text left
+		}
+		if span := pos[len(pos)-1] - pos[0] + 1; span <= 2*len(tr)+2 && (best == nil || span < best[len(best)-1]-best[0]+1) {
+			best = pos
+		}
+	}
+	return best
 }
 
 func isWordRune(r rune) bool {
@@ -205,14 +224,5 @@ func FuzzyPositions(term, text string) []int {
 		}
 		return pos
 	}
-	var pos []int
-	for i, r := range xr {
-		if len(pos) < len(tr) && r == tr[len(pos)] {
-			pos = append(pos, i)
-		}
-	}
-	if len(pos) < len(tr) || pos[len(pos)-1]-pos[0]+1 > 2*len(tr)+2 {
-		return nil
-	}
-	return pos
+	return fuzzyWindow(tr, xr)
 }

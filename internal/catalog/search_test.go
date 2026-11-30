@@ -108,3 +108,18 @@ func TestFuzzyPositions(t *testing.T) {
 		t.Fatal("no match should give nil")
 	}
 }
+
+func TestFuzzyWindowFindsTheTightestMatch(t *testing.T) {
+	// The leftmost letters (a at 0, b at 6, c at 8) are too spread out, but
+	// "ab" at 5 and "c" at 8 fit.
+	got := FuzzyPositions("abc", "a xx abxc")
+	if len(got) != 3 || got[0] != 5 || got[1] != 6 || got[2] != 8 {
+		t.Fatalf("positions %v, want [5 6 8]", got)
+	}
+	if fuzzyScore("abc", "a xx abxc") < 0 {
+		t.Fatal("a tight match later in the text must count")
+	}
+	if fuzzyScore("abc", "a xx xx xx xx b xx xx c") >= 0 {
+		t.Fatal("a spread-out match must not count")
+	}
+}

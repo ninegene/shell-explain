@@ -551,3 +551,18 @@ func TestResizeKeepsTheSelectedReferenceLine(t *testing.T) {
 		t.Fatalf("resize moved the selected line from %d to %d (reference open: %v)", want, m.refCur, m.showRef)
 	}
 }
+
+func TestResizeKeepsTheReferenceSearchPromptOpen(t *testing.T) {
+	var copied []string
+	m := openTar(t, &copied)
+	m.Update(tea.KeyPressMsg{Code: '/', Text: "/"})
+	typeText(m, "arch")
+	m.Update(tea.WindowSizeMsg{Width: 90, Height: 30})
+	if !m.refSearching || m.refSearch.Value() != "arch" {
+		t.Fatalf("resize closed the search prompt (open %v, text %q)", m.refSearching, m.refSearch.Value())
+	}
+	press(m, tea.KeyEnter)
+	if m.refQuery != "arch" {
+		t.Fatalf("the search typed before the resize should still run, got %q", m.refQuery)
+	}
+}

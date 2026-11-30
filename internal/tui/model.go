@@ -333,9 +333,9 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.showRef {
 			// Render again for the new width, but stay on the line the reader
 			// was on (the line numbers can change when the text wraps again).
-			cur := m.refCur
+			cur, searching := m.refCur, m.refSearching
 			m.openReference()
-			m.refCur = cur
+			m.refCur, m.refSearching = cur, searching
 			m.refShow()
 		}
 		return m, nil
