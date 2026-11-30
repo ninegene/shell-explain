@@ -1,13 +1,12 @@
 // Package tui implements `explain browse`, an interactive terminal browser over
-// the same catalog and renderer as the command line. It never executes the
-// examples it shows.
+// the same catalog and renderer as the command line. It shows one list of every
+// example, filtered by fuzzy search as you type, and never executes them.
 package tui
 
 import (
 	"fmt"
-	"regexp"
-	"slices"
 	"strings"
+	"time"
 
 	"charm.land/bubbles/v2/textinput"
 	"charm.land/bubbles/v2/viewport"
@@ -30,258 +29,139 @@ type Env struct {
 	Query string
 }
 
-type pane int
+// statusDuration is how long a copy result replaces the key hints.
+const statusDuration = 2 * time.Second
 
-const (
-	paneInput pane = iota
-	panePreview
-)
+// clearStatusMsg removes the copy result shown for sequence number seq.
+type clearStatusMsg struct{ seq int }
 
-// Model is the Bubble Tea model for the browser.
+// Model is the Bubble Tea model for the browser. There is one list; the full
+// reference for the highlighted example's command replaces it while open.
 type Model struct {
-	env     Env
-	input   textinput.Model
-	preview viewport.Model
+	env   Env
+	input textinput.Model
+	ref   viewport.Model
 
-	focus    pane
-	details  bool
-	width    int
-	height   int
-	entries  []*catalog.Entry
-	cursor   int
-	hits     map[string][]catalog.ExampleHit
-	sels     map[string]detect.Selection
-	examples []catalog.Example
-	exLine   []int // content line of each example
-	exIdx    int
-	status   string
+	width, height int
+	hits          []catalog.ExampleHit
+	cursor        int
+	showRef       bool
+	refID         string
+	sels          map[string]detect.Selection
+	status        string
+	statusSeq     int // identifies the latest copy result, so an old timer cannot clear a newer one
 }
 
-// New returns a browser listing every command, filtered by env.Query.
+// New returns a browser listing every example, filtered by env.Query.
 func New(env Env) *Model {
 	if env.Copy == nil {
 		env.Copy = CopyToClipboard
 	}
 	in := textinput.New()
 	in.Prompt = "search: "
-	in.Placeholder = "a command, or what you want to do"
+	in.Placeholder = "type a command or what you want to do"
 	in.SetValue(env.Query)
 	in.CursorEnd()
 	_ = in.Focus()
 	vp := viewport.New()
 	vp.SoftWrap = true
-	m := &Model{env: env, input: in, preview: vp, sels: map[string]detect.Selection{}, width: 80, height: 24}
+	m := &Model{env: env, input: in, ref: vp, sels: map[string]detect.Selection{}, width: 80, height: 24}
 	m.layout()
 	m.refilter()
 	return m
 }
 
-// Selected returns the highlighted command, if any.
-func (m *Model) Selected() *catalog.Entry {
-	if m.cursor < 0 || m.cursor >= len(m.entries) {
+// Selected returns the highlighted example, if any.
+func (m *Model) Selected() *catalog.ExampleHit {
+	if m.cursor < 0 || m.cursor >= len(m.hits) {
 		return nil
 	}
-	return m.entries[m.cursor]
+	return &m.hits[m.cursor]
 }
 
-// Entries returns the commands in the list, in order.
-func (m *Model) Entries() []string {
-	ids := make([]string, len(m.entries))
-	for i, e := range m.entries {
-		ids[i] = e.ID
+// Examples returns the code of every listed example, in order.
+func (m *Model) Examples() []string {
+	codes := make([]string, len(m.hits))
+	for i, h := range m.hits {
+		codes[i] = h.Code
 	}
-	return ids
+	return codes
 }
 
 func (m *Model) Init() tea.Cmd { return textinput.Blink }
 
-// listWidth fits the longest command name plus the two-column marker.
-func (m *Model) listWidth() int {
-	w := 0
-	for _, e := range m.env.Catalog.Entries {
-		w = max(w, len([]rune(e.ID)))
-	}
-	return min(max(w+3, 12), max(m.width/3, 12))
-}
+// detailRows is the height of the description panel under the list: up to
+// three wrapped lines of the highlighted example's description, then its code.
+const detailRows = 4
+
+// body is the number of list rows: what is left after the search line, the
+// title, the key hints and the description panel.
+func (m *Model) body() int { return max(m.height-3-detailRows, 3) }
 
 func (m *Model) layout() {
 	m.input.SetWidth(max(m.width-len(m.input.Prompt)-1, 10))
-	m.preview.SetWidth(max(m.width-m.listWidth()-3, 10))
-	m.preview.SetHeight(max(m.height-4, 3))
+	m.ref.SetWidth(max(m.width-2, 10))
+	m.ref.SetHeight(max(m.height-3, 3))
 }
 
-// refilter lists the commands matching the query the way `explain search`
-// does: by command metadata, or because one of their examples matches.
+// refilter lists the examples that fuzzy-match the query, best first.
 func (m *Model) refilter() {
-	query := strings.TrimSpace(m.input.Value())
-	keep := m.Selected()
-	m.hits = map[string][]catalog.ExampleHit{}
-	m.entries = m.entries[:0]
-	if query == "" {
-		for i := range m.env.Catalog.Entries {
-			m.entries = append(m.entries, &m.env.Catalog.Entries[i])
-		}
-	} else {
-		match := map[string]bool{}
-		for _, e := range m.env.Catalog.Search(query) {
-			match[e.ID] = true
-		}
-		for _, h := range m.env.Catalog.SearchExamples(query, 0) {
-			match[h.Command] = true
-			m.hits[h.Command] = append(m.hits[h.Command], h)
-		}
-		for i := range m.env.Catalog.Entries {
-			if e := &m.env.Catalog.Entries[i]; match[e.ID] {
-				m.entries = append(m.entries, e)
-			}
-		}
-	}
-	// Command names come first: an exact name, then names that start with the
-	// query, then names that contain it, then everything else (still in
-	// catalog order).
-	q := strings.ToLower(query)
-	rank := func(e *catalog.Entry) int {
-		id := strings.ToLower(e.ID)
-		switch {
-		case q == "":
-			return 0
-		case id == q:
-			return 0
-		case strings.HasPrefix(id, q):
-			return 1
-		case strings.Contains(id, q):
-			return 2
-		}
-		return 3
-	}
-	slices.SortStableFunc(m.entries, func(a, b *catalog.Entry) int { return rank(a) - rank(b) })
+	m.hits = m.env.Catalog.FuzzyExamples(strings.TrimSpace(m.input.Value()), 0)
 	m.cursor = 0
-	if keep != nil && query == "" {
-		if i := slices.IndexFunc(m.entries, func(e *catalog.Entry) bool { return e.ID == keep.ID }); i >= 0 {
-			m.cursor = i
-		}
-	}
-	m.refreshPreview()
 }
 
-func (m *Model) selection(e *catalog.Entry) (detect.Selection, error) {
-	if s, ok := m.sels[e.ID]; ok {
-		return s, nil
+func (m *Model) move(delta int) {
+	if len(m.hits) == 0 {
+		return
 	}
-	s, err := m.env.Select(e)
-	if err == nil {
-		m.sels[e.ID] = s
-	}
-	return s, err
+	m.cursor = min(max(m.cursor+delta, 0), len(m.hits)-1)
+	m.status = ""
 }
 
-// refreshPreview rebuilds the preview for the highlighted command and goes
-// back to its first example and the top.
-func (m *Model) refreshPreview() { m.rebuildPreview(true) }
-
-// rebuildPreview shows examples that match the query first, then the same text
-// `explain COMMAND` prints (or the full reference with --details). Without
-// reset it keeps the selected example and the scroll position.
-func (m *Model) rebuildPreview(reset bool) {
-	idx, off := m.exIdx, m.preview.YOffset()
-	m.exIdx, m.examples = 0, nil
-	e := m.Selected()
-	if e == nil {
-		m.preview.SetContent("Nothing matched. Clear the search to list every command.")
-		return
-	}
-	sel, err := m.selection(e)
-	if err != nil {
-		m.preview.SetContent("Cannot select documentation for " + e.ID + ": " + err.Error())
-		return
-	}
-	matched := len(m.hits[e.ID]) > 0
-	for _, h := range m.hits[e.ID] {
-		m.examples = append(m.examples, catalog.Example{Description: h.Description, Short: h.Short, Code: h.Code})
-	}
-	if !matched {
-		for _, s := range sectionsOf(e, sel) {
-			m.examples = append(m.examples, catalog.ParseExamples(s.Markdown)...)
-		}
-		m.examples = slices.DeleteFunc(m.examples, func(x catalog.Example) bool { return x.Code == "" })
-	}
-	if !reset {
-		m.exIdx = min(idx, max(len(m.examples)-1, 0))
-	}
-	// Both parts are indented two columns so the marker of the selected
-	// example has room.
-	text, err := cli.RenderLookup(m.env.Catalog, e, sel, cli.LookupOptions{Details: m.details, Width: m.preview.Width() - 2, Color: m.env.Color, Heading: m.dim})
-	if err != nil {
-		m.preview.SetContent(err.Error())
-		return
-	}
-	var lines []string
-	m.exLine = make([]int, len(m.examples))
-	if matched {
-		for i, ex := range m.examples {
-			m.exLine[i] = len(lines)
-			block := strings.Split(strings.TrimRight(cli.RenderExamples([]catalog.Example{ex}, m.preview.Width()-2, m.env.Color, true), "\n"), "\n")
-			lines = append(lines, block...)
-		}
-		lines = append(lines, "")
-	}
-	body := strings.Split(strings.TrimRight(text, "\n"), "\n")
-	if matched && !m.details {
-		// The matches are enough; the rest is one keypress away.
-		body = []string{m.dim("enter: the full reference for " + e.ID)}
-	}
-	if !matched {
-		from := 0
-		for i, ex := range m.examples {
-			m.exLine[i] = -1
-			want := strings.TrimSpace(firstLine(ex.Code))
-			for j := from; j < len(body); j++ {
-				if strings.Contains(ansiRE.ReplaceAllString(body[j], ""), want) {
-					m.exLine[i], from = len(lines)+j, j+1
-					break
-				}
-			}
-		}
-	}
-	lines = append(lines, body...)
-	for i, l := range lines {
-		marker := "  "
-		if m.focus == panePreview && slices.Contains(m.exLine, i) && m.exLine[m.exIdx] == i {
-			marker = "▸ "
-		}
-		lines[i] = marker + l
-	}
-	m.preview.SetContent(strings.Join(lines, "\n") + "\n")
-	if reset {
-		m.preview.GotoTop()
-	} else {
-		m.preview.SetYOffset(off)
-	}
-}
-
-var ansiRE = regexp.MustCompile("\x1b\\[[0-9;]*m")
-
-// showExample scrolls the preview just enough to bring the selected example's
-// first line into view.
-func (m *Model) showExample() {
-	if m.exIdx >= len(m.exLine) || m.exLine[m.exIdx] < 0 {
-		return
-	}
-	line, top, h := m.exLine[m.exIdx], m.preview.YOffset(), m.preview.Height()
-	switch {
-	case line < top:
-		m.preview.SetYOffset(line)
-	case line >= top+h:
-		m.preview.SetYOffset(line - h + 1)
-	}
-}
-
-func sectionsOf(e *catalog.Entry, sel detect.Selection) []catalog.Section {
-	sections, err := e.Select(sel.Implementation, "")
-	if err != nil {
+func (m *Model) copySelected() tea.Cmd {
+	h := m.Selected()
+	if h == nil {
+		m.status = "No example to copy"
 		return nil
 	}
-	return slices.DeleteFunc(sections, func(s catalog.Section) bool { return !s.IsExamples() })
+	m.status = "Copying…"
+	return m.env.Copy(h.Code)
+}
+
+// openReference shows the full reference of the highlighted example's command.
+func (m *Model) openReference() {
+	h := m.Selected()
+	if h == nil {
+		return
+	}
+	for i := range m.env.Catalog.Entries {
+		e := &m.env.Catalog.Entries[i]
+		if e.ID != h.Command {
+			continue
+		}
+		sel, ok := m.sels[e.ID]
+		if !ok {
+			var err error
+			if sel, err = m.env.Select(e); err != nil {
+				m.status = "Cannot select documentation for " + e.ID + ": " + err.Error()
+				return
+			}
+			m.sels[e.ID] = sel
+		}
+		text, err := cli.RenderLookup(m.env.Catalog, e, sel, cli.LookupOptions{Details: true, Width: m.ref.Width() - 2, Color: m.env.Color, Heading: m.dim})
+		if err != nil {
+			m.status = err.Error()
+			return
+		}
+		lines := strings.Split(strings.TrimRight(text, "\n"), "\n")
+		for i := range lines {
+			lines[i] = "  " + lines[i]
+		}
+		m.ref.SetContent(strings.Join(lines, "\n") + "\n")
+		m.ref.GotoTop()
+		m.refID, m.showRef, m.status = e.ID, true, ""
+		return
+	}
 }
 
 func (m *Model) dim(s string) string {
@@ -291,42 +171,15 @@ func (m *Model) dim(s string) string {
 	return s
 }
 
-func (m *Model) move(delta int) {
-	if len(m.entries) == 0 {
-		return
-	}
-	m.cursor = min(max(m.cursor+delta, 0), len(m.entries)-1)
-	m.status = ""
-	m.refreshPreview()
-}
-
-func (m *Model) step(delta int) {
-	if len(m.examples) == 0 {
-		return
-	}
-	m.exIdx = min(max(m.exIdx+delta, 0), len(m.examples)-1)
-	m.status = ""
-	m.rebuildPreview(false)
-	m.showExample()
-}
-
-func (m *Model) copySelected() tea.Cmd {
-	if m.exIdx >= len(m.examples) {
-		m.status = "No example to copy"
-		return nil
-	}
-	code := m.examples[m.exIdx].Code
-	m.status = "Copying…"
-	return m.env.Copy(code)
-}
-
 // Update implements tea.Model.
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
 		m.layout()
-		m.refreshPreview()
+		if m.showRef {
+			m.openReference()
+		}
 		return m, nil
 	case copiedMsg:
 		if msg.err != nil {
@@ -334,8 +187,19 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		} else {
 			m.status = "Copied to " + msg.how
 		}
+		// Show the result briefly, then bring the key hints back.
+		m.statusSeq++
+		seq := m.statusSeq
+		return m, tea.Tick(statusDuration, func(time.Time) tea.Msg { return clearStatusMsg{seq} })
+	case clearStatusMsg:
+		if msg.seq == m.statusSeq {
+			m.status = ""
+		}
 		return m, nil
 	case tea.KeyPressMsg:
+		if m.showRef {
+			return m.refKey(msg)
+		}
 		return m.key(msg)
 	}
 	var cmd tea.Cmd
@@ -343,79 +207,54 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, cmd
 }
 
-func (m *Model) key(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
-	k := msg.String()
-	switch k {
+func (m *Model) refKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	switch msg.String() {
 	case "ctrl+c", "ctrl+d":
 		return m, tea.Quit
-	case "ctrl+y":
+	case "esc", "tab", "q":
+		m.showRef = false
+	case "ctrl+y", "y":
+		return m, m.copySelected()
+	case "down", "j", "ctrl+n":
+		m.ref.ScrollDown(1)
+	case "up", "k", "ctrl+p":
+		m.ref.ScrollUp(1)
+	case "pgdown", "space", " ":
+		m.ref.PageDown()
+	case "pgup":
+		m.ref.PageUp()
+	}
+	return m, nil
+}
+
+func (m *Model) key(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	switch msg.String() {
+	case "ctrl+c", "ctrl+d":
+		return m, tea.Quit
+	case "enter", "ctrl+y":
 		return m, m.copySelected()
 	case "ctrl+n", "down":
-		if m.focus == panePreview {
-			m.step(1)
-		} else {
-			m.move(1)
-		}
+		m.move(1)
 		return m, nil
 	case "ctrl+p", "up":
-		if m.focus == panePreview {
-			m.step(-1)
-		} else {
-			m.move(-1)
-		}
-		return m, nil
-	case "enter":
-		m.details = !m.details
-		m.refreshPreview()
-		return m, nil
-	case "tab":
-		if m.focus == paneInput {
-			m.focus = panePreview
-			m.input.Blur()
-		} else {
-			m.focus = paneInput
-			m.rebuildPreview(false)
-			return m, m.input.Focus()
-		}
-		m.rebuildPreview(false)
+		m.move(-1)
 		return m, nil
 	case "pgdown":
-		m.preview.PageDown()
+		m.move(m.body())
 		return m, nil
 	case "pgup":
-		m.preview.PageUp()
+		m.move(-m.body())
+		return m, nil
+	case "tab":
+		m.openReference()
 		return m, nil
 	case "esc":
-		switch {
-		case m.focus == panePreview:
-			m.focus = paneInput
-			m.rebuildPreview(false)
-			return m, m.input.Focus()
-		case m.input.Value() != "":
+		if m.input.Value() != "" {
 			m.input.SetValue("")
 			m.refilter()
 			return m, nil
 		}
 		return m, tea.Quit
-	}
-	if m.focus == panePreview {
-		switch k {
-		case "right", "n":
-			m.step(1)
-		case "left", "p":
-			m.step(-1)
-		case "j":
-			m.preview.ScrollDown(1)
-		case "k":
-			m.preview.ScrollUp(1)
-		case "y":
-			return m, m.copySelected()
-		case "q":
-			return m, tea.Quit
-		case "space", " ":
-			m.preview.PageDown()
-		}
-		return m, nil
 	}
 	before := m.input.Value()
 	var cmd tea.Cmd
@@ -427,75 +266,147 @@ func (m *Model) key(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	return m, cmd
 }
 
+// row lays out one example on one line: its first code line, then its short
+// label (or description) as a dim comment.
+func (m *Model) row(h catalog.ExampleHit, selected bool, codeW int) string {
+	code := firstLine(h.Code)
+	if strings.Contains(h.Code, "\n") {
+		code += " …"
+	}
+	note := h.Short
+	if note == "" {
+		note = firstSentence(h.Description)
+	}
+	avail := m.width - 2
+	if note == "" {
+		codeW = avail
+	}
+	marker := "  "
+	if selected {
+		marker = "▸ "
+	}
+	line := marker + fit(code, codeW)
+	if note != "" {
+		rest := max(avail-codeW-2, 0)
+		cm := fit("  # "+note, rest+2)
+		if m.env.Color {
+			cm = lipgloss.NewStyle().Foreground(lipgloss.Green).Render(cm)
+		}
+		if selected && m.env.Color {
+			line = lipgloss.NewStyle().Bold(true).Render(line)
+		}
+		return line + cm
+	}
+	if selected && m.env.Color {
+		line = lipgloss.NewStyle().Bold(true).Render(line)
+	}
+	return line
+}
+
+// detail returns exactly detailRows lines describing the highlighted example:
+// its full description, wrapped (ending in an ellipsis if it needs more than
+// three lines), then the first line of its code directly under it, padded with blank
+// lines to a fixed height. The code is bold and the
+// description green, as in the command line output.
+func (m *Model) detail() []string {
+	lines := make([]string, detailRows)
+	h := m.Selected()
+	if h == nil {
+		return lines
+	}
+	desc := h.Description
+	if desc == "" {
+		desc = h.Short
+	}
+	text := wrapWords(strings.TrimSpace(desc), max(m.width-2, 10), detailRows-1)
+	for i, l := range text {
+		l = "# " + l
+		if m.env.Color {
+			l = lipgloss.NewStyle().Foreground(lipgloss.Green).Render(l)
+		}
+		lines[i] = l
+	}
+	code := firstLine(h.Code)
+	if m.env.Color {
+		code = lipgloss.NewStyle().Bold(true).Render(code)
+	}
+	lines[len(text)] = code
+	return lines
+}
+
+// wrapWords wraps s to width columns and returns at most maxLines lines; when
+// text is left over the last line ends with an ellipsis.
+func wrapWords(s string, width, maxLines int) []string {
+	var lines []string
+	cur := ""
+	for _, w := range strings.Fields(s) {
+		switch {
+		case cur == "":
+			cur = w
+		case len([]rune(cur))+1+len([]rune(w)) <= width:
+			cur += " " + w
+		default:
+			lines = append(lines, cur)
+			cur = w
+		}
+	}
+	if cur != "" {
+		lines = append(lines, cur)
+	}
+	if len(lines) > maxLines {
+		lines = lines[:maxLines]
+		lines[maxLines-1] = strings.TrimRight(fit(lines[maxLines-1], width-1), " ") + "…"
+	}
+	return lines
+}
+
 // View implements tea.Model.
 func (m *Model) View() tea.View {
 	faint := lipgloss.NewStyle().Faint(true)
 	bold := lipgloss.NewStyle().Bold(true)
-	lw := m.listWidth()
-	body := max(m.height-4, 3)
-	list := make([]string, body)
-	first := 0
-	if m.cursor >= body {
-		first = m.cursor - body + 1
-	}
-	for i := range list {
-		idx := first + i
-		line := ""
-		if idx < len(m.entries) {
-			e := m.entries[idx]
-			line = "  " + e.ID
-			if idx == m.cursor {
-				line = "▸ " + e.ID
-			}
-		}
-		line = fit(line, lw)
-		if idx == m.cursor && idx < len(m.entries) && m.env.Color {
-			line = bold.Render(line)
-		}
-		list[i] = line
-	}
-	right := strings.Split(m.preview.View(), "\n")
-	sep := faint.Render(" │ ")
-	cmdTitle, exTitle := fmt.Sprintf("Commands %d/%d", min(m.cursor+1, len(m.entries)), len(m.entries)), "Examples 0/0"
-	if len(m.examples) > 0 {
-		exTitle = fmt.Sprintf("Examples %d/%d", m.exIdx+1, len(m.examples))
-	}
-	if m.details {
-		exTitle = "Details · " + exTitle
-	}
-	// The focused pane's title is bold; the other is dim.
-	active := bold
-	if m.focus == panePreview {
-		cmdTitle, exTitle = faint.Render(fit(cmdTitle, lw)), active.Render(exTitle)
-	} else {
-		cmdTitle, exTitle = active.Render(fit(cmdTitle, lw)), faint.Render(exTitle)
-	}
+	clip := lipgloss.NewStyle().MaxWidth(m.width)
 	var rows []string
-	rows = append(rows, m.input.View(), cmdTitle+sep+exTitle)
-	for i := 0; i < body; i++ {
-		r := ""
-		if i < len(right) {
-			r = right[i]
+	if m.showRef {
+		rows = append(rows, bold.Render("Reference: "+m.refID), m.ref.View())
+		footer := faint.Render("↑/↓ or j/k scroll · space/pgdn page · y copy example · tab/esc back · ctrl+c quit")
+		if m.status != "" {
+			footer = bold.Render(m.status)
 		}
-		rows = append(rows, list[i]+sep+r)
+		rows = append(rows, clip.Render(footer))
+	} else {
+		body := m.body()
+		first := 0
+		if m.cursor >= body {
+			first = m.cursor - body + 1
+		}
+		title := "No examples match. Esc clears the search."
+		if len(m.hits) > 0 {
+			title = fmt.Sprintf("Examples %d/%d", m.cursor+1, len(m.hits))
+		}
+		rows = append(rows, m.input.View(), bold.Render(title))
+		// Comments line up in one column: as far right as the longest visible
+		// command needs, but never past 55% of the width.
+		codeW := 0
+		for i := first; i < min(first+body, len(m.hits)); i++ {
+			codeW = max(codeW, len([]rune(firstLine(m.hits[i].Code)))+2*strings.Count(m.hits[i].Code, "\n"))
+		}
+		codeW = min(codeW, max((m.width-2)*55/100, 20))
+		for i := 0; i < body; i++ {
+			r := ""
+			if idx := first + i; idx < len(m.hits) {
+				r = m.row(m.hits[idx], idx == m.cursor, codeW)
+			}
+			rows = append(rows, clip.Render(r))
+		}
+		footer := faint.Render("↑/↓ choose · enter copy · tab full reference · esc clear/quit")
+		if m.status != "" {
+			footer = bold.Render(m.status)
+		}
+		rows = append(rows, clip.Render(footer))
+		for _, l := range m.detail() {
+			rows = append(rows, clip.Render(l))
+		}
 	}
-	// The footer takes two rows: key hints (or a status message), then the
-	// selected example's command in color.
-	footer := faint.Render("↑/↓ list · tab commands · enter details · ctrl+y copy · esc clear/quit")
-	if m.focus == panePreview {
-		footer = faint.Render("↑/↓ example · j/k scroll · y copy · pgup/pgdn page · enter details · tab/esc back · q quit")
-	}
-	if m.details {
-		footer = strings.ReplaceAll(footer, "enter details", "enter hide details")
-	}
-	if m.status != "" {
-		footer = bold.Render(m.status)
-	}
-	second := ""
-	if m.exIdx < len(m.examples) {
-		second = strings.TrimRight(cli.RenderExamples([]catalog.Example{{Code: firstLine(m.examples[m.exIdx].Code)}}, m.width, m.env.Color, false), "\n")
-	}
-	rows = append(rows, lipgloss.NewStyle().MaxWidth(m.width).Render(footer), lipgloss.NewStyle().MaxWidth(m.width).Render(second))
 	v := tea.NewView(strings.Join(rows, "\n"))
 	v.AltScreen = true
 	return v
@@ -506,6 +417,15 @@ func firstLine(s string) string {
 	return line
 }
 
+// firstSentence returns the description up to its first full stop, on one line.
+func firstSentence(s string) string {
+	s = strings.Join(strings.Fields(s), " ")
+	if i := strings.Index(s, ". "); i >= 0 {
+		return s[:i]
+	}
+	return strings.TrimSuffix(s, ".")
+}
+
 // Run starts the browser on the terminal and returns when the user quits.
 func Run(env Env) error {
 	_, err := tea.NewProgram(New(env)).Run()
@@ -513,7 +433,7 @@ func Run(env Env) error {
 }
 
 // fit truncates s to width columns (with an ellipsis) and pads it with spaces,
-// so list rows never wrap into the preview column.
+// so list rows never wrap.
 func fit(s string, width int) string {
 	r := []rune(s)
 	if len(r) > width {

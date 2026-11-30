@@ -1,7 +1,6 @@
 package tui
 
 import (
-	"slices"
 	"strings"
 	"testing"
 
@@ -43,265 +42,201 @@ func press(m *Model, code rune) tea.Cmd {
 	return cmd
 }
 
-func TestTypingFiltersLikeSearch(t *testing.T) {
+func TestEmptyQueryListsEveryExample(t *testing.T) {
 	var copied []string
 	m := newModel(t, &copied)
-	if len(m.Entries()) != len(m.env.Catalog.Entries) {
-		t.Fatalf("empty query must list every command, got %d", len(m.Entries()))
-	}
-	typeText(m, "extract archive")
-	want := map[string]bool{}
-	for _, e := range m.env.Catalog.Search("extract archive") {
-		want[e.ID] = true
-	}
-	for _, h := range m.env.Catalog.SearchExamples("extract archive", 0) {
-		want[h.Command] = true
-	}
-	got := m.Entries()
-	if len(got) != len(want) || !slices.Contains(got, "tar") {
-		t.Fatalf("list %v does not match search results %v", got, want)
-	}
-	for _, id := range got {
-		if !want[id] {
-			t.Errorf("%s listed but not found by search", id)
-		}
+	want := m.env.Catalog.FuzzyExamples("", 0)
+	if len(m.Examples()) != len(want) || len(want) == 0 {
+		t.Fatalf("listed %d examples, want %d", len(m.Examples()), len(want))
 	}
 }
 
-func TestPreviewShowsMatchingExamplesFirst(t *testing.T) {
-	var copied []string
-	m := newModel(t, &copied)
-	typeText(m, "extract archive")
-	for m.Selected().ID != "tar" {
-		press(m, tea.KeyDown)
-	}
-	v := m.View().Content
-	if !strings.Contains(v, "Examples 1/") || !strings.Contains(v, "tar -xf") {
-		t.Fatalf("matching example missing from preview:\n%s", v)
-	}
-}
-
-func TestCopyReceivesExactExampleCode(t *testing.T) {
+func TestTypingFuzzyFiltersExamples(t *testing.T) {
 	var copied []string
 	m := newModel(t, &copied)
 	typeText(m, "tar")
-	for m.Selected().ID != "tar" {
-		press(m, tea.KeyDown)
+	want := m.env.Catalog.FuzzyExamples("tar", 0)
+	if len(want) == 0 || len(m.Examples()) != len(want) {
+		t.Fatalf("list has %d examples, fuzzy search found %d", len(m.Examples()), len(want))
 	}
-	var tarHits []catalog.ExampleHit
-	for _, h := range m.env.Catalog.SearchExamples("tar", 0) {
-		if h.Command == "tar" {
-			tarHits = append(tarHits, h)
-		}
+	if m.Selected().Command != "tar" {
+		t.Fatalf("first match is %q, want tar", m.Selected().Command)
 	}
-	if len(tarHits) < 2 {
-		t.Fatal("need two tar examples")
-	}
-	m.Update(tea.KeyPressMsg{Code: 'y', Mod: tea.ModCtrl})
-	if len(copied) != 1 || copied[0] != tarHits[0].Code {
-		t.Fatalf("copied %q, want %q", copied, tarHits[0].Code)
-	}
-	// Preview focus: the next example can be selected and copied with y.
-	press(m, tea.KeyTab)
-	press(m, tea.KeyRight)
-	m.Update(tea.KeyPressMsg{Code: 'y', Text: "y"})
-	if len(copied) != 2 || copied[1] != tarHits[1].Code {
-		t.Fatalf("copied %q, want the second example %q", copied, tarHits[1].Code)
+	// Letters that are not adjacent still match.
+	m2 := newModel(t, &copied)
+	typeText(m2, "extrct")
+	if len(m2.Examples()) == 0 {
+		t.Fatal("a fuzzy query should find examples")
 	}
 }
 
-func TestEscapeAndQuit(t *testing.T) {
+func TestEnterCopiesExactExampleCode(t *testing.T) {
 	var copied []string
 	m := newModel(t, &copied)
 	typeText(m, "tar")
-	if cmd := press(m, tea.KeyEscape); cmd != nil && isQuit(cmd) {
-		t.Fatal("esc with a query must clear it, not quit")
-	}
-	if len(m.Entries()) != len(m.env.Catalog.Entries) {
-		t.Fatal("esc did not clear the query")
-	}
-	if cmd := press(m, tea.KeyEscape); !isQuit(cmd) {
-		t.Fatal("esc with an empty query must quit")
-	}
-	_, cmd := m.Update(tea.KeyPressMsg{Code: 'c', Mod: tea.ModCtrl})
-	if !isQuit(cmd) {
-		t.Fatal("ctrl+c must quit")
-	}
-}
-
-func isQuit(cmd tea.Cmd) bool {
-	if cmd == nil {
-		return false
-	}
-	_, ok := cmd().(tea.QuitMsg)
-	return ok
-}
-
-func TestDetailsToggleAndEmptyResult(t *testing.T) {
-	var copied []string
-	m := newModel(t, &copied)
-	typeText(m, "tar")
-	before := m.preview.GetContent()
+	first, second := m.hits[0].Code, m.hits[1].Code
 	press(m, tea.KeyEnter)
-	if m.preview.GetContent() == before || !strings.Contains(m.preview.GetContent(), "References") {
-		t.Fatal("enter did not switch to the full reference")
-	}
-	typeText(m, "zzzqqq")
-	if len(m.Entries()) != 0 || !strings.Contains(m.View().Content, "Nothing matched") {
-		t.Fatal("empty result not reported")
-	}
-	m.Update(tea.KeyPressMsg{Code: 'y', Mod: tea.ModCtrl})
-	if len(copied) != 0 {
-		t.Fatal("copied with nothing selected")
-	}
-}
-
-func TestNarrowWindowDoesNotPanic(t *testing.T) {
-	var copied []string
-	m := newModel(t, &copied)
-	m.Update(tea.WindowSizeMsg{Width: 40, Height: 8})
-	typeText(m, "grep")
-	if m.View().Content == "" {
-		t.Fatal("empty view")
-	}
-}
-
-func TestPreviewArrowsStepExamplesAndFollow(t *testing.T) {
-	var copied []string
-	m := newModel(t, &copied)
-	typeText(m, "ssh")
-	for len(m.examples) < 2 && m.cursor < len(m.entries)-1 {
-		press(m, tea.KeyDown) // find a command with several matching examples
-	}
-	press(m, tea.KeyTab)
-	if len(m.examples) < 2 {
-		t.Fatalf("need two matching examples, got %d", len(m.examples))
-	}
-	view := m.View().Content
-	if !strings.Contains(view, "▸ ") || !strings.Contains(view, "Examples 1/") {
-		t.Fatalf("first example should be marked:\n%s", view)
+	if len(copied) != 1 || copied[0] != first {
+		t.Fatalf("copied %q, want %q", copied, first)
 	}
 	press(m, tea.KeyDown)
-	view = m.View().Content
-	if !strings.Contains(view, "Examples 2/") {
-		t.Fatalf("footer should show the second example:\n%s", view)
-	}
-	for i, l := range strings.Split(view, "\n") {
-		_, right, _ := strings.Cut(l, "│")
-		if strings.Contains(right, "▸ ") && !strings.Contains(right, prefix(firstLine(m.examples[1].Code), 20)) && !strings.Contains(right, prefix(m.examples[1].Description, 15)) {
-			t.Fatalf("marker line %d is not the second example: %q", i, l)
-		}
-	}
-	// stepping far enough scrolls the selected example into view
-	for range m.examples {
-		press(m, tea.KeyDown)
-	}
-	if _, right, _ := strings.Cut(m.View().Content, "│"); !strings.Contains(right, "▸ ") {
-		t.Fatalf("selected example must stay visible:\n%s", m.View().Content)
+	m.Update(tea.KeyPressMsg{Code: 'y', Mod: tea.ModCtrl})
+	if len(copied) != 2 || copied[1] != second {
+		t.Fatalf("copied %q, want the second example %q", copied, second)
 	}
 }
 
-func TestJKScrollsPreview(t *testing.T) {
+func TestSingleColumnView(t *testing.T) {
+	var copied []string
+	m := newModel(t, &copied)
+	typeText(m, "grep")
+	view := m.View().Content
+	if strings.Contains(view, "│") || strings.Contains(view, "Commands ") {
+		t.Fatalf("view should be one column:\n%s", view)
+	}
+	if !strings.Contains(view, "Examples 1/") || !strings.Contains(view, "▸ ") {
+		t.Fatalf("view lacks the example list and marker:\n%s", view)
+	}
+}
+
+func TestTabOpensReferenceAndEscReturns(t *testing.T) {
 	var copied []string
 	m := newModel(t, &copied)
 	typeText(m, "tar")
-	press(m, tea.KeyEnter) // full reference is taller than the pane
+	id := m.Selected().Command
 	press(m, tea.KeyTab)
-	m.Update(tea.KeyPressMsg{Code: 'j', Text: "j"})
-	m.Update(tea.KeyPressMsg{Code: 'j', Text: "j"})
-	if got := m.preview.YOffset(); got != 2 {
-		t.Fatalf("j twice should scroll two lines, offset %d", got)
+	if !m.showRef || !strings.Contains(m.View().Content, "Reference: "+id) {
+		t.Fatalf("tab should open the reference of %s:\n%s", id, m.View().Content)
 	}
-	m.Update(tea.KeyPressMsg{Code: 'k', Text: "k"})
-	if got := m.preview.YOffset(); got != 1 {
-		t.Fatalf("k should scroll back a line, offset %d", got)
+	press(m, tea.KeyEscape)
+	if m.showRef || m.input.Value() != "tar" {
+		t.Fatal("esc should close the reference and keep the search")
 	}
 }
 
-func TestMatchesOnlyUntilDetails(t *testing.T) {
+func TestEscapeClearsThenQuits(t *testing.T) {
 	var copied []string
 	m := newModel(t, &copied)
-	typeText(m, "ssh")
-	for m.Selected().ID != "rmt" { // few matches, so the hint line is on screen
-		press(m, tea.KeyDown)
+	typeText(m, "tar")
+	if cmd := press(m, tea.KeyEscape); cmd != nil || m.input.Value() != "" {
+		t.Fatal("first esc should clear the search without quitting")
 	}
-	e := m.Selected()
-	heading := e.ID + " — "
-	view := m.View().Content
-	if !strings.Contains(view, "Examples 1/") || strings.Contains(view, heading) || !strings.Contains(view, "enter: the full reference") {
-		t.Fatalf("a search with matches should show only the matches:\n%s", view)
+	if len(m.Examples()) != len(m.env.Catalog.FuzzyExamples("", 0)) {
+		t.Fatal("clearing the search should list every example again")
+	}
+	cmd := press(m, tea.KeyEscape)
+	if cmd == nil {
+		t.Fatal("esc on an empty search should quit")
+	}
+	if _, ok := cmd().(tea.QuitMsg); !ok {
+		t.Fatalf("esc returned %T, want tea.QuitMsg", cmd())
+	}
+}
+
+func TestNoMatchAndNarrowWindow(t *testing.T) {
+	var copied []string
+	m := newModel(t, &copied)
+	typeText(m, "zzqqxx")
+	if m.Selected() != nil || !strings.Contains(m.View().Content, "No examples match") {
+		t.Fatal("nonsense query should show the empty state")
 	}
 	press(m, tea.KeyEnter)
-	if !strings.Contains(m.View().Content, "Examples 1/") {
-		t.Fatal("matches should stay on top of the full reference")
+	if len(copied) != 0 {
+		t.Fatal("nothing should be copied with no match")
+	}
+	m.input.SetValue("")
+	m.refilter()
+	for _, size := range [][2]int{{20, 8}, {1, 1}, {200, 60}} {
+		m.Update(tea.WindowSizeMsg{Width: size[0], Height: size[1]})
+		_ = m.View()
+		press(m, tea.KeyTab)
+		_ = m.View()
+		press(m, tea.KeyEscape)
 	}
 }
 
-func TestCommandNameMatchesComeFirst(t *testing.T) {
+func TestPagingKeepsCursorInRange(t *testing.T) {
 	var copied []string
 	m := newModel(t, &copied)
-	typeText(m, "ssh")
-	ids := m.Entries()
-	if len(ids) < 2 || ids[0] != "ssh" {
-		t.Fatalf("an exact command name must be first: %v", ids)
+	press(m, tea.KeyPgDown)
+	if m.cursor != m.body() {
+		t.Fatalf("cursor %d after one page, want %d", m.cursor, m.body())
 	}
-	if m.Selected().ID != "ssh" {
-		t.Fatalf("the best name match must be highlighted, got %s", m.Selected().ID)
+	for range 5000 {
+		press(m, tea.KeyPgDown)
 	}
-	prefix := 1
-	for prefix < len(ids) && strings.HasPrefix(ids[prefix], "ssh") {
-		prefix++
+	if m.cursor != len(m.hits)-1 {
+		t.Fatalf("cursor %d, want last %d", m.cursor, len(m.hits)-1)
 	}
-	for _, id := range ids[prefix:] {
-		if strings.HasPrefix(id, "ssh") {
-			t.Fatalf("names starting with the query must precede the rest: %v", ids)
+	press(m, tea.KeyPgUp)
+	press(m, tea.KeyUp)
+	if m.cursor < 0 {
+		t.Fatal("cursor went negative")
+	}
+}
+
+func TestDescriptionIsShownInFullBelowTheList(t *testing.T) {
+	var copied []string
+	m := newModel(t, &copied)
+	m.Update(tea.WindowSizeMsg{Width: 60, Height: 20})
+	typeText(m, "find")
+	h := m.Selected()
+	words := strings.Fields(h.Description)
+	view := m.View().Content
+	lines := strings.Split(view, "\n")
+	if len(lines) != 20 {
+		t.Fatalf("view has %d rows, want the window height 20", len(lines))
+	}
+	panel := strings.Join(lines[len(lines)-detailRows:], " ")
+	for _, w := range words {
+		if !strings.Contains(panel, w) {
+			t.Fatalf("description word %q missing from the panel %q", w, panel)
 		}
 	}
-}
-
-func prefix(s string, n int) string { return s[:min(n, len(s))] }
-
-func TestHeaderShowsDetailsMode(t *testing.T) {
-	var copied []string
-	m := newModel(t, &copied)
-	if strings.Contains(m.View().Content, "Details") {
-		t.Fatal("details mode is off at start")
-	}
-	press(m, tea.KeyEnter)
-	v := m.View().Content
-	if !strings.Contains(v, "Details · Examples") || !strings.Contains(v, "enter hide details") {
-		t.Fatalf("details mode should be visible:\n%s", v)
-	}
-	press(m, tea.KeyEnter)
-	if strings.Contains(m.View().Content, "Details") {
-		t.Fatal("details mode should turn off again")
+	if !strings.Contains(panel, strings.TrimSpace(firstLine(h.Code))) {
+		t.Fatalf("panel should end with the example code, got %q", panel)
 	}
 }
 
-func TestFocusedPaneTitleIsMarked(t *testing.T) {
-	var copied []string
-	m := newModel(t, &copied)
-	header := func() string { return strings.Split(m.View().Content, "\n")[1] }
-	left := header()
-	press(m, tea.KeyTab)
-	if right := header(); left == right {
-		t.Fatal("moving focus must change the header styling")
+func TestWrapWordsEllipsis(t *testing.T) {
+	got := wrapWords("one two three four five six seven eight nine ten", 10, 2)
+	if len(got) != 2 || !strings.HasSuffix(got[1], "…") {
+		t.Fatalf("got %q", got)
 	}
 }
 
-func TestHeaderStaysAlignedInNarrowWindow(t *testing.T) {
+func TestCodeFollowsDescriptionWithoutBlankLines(t *testing.T) {
 	var copied []string
 	m := newModel(t, &copied)
-	m.Update(tea.WindowSizeMsg{Width: 36, Height: 20})
-	for range 100 {
-		press(m, tea.KeyDown)
+	m.Update(tea.WindowSizeMsg{Width: 120, Height: 24})
+	typeText(m, "find")
+	rows := m.detail()
+	if len(rows) != detailRows || !strings.HasPrefix(rows[0], "# ") {
+		t.Fatalf("panel %q", rows)
 	}
-	rows := strings.Split(m.View().Content, "\n")
-	col := func(l string) int {
-		plain := ansiRE.ReplaceAllString(l, "")
-		return len([]rune(plain[:strings.Index(plain, "│")]))
+	// A one-line description is followed at once by the code, then padding.
+	if rows[1] != firstLine(m.Selected().Code) || rows[2] != "" || rows[3] != "" {
+		t.Fatalf("code should sit right under a one-line description: %q", rows)
 	}
-	if col(rows[1]) != col(rows[2]) {
-		t.Fatalf("header separator at %d, list separator at %d", col(rows[1]), col(rows[2]))
+}
+
+func TestCopyResultGivesWayToKeyHints(t *testing.T) {
+	var copied []string
+	m := newModel(t, &copied)
+	_, cmd := m.Update(copiedMsg{how: "pbcopy"})
+	if cmd == nil || !strings.Contains(m.View().Content, "Copied to pbcopy") {
+		t.Fatal("the copy result should be shown with a timer to clear it")
+	}
+	// A second copy starts a new timer; the first timer must not clear it.
+	first := m.statusSeq
+	m.Update(copiedMsg{how: "pbcopy"})
+	m.Update(clearStatusMsg{first})
+	if !strings.Contains(m.View().Content, "Copied to pbcopy") {
+		t.Fatal("a stale timer cleared a newer copy result")
+	}
+	m.Update(clearStatusMsg{m.statusSeq})
+	view := m.View().Content
+	if strings.Contains(view, "Copied to") || !strings.Contains(view, "enter copy") {
+		t.Fatalf("key hints should return after the timer:\n%s", view)
 	}
 }

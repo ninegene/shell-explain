@@ -94,3 +94,96 @@ func (c *Catalog) SearchExamples(query string, limit int) []ExampleHit {
 	}
 	return hits
 }
+
+// FuzzyExamples returns the examples that match every word of query as a
+// fuzzy (in-order, not necessarily adjacent) match against the command name,
+// the description or short label, or the code, best matches first; ties keep
+// catalog and authored order. An empty query returns every example in that
+// order. A limit of zero or less means no limit. Nothing is executed.
+func (c *Catalog) FuzzyExamples(query string, limit int) []ExampleHit {
+	terms := strings.Fields(strings.ToLower(query))
+	index := c.exampleIndex()
+	type scored struct {
+		hit   ExampleHit
+		score int
+	}
+	var found []scored
+	for _, h := range index {
+		total := 0
+		for _, t := range terms {
+			best := -1
+			for _, f := range []struct {
+				text  string
+				bonus int
+			}{{strings.ToLower(h.Command), 30}, {h.lead, 10}, {strings.ToLower(h.Code), 0}} {
+				if s := fuzzyScore(t, f.text); s >= 0 {
+					best = max(best, s+f.bonus)
+				}
+			}
+			if best < 0 {
+				total = -1
+				break
+			}
+			total += best
+		}
+		if total >= 0 {
+			found = append(found, scored{h, total})
+		}
+	}
+	sort.SliceStable(found, func(i, j int) bool { return found[i].score > found[j].score })
+	hits := make([]ExampleHit, 0, len(found))
+	for _, f := range found {
+		hits = append(hits, f.hit)
+	}
+	if limit > 0 && len(hits) > limit {
+		hits = hits[:limit]
+	}
+	return hits
+}
+
+// fuzzyScore scores how well term matches text (both lower case), or returns
+// -1 when it does not. A substring match beats a scattered one, and matches at
+// the start of a word or early in the text score higher. A scattered match
+// must fit in a window of about twice the term's length, so short terms do not
+// match unrelated long text.
+func fuzzyScore(term, text string) int {
+	if term == "" {
+		return 0
+	}
+	if i := strings.Index(text, term); i >= 0 {
+		rs := []rune(text[:i])
+		score := 200 + 10*len([]rune(term)) - min(len(rs), 60)
+		if len(rs) == 0 || !isWordRune(rs[len(rs)-1]) {
+			score += 40
+		}
+		return score
+	}
+	tr, xr := []rune(term), []rune(text)
+	first, last, score, prev := -1, -1, 0, -2
+	ti := 0
+	for i, r := range xr {
+		if ti < len(tr) && r == tr[ti] {
+			if first < 0 {
+				first = i
+			}
+			last = i
+			score += 10
+			if i == prev+1 {
+				score += 15
+			}
+			if i == 0 || !isWordRune(xr[i-1]) {
+				score += 10
+			}
+			prev = i
+			ti++
+		}
+	}
+	if ti < len(tr) || last-first+1 > 2*len(tr)+2 {
+		return -1
+	}
+	return score
+}
+
+func isWordRune(r rune) bool {
+	return r >= 'a' && r <= 'z' || r >= '0' && r <= '9' || r > 127
+}

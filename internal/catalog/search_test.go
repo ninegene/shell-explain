@@ -66,3 +66,33 @@ func TestSearchExamplesEmbeddedContent(t *testing.T) {
 		t.Error("\"extract archive\" must return tar examples")
 	}
 }
+
+func TestFuzzyExamples(t *testing.T) {
+	c, err := Load(content.Files)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if all := c.FuzzyExamples("", 0); len(all) != len(c.exampleIndex()) {
+		t.Fatalf("empty query returned %d of %d examples", len(all), len(c.exampleIndex()))
+	}
+	if len(c.FuzzyExamples("zzqqxx", 0)) != 0 {
+		t.Fatal("nonsense query matched")
+	}
+	// Non-adjacent letters still match: "grp" finds grep examples (and chgrp).
+	found := false
+	for _, h := range c.FuzzyExamples("grp", 0) {
+		found = found || h.Command == "grep"
+	}
+	if !found {
+		t.Fatal("grp should reach grep examples")
+	}
+	if got := c.FuzzyExamples("tar", 3); len(got) != 3 || got[0].Command != "tar" {
+		t.Fatalf("tar with limit 3: %v", got)
+	}
+	if fuzzyScore("ab", "a long text with b far away") >= 0 {
+		t.Fatal("a scattered match across a wide window should not count")
+	}
+	if fuzzyScore("ls", "ls -l") <= fuzzyScore("ls", "tools") {
+		t.Fatal("a word-start match should beat a mid-word one")
+	}
+}
