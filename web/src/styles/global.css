@@ -44,7 +44,6 @@ button {
 code,
 pre,
 .eyebrow,
-.pill,
 .coverage {
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
 }
@@ -114,14 +113,6 @@ main {
   text-decoration: none;
   font-size: 14px;
   font-weight: 600;
-}
-.pill {
-  font-size: 10px;
-  letter-spacing: 1px;
-  border: 1px solid #c4d3c6;
-  border-radius: 20px;
-  padding: 7px 10px;
-  color: #3e624f;
 }
 .hero {
   max-width: 1248px;
@@ -780,9 +771,6 @@ input::placeholder {
   }
   .site-header nav {
     gap: 15px;
-  }
-  .pill {
-    display: none;
   }
 }
 @media (max-width: 600px) {
