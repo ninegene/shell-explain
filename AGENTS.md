@@ -6,7 +6,7 @@ Command-reference project; the repository has been public since 2026-11-17 and r
 
 ## Current state
 
-Stages 1–4 are implemented locally: original content in content/en, Go parser/CLI in internal and cmd, and an Astro static site in web. Current CLI/web usability is accepted as sufficient. Stage 4 (the command collection in docs/command-collection.md, 194 pages) is complete, and the planned beginner guides are written. Broader usability studies are deferred in docs/roadmap.md. Do not add further release/deployment workflows beyond the release tooling in docs/distribution.md, change repository visibility, or publish without authorization (the website's AWS hosting under `infra/` and `.github/workflows/deploy.yml` is the authorized exception).
+Stages 1–4 are implemented locally: original content in content/en, Go parser/CLI in internal and cmd, and an Astro static site in web. Current CLI/web usability is accepted as sufficient. Stage 4 (the command collection in docs/command-collection.md, 198 pages) is complete, and the planned beginner guides are written. Broader usability studies are deferred in docs/roadmap.md. Do not add further release/deployment workflows beyond the release tooling in docs/distribution.md, change repository visibility, or publish without authorization (the website's AWS hosting under `infra/` and `.github/workflows/deploy.yml` is the authorized exception).
 
 ## Commands and implementation
 

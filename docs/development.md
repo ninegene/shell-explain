@@ -98,7 +98,7 @@ The `Native Linux AMD64` workflow (`.github/workflows/native-amd64.yml`) runs on
 
 ## Known limits
 
-- The current corpus has 194 original command and topic pages (see the [checklist](command-collection.md) for the list and the evidence for each). Unknown commands/options return an explicit error rather than generated help.
+- The current corpus has 198 original command and topic pages (see the [checklist](command-collection.md) for the list and the evidence for each). Unknown commands/options return an explicit error rather than generated help.
 - macOS system and Homebrew GNU examples are exercised when available. An optional real Linux smoke check also validates BusyBox/GNU selection and examples. These checks cover concrete tool builds, not every BusyBox configuration or historical version.
 - FreeBSD/OpenBSD variants are not shipped. FreeBSD manual links are comparative references, not Apple version guarantees.
 - Version banners are evidence for implementation selection, not proof of every documented option's availability. Every page states this limitation.

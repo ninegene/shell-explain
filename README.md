@@ -6,7 +6,7 @@ Practical command explanations for the terminal and the web, maintained in one s
 - Executable: **`explain`**, for example `./bin/explain grep` after a local build.
 - Website: **shell-explain.ninegene.com**, built with Astro and hosted on AWS (S3 and CloudFront, defined in Pulumi under [infra](infra/README.md)).
 - CLI language: Go, with original Markdown embedded for offline use.
-- Status: **stages 1–4 implemented locally**. Current CLI and web usability are accepted as sufficient. The command collection (194 pages: GNU, macOS, BusyBox, procps, Bash builtins and single-project tools) is complete, and all planned beginner guides are written. The website is deployed, and the `explain` CLI is released as binaries (see [Install](#install)).
+- Status: **stages 1–4 implemented locally**. Current CLI and web usability are accepted as sufficient. The command collection (198 pages: GNU, macOS, BusyBox, procps, Bash builtins and single-project tools) is complete, and all planned beginner guides are written. The website is deployed, and the `explain` CLI is released as binaries (see [Install](#install)).
 
 ## Goal
 

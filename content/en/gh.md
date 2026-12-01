@@ -6,7 +6,7 @@ summary: Work with GitHub issues, pull requests and repositories from the termin
 aliases: []
 tags: [github, git, developer]
 implementations: [upstream]
-updated: 2026-11-18
+updated: 2026-12-01
 references:
   - https://cli.github.com/manual/
   - https://manpages.ubuntu.com/manpages/resolute/man1/gh.1.html
@@ -59,6 +59,30 @@ Call an API endpoint and pick one field with `--jq`; reviewed only:
 
 ```sh
 gh api repos/octocat/Hello-World --jq .full_name
+```
+
+List the public repositories of an account, limited to five; reviewed only, because it calls GitHub:
+
+```sh
+gh repo list octocat --limit 5
+```
+
+Clone a repository into a new folder; reviewed only, because it calls GitHub:
+
+```sh
+gh repo clone octocat/Hello-World
+```
+
+See whether the checks of a pull request pass; reviewed only, because it calls GitHub as the logged-in user:
+
+```sh
+gh pr checks 12
+```
+
+Merge a pull request as one squashed commit; reviewed only, because it changes a repository as the logged-in user:
+
+```sh
+gh pr merge 12 --squash
 ```
 
 ### Subcommands
