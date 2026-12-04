@@ -6,7 +6,7 @@ summary: Define and deploy cloud infrastructure with ordinary programming langua
 aliases: []
 tags: [cloud, infrastructure, devops]
 implementations: [upstream]
-updated: 2026-11-16
+updated: 2026-12-01
 references:
   - https://www.pulumi.com/docs/iac/cli/commands/
 ---
@@ -58,6 +58,18 @@ Remove everything a stack created; destructive, reviewed only:
 
 ```sh
 pulumi destroy
+```
+
+Preview a change and show the differences in each resource; reviewed only, because it needs a project and a login:
+
+```sh
+pulumi preview --diff
+```
+
+List the stacks of the project; reviewed only, because it needs a project and a login:
+
+```sh
+pulumi stack ls
 ```
 
 ### Subcommands

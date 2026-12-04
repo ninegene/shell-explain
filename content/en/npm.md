@@ -6,7 +6,7 @@ summary: Install JavaScript packages and run a project's scripts.
 aliases: []
 tags: [developer, javascript, packages]
 implementations: [upstream]
-updated: 2026-11-18
+updated: 2026-12-01
 references:
   - https://docs.npmjs.com/cli/commands
   - https://docs.npmjs.com/
@@ -48,6 +48,12 @@ List what is installed; reviewed only because it needs an install first:
 
 ```sh
 npm ls --depth=0
+```
+
+Install exactly the versions in `package-lock.json`, which is what a build server wants; reviewed only, because it downloads packages:
+
+```sh
+npm ci
 ```
 
 ### Subcommands

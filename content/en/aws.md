@@ -6,7 +6,7 @@ summary: Work with Amazon Web Services from the command line.
 aliases: []
 tags: [cloud, aws, devops]
 implementations: [upstream]
-updated: 2026-11-16
+updated: 2026-12-01
 references:
   - https://docs.aws.amazon.com/cli/latest/reference/
 ---
@@ -58,6 +58,30 @@ Pick one field of the JSON answer with `--query`; reviewed only:
 
 ```sh
 aws ec2 describe-instances --query 'Reservations[].Instances[].InstanceId' --output text
+```
+
+Log in through single sign-on for a named profile; reviewed only, because it opens a browser and needs an account:
+
+```sh
+aws sso login --profile demo
+```
+
+Check which account a profile uses before changing anything; reviewed only, because it calls AWS:
+
+```sh
+aws sts get-caller-identity --profile demo
+```
+
+List the profiles that are set up; reviewed only, because the answer depends on your own configuration:
+
+```sh
+aws configure list-profiles
+```
+
+Preview a folder upload with `--dryrun`, which prints what would be copied and copies nothing; reviewed only, because it calls AWS:
+
+```sh
+aws s3 sync ./site s3://example-bucket --dryrun
 ```
 
 ### Subcommands

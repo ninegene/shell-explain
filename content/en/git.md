@@ -6,7 +6,7 @@ summary: Track changes to files in a project, and share them.
 aliases: []
 tags: [git, version-control, developer]
 implementations: [upstream]
-updated: 2026-11-18
+updated: 2026-12-01
 references:
   - https://git-scm.com/docs
   - https://git-scm.com/book/en/v2
@@ -78,6 +78,18 @@ Store a setting in the repository with `git config`, and read it back:
 
 ```sh
 git init -q -b main && git config --local user.name Demo && git config --get user.name
+```
+
+Show a short status with `-s`, and add `-b` to put the branch name on the first line; here the last line lists one new file:
+
+```sh
+git init -q -b main && printf hi > a.txt && git status -sb | tail -n 1
+```
+
+Read the history with one line per commit, newest first; `--oneline` starts each line with a short ID, which `sed` removes here so the output is the same everywhere:
+
+```sh
+git init -q -b main && git -c user.name=D -c user.email=d@e.c commit -q --allow-empty -m one && git -c user.name=D -c user.email=d@e.c commit -q --allow-empty -m two && git log --oneline | sed 's/^[0-9a-f]* //'
 ```
 
 ### Option: -C

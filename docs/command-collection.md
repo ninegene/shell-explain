@@ -189,7 +189,7 @@ Single-project tools are documented with an `upstream` view, so there are no GNU
 | --- | --- | --- | --- |
 | `curl` | 2 executed (`file://` URLs), 7 reviewed only (GitHub API) | curl 8.7.1 (macOS system build) | network examples checked by hand on 2026-11-10 against `api.github.com` and `raw.githubusercontent.com` |
 | `jq` | 8 executed, 1 reviewed only (GitHub API) | jq 1.8.2 | the network example checked by hand on 2026-11-10 |
-| `git` | 10 executed | git 2.56.0 | each example makes its own repository; names and addresses are given with `-c`, so no setup is needed |
+| `git` | 12 executed | git 2.56.0 | each example makes its own repository; names and addresses are given with `-c`, so no setup is needed |
 | `rg` | 8 executed | ripgrep 15.2.0 | the order of results is not stable, so one example sorts and one is compared as a set |
 | `fd` | 5 executed | fd 10.5.0 | |
 | `bat` | 4 executed | bat 0.26.1 | numbers are compared with blanks collapsed |
@@ -199,7 +199,7 @@ Single-project tools are documented with an `upstream` view, so there are no GNU
 | `shfmt` | 4 executed | shfmt v3.14.1 | `-l` exits with status 1 when it lists a file, in this version |
 | `prettier` | 4 executed | Prettier 3.9.10 | runs on the host's Node.js |
 | `node` | 4 executed, 1 reviewed only (the version) | Node.js long-term-support release on the host | |
-| `npm` | 2 executed, 3 reviewed only (the version, and two that download packages) | the npm that comes with that Node.js | |
+| `npm` | 2 executed, 4 reviewed only (the version, and three that download packages) | the npm that comes with that Node.js | |
 | `npx` | 3 reviewed only (the version, and two that download packages) | the npx that comes with that Node.js | |
 | `python3` | 3 executed, 2 reviewed only (the version, and one that listens on a port) | Python 3 on the host | |
 | `uv` | 2 executed, 3 reviewed only (the version, and two that may download) | uv on the host | |
@@ -232,9 +232,13 @@ Single-project tools are documented with an `upstream` view, so there are no GNU
 | `docker-compose` | 3 executed (compose-file checks), 3 reviewed only (the version, and two that start containers) | Docker Compose v5.6.1 | |
 | `colima` | 1 executed (list), 4 reviewed only (the version, and three that start a virtual machine) | colima v0.10.3 | `limactl` is put on the example path, because colima starts it |
 | `limactl` | 6 reviewed only (including the version and the help) | limactl 2.2.1 | |
-| `aws` | 2 executed (settings), 5 reviewed only (the version, the help, and three that call AWS) | aws-cli 2.38 | clean home folder, no credentials, never run against a real account |
-| `gh` | 1 executed (login state), 6 reviewed only (the version, two help texts, and three that call GitHub as the user) | gh 2.103.2 | clean home folder, so no login exists |
-| `pulumi` | 7 reviewed only (the version, the help, and four that plan or change infrastructure) | Pulumi v3.272.0 | `up`, `destroy` and `refresh` are never run by this project |
+| `aws` | 2 executed (settings), 9 reviewed only (the version, the help, and seven that call AWS or open a login) | aws-cli 2.38 | clean home folder, no credentials, never run against a real account |
+| `gh` | 1 executed (login state), 10 reviewed only (the version, two help texts, and seven that call GitHub as the user) | gh 2.103.2 | clean home folder, so no login exists |
+| `pulumi` | 9 reviewed only (the version, the help, and six that plan or change infrastructure) | Pulumi v3.272.0 | `up`, `destroy` and `refresh` are never run by this project |
+| `brew` | 9 reviewed only (every one installs software or reads what is installed) | Homebrew 7.0 | |
+| `pip` | 9 reviewed only (every one installs software or reads the environment) | pip 26.3 (Python 3.15) | |
+| `az` | 8 reviewed only (login, account and resource group commands, and one help text) | azure-cli 2.93 | never run against a real account |
+| `gcloud` | 8 reviewed only (login, settings and project commands, and one help text) | Google Cloud SDK 594.0 | never run against a real account |
 | `claude` | 5 reviewed only (the version, the help, and three that send text to a service) | Claude Code 2.1.310 | |
 | `codex` | 4 reviewed only (including the version and the help) | codex-cli 0.164.0 | |
 | `gawkbug` | 3 reviewed only (the version, and two that open an editor and send mail) | script of gawk 5.4.1 | |
@@ -256,11 +260,13 @@ Single-project tools are documented with an `upstream` view, so there are no GNU
 
 - [x] `[` (an alias of the `test` page, 2026-11-10; its examples use `test`, and the `[ ]` form ran in the shell builtin)
 - [x] `arch` (stage 4 batch 3h, 2026-11-10; see completed-page evidence)
+- [x] `az` (2026-12-01, added from the maintainer's daily-use commands; reviewed-only examples, see the upstream tools table in the completed-page evidence)
 - [x] `b2sum` (stage 4 batch 3d, 2026-11-10; see completed-page evidence)
 - [x] `base32` (stage 4 batch 3d, 2026-11-10; see completed-page evidence)
 - [x] `base64` (stage 4 batch 3d, 2026-11-10; see completed-page evidence)
 - [x] `basename` (stage 4 batch 3a, 2026-11-09; see completed-page evidence)
 - [x] `basenc` (stage 4 batch 3d, 2026-11-10; see completed-page evidence)
+- [x] `brew` (2026-12-01, added from the maintainer's daily-use commands; reviewed-only examples, see the upstream tools table in the completed-page evidence)
 - [x] `cat` (stage 4 batch 2a, 2026-11-08; see completed-page evidence)
 - [x] `chcon` (stage 4 batch 3i, 2026-11-10; see completed-page evidence)
 - [x] `chgrp` (stage 4 batch 3g, 2026-11-10; see completed-page evidence)
@@ -288,6 +294,7 @@ Single-project tools are documented with an `upstream` view, so there are no GNU
 - [x] `false` (stage 4 batch 3h, 2026-11-10; see completed-page evidence)
 - [x] `fmt` (stage 4 batch 3e, 2026-11-10; see completed-page evidence)
 - [x] `fold` (stage 4 batch 3b, 2026-11-10; see completed-page evidence)
+- [x] `gcloud` (2026-12-01, added from the maintainer's daily-use commands; reviewed-only examples, see the upstream tools table in the completed-page evidence)
 - [x] `groups` (stage 4 batch 3g, 2026-11-10; see completed-page evidence)
 - [x] `head` (stage 4 batch 2a, 2026-11-08; see completed-page evidence)
 - [x] `hostid` (stage 4 batch 3g, 2026-11-10; see completed-page evidence)
@@ -315,6 +322,7 @@ Single-project tools are documented with an `upstream` view, so there are no GNU
 - [x] `paste` (stage 4 batch 3b, 2026-11-10; see completed-page evidence)
 - [x] `pathchk` (stage 4 batch 3f, 2026-11-10; see completed-page evidence)
 - [x] `pinky` (stage 4 batch 3g, 2026-11-10; see completed-page evidence)
+- [x] `pip` (2026-12-01, added from the maintainer's daily-use commands; reviewed-only examples, see the upstream tools table in the completed-page evidence)
 - [x] `pr` (stage 4 batch 3f, 2026-11-10; see completed-page evidence)
 - [x] `printenv` (stage 4 batch 3c, 2026-11-10; see completed-page evidence)
 - [x] `printf` (stage 4 batch 3h, 2026-11-10; see completed-page evidence)
