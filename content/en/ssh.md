@@ -6,7 +6,7 @@ summary: Log in to another computer, or run a command on it, over an encrypted c
 aliases: []
 tags: [ssh, network, remote]
 implementations: [upstream]
-updated: 2026-11-18
+updated: 2026-12-07
 references:
   - https://man.openbsd.org/ssh
   - https://man.openbsd.org/ssh_config
@@ -19,85 +19,104 @@ references:
 ### Background
 `ssh` is part of OpenSSH, whose manual is on man.openbsd.org. The settings it reads from `~/.ssh/config` are described in the `ssh_config` manual. The tool tested here is the OpenSSH that macOS ships. Commands that connect to a host are reviewed only, because the checks never contact another computer.
 
-### Examples
-Log in to a host; the first time, check the fingerprint it shows:
+### Use case: How do I log in to another computer?
+`ssh user@host` opens a shell on the host as that user. The first time, `ssh` shows the host's fingerprint and asks you to trust it; check it through another channel if the host matters. Reviewed only, because it connects to a host.
 
-```sh short="Log in; the first time, check the host fingerprint"
+```sh
 ssh user@host
 ```
 
-Use a different port with `-p` (`scp` uses a capital `-P`):
+### Use case: How do I connect on a different port?
+`-p` sets the port when the server does not listen on 22. `scp` uses a capital `-P` for the same thing. Reviewed only, because it connects to a host.
 
-```sh short="Use a different port (-p; scp uses a capital -P)"
+```sh
 ssh -p 2222 user@host
 ```
 
-Use a specific key with `-i`:
+### Use case: How do I log in with a specific key?
+`-i` names the private key file to use instead of the default ones. Reviewed only, because it connects to a host.
 
-```sh short="Use a specific key (-i)"
+```sh
 ssh -i ~/.ssh/id_ed25519 user@host
 ```
 
-Run one command on the host and come back:
+### Use case: How do I run one command on a remote host?
+Put the command after the host. `ssh` runs it there, prints its output and returns to your shell. Reviewed only, because it connects to a host.
 
-```sh short="Run one command and come back"
+```sh
 ssh user@host uptime
 ```
 
-Quote a longer remote command so your own shell does not split it:
+### Use case: How do I run a longer command on a remote host?
+Quote the whole command, so your own shell does not split it or act on `&&` and `$` before the remote shell sees it. Reviewed only, because it connects to a host.
 
-```sh short="Quote a remote command so your shell leaves it alone"
+```sh
 ssh user@host 'cd app && git pull'
 ```
 
-Forward a local port with `-L`, so `http://localhost:8080` reaches port 80 on the host:
+### Use case: How do I open a service on a host from my machine?
+`-L` forwards a local port: `http://localhost:8080` then reaches port 80 on the host. Reviewed only, because it connects to a host.
 
-```sh short="Local forward (-L): localhost:8080 reaches host port 80"
+Warning: a forwarded port opens a path between networks, so forward only what you need and keep it bound to `localhost`.
+
+```sh
 ssh -L 8080:localhost:80 user@host
 ```
 
-Forward a port back with `-R`, so port 9000 on the host reaches your port 3000:
+### Use case: How do I let a host reach a service on my machine?
+`-R` forwards a port back: port 9000 on the host reaches port 3000 on your machine. Reviewed only, because it connects to a host.
 
-```sh short="Remote forward (-R): host port 9000 to your port 3000"
+Warning: anyone who can reach port 9000 on the host can reach your service, so share only what you need.
+
+```sh
 ssh -R 9000:localhost:3000 user@host
 ```
 
-Make a SOCKS proxy on `localhost:1080` with `-D` that sends traffic through the host:
+### Use case: How do I send my browser traffic through a host?
+`-D` makes a SOCKS proxy on `localhost:1080` that sends traffic through the host; point the browser's proxy setting at it. Reviewed only, because it connects to a host.
 
-```sh short="SOCKS proxy (-D) on localhost:1080 through the host"
+```sh
 ssh -D 1080 user@host
 ```
 
-Open only a tunnel, with no shell (`-N`), in the background (`-f`):
+### Use case: How do I reach a database that only the server can see?
+`-N` opens the tunnel without a shell and `-f` moves `ssh` to the background; the database port is then on `localhost:5432`. Reviewed only, because it connects to a host.
 
-```sh short="Tunnel only (-N, no shell), in the background (-f)"
+Warning: `-f` leaves the tunnel running after the command returns, so end it with `kill` when you are done.
+
+```sh
 ssh -N -f -L 5432:db:5432 user@host
 ```
 
-Go through a jump host with `-J`:
+### Use case: How do I connect through a jump host?
+`-J` logs in to the jump host first and goes on from there, so you reach a host that only the jump host can see. Reviewed only, because it connects to a host.
 
-```sh short="Go through a jump host (-J)"
+```sh
 ssh -J jump@bastion user@host
 ```
 
-Debug a connection with `-v`; `-vv` and `-vvv` say more:
+### Use case: How do I find out why a connection fails?
+`-v` prints each step of the connection; `-vv` and `-vvv` say more. Reviewed only, because it connects to a host.
 
-```sh short="Debug a connection (-v; -vv and -vvv say more)"
+```sh
 ssh -v user@host
 ```
 
-Test a GitHub key; it should say that you have authenticated:
+### Use case: How do I test that my GitHub key works?
+`-T` asks for no terminal. GitHub answers that you have authenticated, or that it denied the key. Reviewed only, because it connects to a host.
 
-```sh short="Test a GitHub key; it should say you authenticated"
+```sh
 ssh -T git@github.com
 ```
 
-Keep an idle session from being dropped; `-o` sets any config option:
+### Use case: How do I keep an idle session from dropping?
+`-o` sets any config option for this call; `ServerAliveInterval=30` sends a signal every 30 seconds so a quiet connection stays open. Reviewed only, because it connects to a host.
 
-```sh short="Keep an idle session alive (-o sets any config option)"
+```sh
 ssh -o ServerAliveInterval=30 user@host
 ```
 
+### Examples
 Print the settings `ssh` would use for a host, without connecting, with `-G`; here the host name:
 
 ```sh
@@ -150,7 +169,7 @@ Print the version.
 The first time you connect, `ssh` shows the fingerprint of the host and asks you to trust it: check it through another channel if the host matters, and never answer "yes" to a changed fingerprint without finding out why. Keep the private key private and use a passphrase; `ssh-agent` remembers it for you. `ssh host command` passes the command to the remote shell, so quotes and `$` are interpreted twice: first by your shell, then by theirs. A forwarded port opens a door into a network: bind it to `localhost` unless you mean otherwise. Do not put passwords on the command line.
 
 ### Portability
-The options above are the same in OpenSSH on every system, and the configuration file is read from `~/.ssh/config`. Newer versions drop old algorithms, so a very old server may need options to connect. The examples that print settings with `-G` were executed on OpenSSH (the macOS system build) (see the development guide for the exact check); the version example and the ones that connect are reviewed only.
+The options above are the same in OpenSSH on every system, and the configuration file is read from `~/.ssh/config`. Newer versions drop old algorithms, so a very old server may need options to connect. The examples that print settings with `-G` were executed on OpenSSH (the macOS system build) (see the development guide for the exact check); the version example, the use cases and the ones that connect are reviewed only.
 
 ## Upstream
 ### About upstream ssh
