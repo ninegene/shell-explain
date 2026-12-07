@@ -114,7 +114,9 @@ const variantURL = (id: string) =>
           data-section-id={section.id}
         >
           <h2>
-            {section.option_text !== undefined ? 'Options' : (section.question ?? section.title)}
+            {section.option_text !== undefined
+              ? 'Options'
+              : (section.question ?? section.title)}
           </h2>
           {section.option_text !== undefined ? (
             <div class="prose">

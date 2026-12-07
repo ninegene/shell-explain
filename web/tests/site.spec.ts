@@ -239,7 +239,9 @@ for (const entry of catalog.entries) {
       for (const section of displaySections) {
         const node = page.locator(`[data-section-id="${section.id}"]`);
         await expect(node.locator('h2')).toHaveText(
-          section.option_text !== undefined ? 'Options' : (section.question ?? section.title),
+          section.option_text !== undefined
+            ? 'Options'
+            : (section.question ?? section.title),
         );
         if (section.option_text !== undefined) continue;
         expect(await node.locator('pre code').allTextContents()).toEqual(
