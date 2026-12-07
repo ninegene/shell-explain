@@ -52,3 +52,22 @@ func init() {
 		expected[strings.TrimSpace(code)] = want
 	}
 }
+
+// The plain git examples also run after test-only setup, so the page shows
+// the command alone.
+func init() {
+	examples := map[string]expectation{
+		"git init -b main\ngit status --short": {setup: gitEnv,
+			contains: []string{"Initialized empty Git repository in"}},
+		"git diff --stat":                     {setup: gitRepo1 + " && printf 'b\\n' >> a.txt", contains: []string{"1 file changed"}},
+		"git log --format=%s | paste -sd, -":  {setup: gitRepo2, output: "two,one\n"},
+		"git rev-parse --is-inside-work-tree": {setup: gitEnv + "\ngit init -q", output: "true\n"},
+		"git -c alias.st=status st --short":   {setup: gitEnv + "\ngit init -q && printf hi > a.txt", output: "?? a.txt\n"},
+		"git config --local user.name Demo\ngit config --get user.name": {setup: gitEnv + "\ngit init -q",
+			output: "Demo\n"},
+		"git status -sb": {setup: gitEnv + "\ngit init -q && printf hi > a.txt", contains: []string{"?? a.txt"}},
+	}
+	for code, want := range examples {
+		expected[strings.TrimSpace(code)] = want
+	}
+}

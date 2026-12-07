@@ -180,52 +180,48 @@ git status --short
 ```
 
 ### Examples
-Create a repository named `main`, and see that nothing is changed yet; the `-q` flags keep it quiet:
+Create a repository with a first branch named `main`, then check that nothing is changed yet:
 
 ```sh
-git init -q -b main && git status --short | wc -l | tr -d ' '
+git init -b main
+git status --short
 ```
 
 See what changed since the last commit, as a summary:
 
 ```sh
-git init -q -b main && printf 'a\n' > f && git add f && git -c user.name=D -c user.email=d@e.c commit -q -m one && printf 'b\n' >> f && git diff --stat | tail -n 1
+git diff --stat
 ```
 
 List several commit messages on one line, newest first:
 
 ```sh
-git init -q -b main && git -c user.name=D -c user.email=d@e.c commit -q --allow-empty -m one && git -c user.name=D -c user.email=d@e.c commit -q --allow-empty -m two && git log --format=%s | paste -sd, -
+git log --format=%s | paste -sd, -
 ```
 
 Ask whether you are inside a repository, which is useful in scripts:
 
 ```sh
-git init -q -b main && git rev-parse --is-inside-work-tree
+git rev-parse --is-inside-work-tree
 ```
 
 Give a command a short name with a command alias; here `st` stands for `status`, set for this one call with `-c`:
 
 ```sh
-git init -q -b main && git -c alias.st=status st --short | wc -l | tr -d ' '
+git -c alias.st=status st --short
 ```
 
 Store a setting in the repository with `git config`, and read it back:
 
 ```sh
-git init -q -b main && git config --local user.name Demo && git config --get user.name
+git config --local user.name Demo
+git config --get user.name
 ```
 
-Show a short status with `-s`, and add `-b` to put the branch name on the first line; here the last line lists one new file:
+Show a short status with `-s`, and add `-b` to put the branch name on the first line:
 
 ```sh
-git init -q -b main && printf hi > a.txt && git status -sb | tail -n 1
-```
-
-Read the history with one line per commit, newest first; `--oneline` starts each line with a short ID, which `sed` removes here so the output is the same everywhere:
-
-```sh
-git init -q -b main && git -c user.name=D -c user.email=d@e.c commit -q --allow-empty -m one && git -c user.name=D -c user.email=d@e.c commit -q --allow-empty -m two && git log --oneline | sed 's/^[0-9a-f]* //'
+git status -sb
 ```
 
 ### Option: -C

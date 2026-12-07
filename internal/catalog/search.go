@@ -1,6 +1,7 @@
 package catalog
 
 import (
+	"slices"
 	"sort"
 	"strings"
 )
@@ -17,6 +18,9 @@ type ExampleHit struct {
 	// is then the question.
 	Question string `json:"question,omitempty"`
 	Warning  string `json:"warning,omitempty"`
+	// Stacked is set for every example of a page that has use cases: the
+	// terminal list then shows its comment above its commands.
+	Stacked bool `json:"-"`
 
 	rank, order int
 	hay, lead   string
@@ -34,6 +38,7 @@ func (c *Catalog) exampleIndex() []ExampleHit {
 			sort.SliceStable(sections, func(i, j int) bool {
 				return sections[i].Implementation == "common" && sections[j].Implementation != "common"
 			})
+			stacked := slices.ContainsFunc(sections, Section.IsUseCase)
 			for _, s := range sections {
 				if !s.HasExamples() {
 					continue
@@ -47,7 +52,7 @@ func (c *Catalog) exampleIndex() []ExampleHit {
 					c.examples = append(c.examples, ExampleHit{
 						Command: e.ID, Title: e.Title, Implementation: s.Implementation,
 						Description: ex.Description, Short: ex.Short, Code: ex.Code,
-						Question: ex.Question, Warning: ex.Warning,
+						Question: ex.Question, Warning: ex.Warning, Stacked: stacked,
 						order:    len(c.examples),
 						question: strings.ToLower(ex.Question),
 						lead:     lead,
