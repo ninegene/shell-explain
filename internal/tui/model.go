@@ -177,7 +177,7 @@ func (m *Model) openReference() {
 		}
 		m.refExamples = nil
 		for _, sec := range sectionsOf(e, sel) {
-			m.refExamples = append(m.refExamples, catalog.ParseExamples(sec.Markdown)...)
+			m.refExamples = append(m.refExamples, sec.Examples()...)
 		}
 		m.refExamples = slices.DeleteFunc(m.refExamples, func(x catalog.Example) bool { return x.Code == "" })
 		// Tie each example to the lines that show its code, in order.
@@ -312,7 +312,7 @@ func sectionsOf(e *catalog.Entry, sel detect.Selection) []catalog.Section {
 	if err != nil {
 		return nil
 	}
-	return slices.DeleteFunc(sections, func(s catalog.Section) bool { return !s.IsExamples() })
+	return slices.DeleteFunc(sections, func(s catalog.Section) bool { return !s.HasExamples() })
 }
 
 var ansiRE = regexp.MustCompile("\x1b\\[[0-9;]*m")
@@ -559,6 +559,78 @@ func (m *Model) row(h catalog.ExampleHit, selected bool, codeW int) string {
 	return line
 }
 
+// maxUseCaseLines is the most code lines a use-case row shows; a longer
+// command ends in an ellipsis line.
+const maxUseCaseLines = 4
+
+// rowHeight is the number of screen lines a hit takes: one for a plain
+// example, and for a use case its question, up to maxUseCaseLines of code and
+// a blank line after it.
+func rowHeight(h catalog.ExampleHit) int {
+	if h.Question == "" {
+		return 1
+	}
+	return 1 + min(strings.Count(h.Code, "\n")+1, maxUseCaseLines) + 1
+}
+
+// useCaseRow lays out a use case as its question, then its code, then a blank
+// line. The selected use case is reverse video on every line but the blank one.
+func (m *Model) useCaseRow(h catalog.ExampleHit, selected bool) []string {
+	avail := m.width - 2
+	marker, pad := "  ", "  "
+	question := lipgloss.NewStyle().Bold(true)
+	code := lipgloss.NewStyle()
+	if selected {
+		marker = "▸ "
+		question = question.Reverse(true)
+		code = code.Bold(true).Reverse(true)
+	}
+	lines := strings.Split(h.Code, "\n")
+	if len(lines) > maxUseCaseLines {
+		lines = append(lines[:maxUseCaseLines-1], "…")
+	}
+	out := []string{m.styled(marker, question, false) + m.styled(fit(h.Question, avail), question, true)}
+	for _, l := range lines {
+		out = append(out, m.styled(pad, code, false)+m.styled(fit(l, avail), code, true))
+	}
+	return append(out, "")
+}
+
+// window returns the first hit to draw so the selected hit is fully on screen
+// and, where there is room, in the middle of body lines.
+func (m *Model) window(body int) int {
+	n := len(m.hits)
+	if n == 0 {
+		return 0
+	}
+	mixed := false
+	for _, h := range m.hits {
+		if h.Question != "" {
+			mixed = true
+			break
+		}
+	}
+	if !mixed {
+		return centerTop(m.cursor, body, n)
+	}
+	cur := rowHeight(m.hits[m.cursor])
+	before := max(body-cur, 0) / 2
+	first, total, above := m.cursor, cur, 0
+	for first > 0 && above+rowHeight(m.hits[first-1]) <= before {
+		first--
+		above += rowHeight(m.hits[first])
+		total += rowHeight(m.hits[first])
+	}
+	for end := m.cursor + 1; end < n && total+rowHeight(m.hits[end]) <= body; end++ {
+		total += rowHeight(m.hits[end])
+	}
+	for first > 0 && total+rowHeight(m.hits[first-1]) <= body {
+		first--
+		total += rowHeight(m.hits[first])
+	}
+	return first
+}
+
 // terms are the words of the list search.
 func (m *Model) terms() []string { return strings.Fields(strings.ToLower(m.input.Value())) }
 
@@ -726,7 +798,7 @@ func (m *Model) View() tea.View {
 		rows = append(rows, clip.Render(footer))
 	} else {
 		body := m.body()
-		first := centerTop(m.cursor, body, len(m.hits))
+		first := m.window(body)
 		title := "No examples match. Esc clears the search."
 		if len(m.hits) > 0 {
 			title = fmt.Sprintf("Examples %d/%d", m.cursor+1, len(m.hits))
@@ -743,13 +815,27 @@ func (m *Model) View() tea.View {
 		// command needs, but never past 55% of the width.
 		codeW := 0
 		for i := first; i < min(first+body, len(m.hits)); i++ {
-			codeW = max(codeW, len([]rune(firstLine(m.hits[i].Code)))+2*strings.Count(m.hits[i].Code, "\n"))
+			if m.hits[i].Question == "" {
+				codeW = max(codeW, len([]rune(firstLine(m.hits[i].Code)))+2*strings.Count(m.hits[i].Code, "\n"))
+			}
 		}
 		codeW = min(codeW, max((m.width-2)*55/100, 20))
+		var lines []string
+		for idx := first; idx < len(m.hits) && len(lines) < body; idx++ {
+			h := m.hits[idx]
+			if h.Question != "" {
+				if len(lines)+rowHeight(h) > body && idx != first {
+					break
+				}
+				lines = append(lines, m.useCaseRow(h, idx == m.cursor)...)
+				continue
+			}
+			lines = append(lines, m.row(h, idx == m.cursor, codeW))
+		}
 		for i := 0; i < body; i++ {
 			r := ""
-			if idx := first + i; idx < len(m.hits) {
-				r = m.row(m.hits[idx], idx == m.cursor, codeW)
+			if i < len(lines) {
+				r = lines[i]
 			}
 			rows = append(rows, clip.Render(r))
 		}

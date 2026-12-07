@@ -20,6 +20,9 @@ type Example struct {
 	// --details keep the full Description.
 	Short string
 	Code  string
+	// Question, Explanation and Warning are set for a use case; Description is
+	// then the question.
+	Question, Explanation, Warning string
 }
 
 // ParseExamples returns the examples in an examples section, in authored

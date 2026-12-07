@@ -126,6 +126,9 @@ type Section struct {
 	Code           []string `json:"code"`
 	ExampleText    string   `json:"example_text,omitempty"`
 	OptionText     string   `json:"option_text,omitempty"`
+	// Question is the question of a use-case section (its title without the
+	// "Use case: " prefix).
+	Question string `json:"question,omitempty"`
 }
 
 // IsLookupName reports whether s is a valid command ID or symbolic alias spelling.
@@ -263,6 +266,12 @@ func Parse(data []byte) (*Entry, error) {
 				section.Options = append(section.Options, op)
 			}
 		}
+		if section.IsUseCase() {
+			section.Question = strings.TrimPrefix(title, UseCasePrefix)
+			if err := validateQuestion(section.Question); err != nil {
+				return err
+			}
+		}
 		if title == "Background" && view != "common" {
 			return fmt.Errorf("Background belongs in Common, not %q", view)
 		}
@@ -293,6 +302,9 @@ func Parse(data []byte) (*Entry, error) {
 		}
 		section.HTML = html
 		section.Code = code
+		if section.IsUseCase() && len(code) != 1 {
+			return fmt.Errorf("use case %q needs exactly one code block, found %d", section.Question, len(code))
+		}
 		if section.IsExamples() {
 			section.ExampleText = ExampleText(md)
 		}

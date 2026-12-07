@@ -13,9 +13,14 @@ type ExampleHit struct {
 	Description    string `json:"description"`
 	Short          string `json:"short,omitempty"`
 	Code           string `json:"code"`
+	// Question and Warning are set when the example is a use case; Description
+	// is then the question.
+	Question string `json:"question,omitempty"`
+	Warning  string `json:"warning,omitempty"`
 
 	rank, order int
 	hay, lead   string
+	question    string
 }
 
 // exampleIndex returns every example with code, in catalog and authored
@@ -30,21 +35,23 @@ func (c *Catalog) exampleIndex() []ExampleHit {
 				return sections[i].Implementation == "common" && sections[j].Implementation != "common"
 			})
 			for _, s := range sections {
-				if !s.IsExamples() {
+				if !s.HasExamples() {
 					continue
 				}
-				for _, ex := range ParseExamples(s.Markdown) {
+				for _, ex := range s.Examples() {
 					if ex.Code == "" || seen[ex.Code] {
 						continue
 					}
 					seen[ex.Code] = true
-					lead := strings.ToLower(ex.Description + " " + ex.Short)
+					lead := strings.ToLower(ex.Description + " " + ex.Short + " " + ex.Explanation)
 					c.examples = append(c.examples, ExampleHit{
 						Command: e.ID, Title: e.Title, Implementation: s.Implementation,
 						Description: ex.Description, Short: ex.Short, Code: ex.Code,
-						order: len(c.examples),
-						lead:  lead,
-						hay:   strings.ToLower(e.ID) + " " + lead + " " + strings.ToLower(ex.Code),
+						Question: ex.Question, Warning: ex.Warning,
+						order:    len(c.examples),
+						question: strings.ToLower(ex.Question),
+						lead:     lead,
+						hay:      strings.ToLower(e.ID) + " " + lead + " " + strings.ToLower(ex.Code),
 					})
 				}
 			}
@@ -112,10 +119,15 @@ func (c *Catalog) FuzzyExamples(query string, limit int) []ExampleHit {
 		total := 0
 		for _, t := range terms {
 			best := -1
+			// A use case's question outranks its explanation and code, so a
+			// search for a task finds the use case that answers it first.
 			for _, f := range []struct {
 				text  string
 				bonus int
-			}{{strings.ToLower(h.Command), 30}, {h.lead, 10}, {strings.ToLower(h.Code), 0}} {
+			}{{strings.ToLower(h.Command), 30}, {h.question, 40}, {h.lead, 10}, {strings.ToLower(h.Code), 0}} {
+				if f.text == "" {
+					continue
+				}
 				if s := fuzzyScore(t, f.text); s >= 0 {
 					best = max(best, s+f.bonus)
 				}

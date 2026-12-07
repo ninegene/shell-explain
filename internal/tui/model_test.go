@@ -566,3 +566,39 @@ func TestResizeKeepsTheReferenceSearchPromptOpen(t *testing.T) {
 		t.Fatalf("the search typed before the resize should still run, got %q", m.refQuery)
 	}
 }
+
+func TestUseCaseRowShowsQuestionAndCommands(t *testing.T) {
+	var copied []string
+	m := newModel(t, &copied)
+	search(m, "git create repo")
+	sel := m.Selected()
+	if sel == nil || sel.Question == "" {
+		t.Fatalf("selected %+v, want a use case", sel)
+	}
+	view := m.View().Content
+	for _, want := range []string{"How do I create a Git repo?", "mkdir my-repo", "cd my-repo", "git init"} {
+		if !strings.Contains(view, want) {
+			t.Errorf("view lacks %q:\n%s", want, view)
+		}
+	}
+	if got := strings.Count(view, "\n") + 1; got != m.height {
+		t.Errorf("view has %d lines, want the %d of the window", got, m.height)
+	}
+}
+
+func TestUseCaseWindowKeepsSelectionOnScreen(t *testing.T) {
+	var copied []string
+	m := newModel(t, &copied)
+	search(m, "git")
+	for i := 0; i < len(m.hits); i++ {
+		m.cursor = i
+		first := m.window(m.body())
+		lines := 0
+		for j := first; j <= i; j++ {
+			lines += rowHeight(m.hits[j])
+		}
+		if lines > m.body() && first != i {
+			t.Fatalf("selected hit %d is below the window (first %d, %d lines for %d)", i, first, lines, m.body())
+		}
+	}
+}
