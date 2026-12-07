@@ -6,7 +6,7 @@ summary: Jump to folders you use often with a few letters.
 aliases: [z]
 tags: [shell, navigation, productivity]
 implementations: [upstream]
-updated: 2026-11-18
+updated: 2026-12-06
 references:
   - https://github.com/ajeetdsouza/zoxide#readme
   - https://manpages.ubuntu.com/manpages/resolute/man1/zoxide.1.html
@@ -19,7 +19,7 @@ references:
 `zoxide` is an open-source tool whose manual is in its repository. It keeps a small database in your data folder. The tool tested here is zoxide 0.10.0.
 
 ### Examples
-Print the version:
+Print the version; reviewed only, because the output changes with each release:
 
 ```sh
 zoxide --version
@@ -44,7 +44,7 @@ zoxide init bash
 The `z` command does not exist until you put `eval "$(zoxide init bash)"` (or the line for your shell) in your shell's startup file. It learns from your visits, so a folder you have never visited is not found: use `cd` once. A word can match several folders; `zi` lets you choose with `fzf`. The database is a file, and removing a deleted folder from it is done with `zoxide remove` or with `zoxide query` that skips missing ones.
 
 ### Portability
-The commands are the same on every system. The examples use a throw-away data folder, because the tests run with a clean home folder. The first two examples were executed on zoxide 0.10.0 (see the development guide for the exact check); the setup code is reviewed only.
+The commands are the same on every system. The examples use a throw-away data folder, because the tests run with a clean home folder. The version example and the setup code are reviewed only; the `zoxide add` and `zoxide query` example was executed on zoxide 0.10.0 (see the development guide for the exact check).
 
 ## Upstream
 ### About upstream zoxide

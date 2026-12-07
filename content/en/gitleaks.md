@@ -6,7 +6,7 @@ summary: Scan code and git history for passwords, keys and other secrets.
 aliases: []
 tags: [security, git, developer]
 implementations: [upstream]
-updated: 2026-11-10
+updated: 2026-12-06
 references:
   - https://github.com/gitleaks/gitleaks#readme
 ---
@@ -18,7 +18,7 @@ references:
 `gitleaks` is an open-source tool whose manual is in its repository. It works with a list of rules that match known secret formats, which you can extend. The tool tested here is gitleaks 8.30.1.
 
 ### Examples
-Print the version:
+Print the version; reviewed only, because the output changes with each release:
 
 ```sh
 gitleaks version
@@ -49,7 +49,7 @@ The folder or repository to scan.
 Well-known example keys, such as the key AWS publishes in its documentation, are ignored by default, so a test with them finds nothing. A finding means that a secret may have been exposed: remove it from the code, and then change the secret itself, because it stays in the git history and in every clone. Scanning only the working tree misses secrets in old commits; scan the history (without `--no-git`) too. False findings happen: mark them with an allow list in `.gitleaks.toml` or a `gitleaksignore` file, and not by turning the tool off. The output can contain the secret in plain text; add `--redact` before sharing it.
 
 ### Portability
-The subcommands and rules are the same on every system, and the command line changed between major versions (older versions use `gitleaks detect`, newer ones also have `gitleaks git` and `gitleaks dir`). The examples were executed on gitleaks 8.30.1. The Common examples were executed on gitleaks 8.30.1 (see the development guide for the exact check).
+The subcommands and rules are the same on every system, and the command line changed between major versions (older versions use `gitleaks detect`, newer ones also have `gitleaks git` and `gitleaks dir`). The version example is reviewed only, because its output changes with each release; the other Common examples were executed on gitleaks 8.30.1 (see the development guide for the exact check).
 
 ## Upstream
 ### About upstream gitleaks
