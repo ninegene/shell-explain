@@ -64,7 +64,7 @@ func TestAuthoredExamples(t *testing.T) {
 							}
 							prepareExampleTelemetry(t, dir, entry.ID)
 							toolPath, toolDir := prepareExampleTools(t, entry.ID, impl, executable)
-							script := "cd .\n" + code
+							script := "cd .\n" + examplecheck.Script(code)
 							if executable != "" && slices.Contains(entry.Implementations, "bash") {
 								// The shell would run its own builtin; a function makes the
 								// example run the executable that this view documents.

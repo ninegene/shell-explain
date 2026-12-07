@@ -12,6 +12,7 @@ const section = z.object({
   code: z.array(z.string()),
   example_text: z.string().optional(),
   option_text: z.string().optional(),
+  question: z.string().optional(),
 });
 const commands = defineCollection({
   loader: file('src/data/catalog.json', {

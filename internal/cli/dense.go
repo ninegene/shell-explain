@@ -65,7 +65,7 @@ func RenderExamples(examples []catalog.Example, lineWidth int, color, useShort b
 		if useShort && e.Short != "" {
 			e.Description = e.Short
 		}
-		blocks[i] = block{Example: e, inline: e.Description != "" && e.Code != "" &&
+		blocks[i] = block{Example: e, inline: e.Question == "" && e.Description != "" && e.Code != "" &&
 			!strings.Contains(e.Code, "\n") && width(e.Code) <= maxInlineCode &&
 			width(e.Code)+4+width(e.Description) <= lineWidth}
 	}
@@ -120,6 +120,11 @@ func RenderExamples(examples []catalog.Example, lineWidth int, color, useShort b
 		blank()
 		if b.Description != "" {
 			for _, line := range strings.Split(strings.TrimRight(catalog.Plain(b.Description, max(20, lineWidth-2)), "\n"), "\n") {
+				out.WriteString(paint(color, ansiComment, "# "+line) + "\n")
+			}
+		}
+		if b.Warning != "" {
+			for _, line := range strings.Split(strings.TrimRight(catalog.Plain("Warning: "+b.Warning, max(20, lineWidth-2)), "\n"), "\n") {
 				out.WriteString(paint(color, ansiComment, "# "+line) + "\n")
 			}
 		}

@@ -74,7 +74,7 @@ const variantURL = (id: string) =>
       <nav class="toc" aria-label="On this page">
         {sections.map((s) => (
           <a href={`#${s.id}`}>
-            {s.option_text !== undefined ? 'Options' : s.title}
+            {s.option_text !== undefined ? 'Options' : (s.question ?? s.title)}
           </a>
         ))}
         <a href="#references">References</a>
@@ -114,7 +114,9 @@ const variantURL = (id: string) =>
           data-section-id={section.id}
         >
           <h2>
-            {section.option_text !== undefined ? 'Options' : section.title}
+            {section.option_text !== undefined
+              ? 'Options'
+              : (section.question ?? section.title)}
           </h2>
           {section.option_text !== undefined ? (
             <div class="prose">

@@ -177,7 +177,7 @@ func (m *Model) openReference() {
 		}
 		m.refExamples = nil
 		for _, sec := range sectionsOf(e, sel) {
-			m.refExamples = append(m.refExamples, catalog.ParseExamples(sec.Markdown)...)
+			m.refExamples = append(m.refExamples, sec.Examples()...)
 		}
 		m.refExamples = slices.DeleteFunc(m.refExamples, func(x catalog.Example) bool { return x.Code == "" })
 		// Tie each example to the lines that show its code, in order.
@@ -312,7 +312,7 @@ func sectionsOf(e *catalog.Entry, sel detect.Selection) []catalog.Section {
 	if err != nil {
 		return nil
 	}
-	return slices.DeleteFunc(sections, func(s catalog.Section) bool { return !s.IsExamples() })
+	return slices.DeleteFunc(sections, func(s catalog.Section) bool { return !s.HasExamples() })
 }
 
 var ansiRE = regexp.MustCompile("\x1b\\[[0-9;]*m")
@@ -546,7 +546,7 @@ func (m *Model) row(h catalog.ExampleHit, selected bool, codeW int) string {
 	comment := lipgloss.NewStyle().Foreground(lipgloss.Green)
 	if selected {
 		// The selected row is one reverse-video bar across the screen.
-		marker = "▸ "
+		marker = selMarker
 		base = base.Bold(true).Reverse(true)
 		comment = base
 	}
@@ -557,6 +557,108 @@ func (m *Model) row(h catalog.ExampleHit, selected bool, codeW int) string {
 		line += m.styled(cm, comment, true)
 	}
 	return line
+}
+
+// selMarker marks the selected row in the list and the reference.
+const selMarker = "▶ "
+
+// maxUseCaseLines is the most code lines a use-case row shows; a longer
+// command ends in an ellipsis line.
+const maxUseCaseLines = 4
+
+// stacked reports whether a hit is drawn as comment lines above its commands:
+// every use case, and every example of a page that has use cases.
+func stacked(h catalog.ExampleHit) bool {
+	return h.Question != "" || (h.Stacked && strings.TrimSpace(h.Description) != "")
+}
+
+// comment returns the comment lines of a stacked hit, each starting with "# ".
+// A long description breaks over several lines.
+func (m *Model) comment(h catalog.ExampleHit) []string {
+	text := h.Question
+	if text == "" {
+		text = strings.TrimSuffix(strings.TrimSpace(h.Description), ":")
+	}
+	var out []string
+	for _, l := range strings.Split(strings.TrimRight(catalog.Plain(text, max(m.width-4, 20)), "\n"), "\n") {
+		out = append(out, "# "+l)
+	}
+	return out
+}
+
+// rowHeight is the number of screen lines a hit takes: one for a plain
+// example, and for a stacked hit its comment lines, up to maxUseCaseLines of
+// code and a blank line after it.
+func (m *Model) rowHeight(h catalog.ExampleHit) int {
+	if !stacked(h) {
+		return 1
+	}
+	return len(m.comment(h)) + min(strings.Count(h.Code, "\n")+1, maxUseCaseLines) + 1
+}
+
+// stackedRow lays out a hit as its comment, then its code, then a blank line.
+// The comment keeps the comment color and is never highlighted; the selection
+// is the reverse-video bar over the command lines, with the marker on the
+// first of them.
+func (m *Model) stackedRow(h catalog.ExampleHit, selected bool) []string {
+	avail := m.width - 2
+	pad := "  "
+	comment := lipgloss.NewStyle().Foreground(lipgloss.Green)
+	code := lipgloss.NewStyle()
+	if selected {
+		code = code.Bold(true).Reverse(true)
+	}
+	lines := strings.Split(h.Code, "\n")
+	if len(lines) > maxUseCaseLines {
+		lines = append(lines[:maxUseCaseLines-1], "…")
+	}
+	var out []string
+	for _, l := range m.comment(h) {
+		out = append(out, m.styled(pad, comment, false)+m.styled(fit(l, avail), comment, true))
+	}
+	for i, l := range lines {
+		marker := pad
+		if selected && i == 0 {
+			marker = selMarker
+		}
+		out = append(out, m.styled(marker, code, false)+m.styled(fit(l, avail), code, true))
+	}
+	return append(out, "")
+}
+
+// window returns the first hit to draw so the selected hit is fully on screen
+// and, where there is room, in the middle of body lines.
+func (m *Model) window(body int) int {
+	n := len(m.hits)
+	if n == 0 {
+		return 0
+	}
+	mixed := false
+	for _, h := range m.hits {
+		if stacked(h) {
+			mixed = true
+			break
+		}
+	}
+	if !mixed {
+		return centerTop(m.cursor, body, n)
+	}
+	cur := m.rowHeight(m.hits[m.cursor])
+	before := max(body-cur, 0) / 2
+	first, total, above := m.cursor, cur, 0
+	for first > 0 && above+m.rowHeight(m.hits[first-1]) <= before {
+		first--
+		above += m.rowHeight(m.hits[first])
+		total += m.rowHeight(m.hits[first])
+	}
+	for end := m.cursor + 1; end < n && total+m.rowHeight(m.hits[end]) <= body; end++ {
+		total += m.rowHeight(m.hits[end])
+	}
+	for first > 0 && total+m.rowHeight(m.hits[first-1]) <= body {
+		first--
+		total += m.rowHeight(m.hits[first])
+	}
+	return first
 }
 
 // terms are the words of the list search.
@@ -705,7 +807,7 @@ func (m *Model) View() tea.View {
 				}
 				r = "  " + line
 				if idx == m.refCur {
-					r = m.bar("▸ "+line, m.refPlain[idx])
+					r = m.bar(selMarker+line, m.refPlain[idx])
 				}
 			}
 			rows = append(rows, clip.Render(r))
@@ -726,7 +828,7 @@ func (m *Model) View() tea.View {
 		rows = append(rows, clip.Render(footer))
 	} else {
 		body := m.body()
-		first := centerTop(m.cursor, body, len(m.hits))
+		first := m.window(body)
 		title := "No examples match. Esc clears the search."
 		if len(m.hits) > 0 {
 			title = fmt.Sprintf("Examples %d/%d", m.cursor+1, len(m.hits))
@@ -743,13 +845,27 @@ func (m *Model) View() tea.View {
 		// command needs, but never past 55% of the width.
 		codeW := 0
 		for i := first; i < min(first+body, len(m.hits)); i++ {
-			codeW = max(codeW, len([]rune(firstLine(m.hits[i].Code)))+2*strings.Count(m.hits[i].Code, "\n"))
+			if !stacked(m.hits[i]) {
+				codeW = max(codeW, len([]rune(firstLine(m.hits[i].Code)))+2*strings.Count(m.hits[i].Code, "\n"))
+			}
 		}
 		codeW = min(codeW, max((m.width-2)*55/100, 20))
+		var lines []string
+		for idx := first; idx < len(m.hits) && len(lines) < body; idx++ {
+			h := m.hits[idx]
+			if stacked(h) {
+				if len(lines)+m.rowHeight(h) > body && idx != first {
+					break
+				}
+				lines = append(lines, m.stackedRow(h, idx == m.cursor)...)
+				continue
+			}
+			lines = append(lines, m.row(h, idx == m.cursor, codeW))
+		}
 		for i := 0; i < body; i++ {
 			r := ""
-			if idx := first + i; idx < len(m.hits) {
-				r = m.row(m.hits[idx], idx == m.cursor, codeW)
+			if i < len(lines) {
+				r = lines[i]
 			}
 			rows = append(rows, clip.Render(r))
 		}

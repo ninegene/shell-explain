@@ -130,10 +130,10 @@ func check() error {
 					if err = examplecheck.Setup(dir, name); err != nil {
 						return err
 					}
-					script := code
+					script := examplecheck.Script(code)
 					if slices.Contains(entry.Implementations, "bash") {
 						// Run the executable under test, not the shell's builtin of the same name.
-						script = name + "() { \"" + filepath.Join(tools, name) + "\" \"$@\"; }\n" + code
+						script = name + "() { \"" + filepath.Join(tools, name) + "\" \"$@\"; }\n" + examplecheck.Script(code)
 					}
 					output, err := run("/bin/sh", []string{"-c", script}, dir, tools)
 					if err != nil {

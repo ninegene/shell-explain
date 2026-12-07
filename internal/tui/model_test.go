@@ -105,7 +105,7 @@ func TestSingleColumnView(t *testing.T) {
 	if strings.Contains(view, "│") || strings.Contains(view, "Commands ") {
 		t.Fatalf("view should be one column:\n%s", view)
 	}
-	if !strings.Contains(view, "Examples 1/") || !strings.Contains(view, "▸ ") {
+	if !strings.Contains(view, "Examples 1/") || !strings.Contains(view, "▶ ") {
 		t.Fatalf("view lacks the example list and marker:\n%s", view)
 	}
 }
@@ -279,7 +279,7 @@ func TestReferenceStartsOnTheChosenExampleAndYCopiesIt(t *testing.T) {
 	if want != m.hits[0].Code {
 		t.Fatalf("selected line holds %q, want the chosen example %q", want, m.hits[0].Code)
 	}
-	if !strings.Contains(m.View().Content, "▸ ") || !strings.Contains(m.View().Content, "y copy this example") {
+	if !strings.Contains(m.View().Content, "▶ ") || !strings.Contains(m.View().Content, "y copy this example") {
 		t.Fatalf("selected-line marker or copy hint missing:\n%s", m.View().Content)
 	}
 	m.Update(tea.KeyPressMsg{Code: 'y', Text: "y"})
@@ -427,7 +427,7 @@ func TestListSearchHighlightsMatches(t *testing.T) {
 	others := func() string { // every row except the selected one
 		var rows []string
 		for _, l := range strings.Split(m.View().Content, "\n") {
-			if !strings.HasPrefix(ansiRE.ReplaceAllString(l, ""), "▸ ") {
+			if !strings.HasPrefix(ansiRE.ReplaceAllString(l, ""), "▶ ") {
 				rows = append(rows, l)
 			}
 		}
@@ -493,7 +493,7 @@ func TestSelectedLineStaysInTheMiddle(t *testing.T) {
 	view := strings.Split(m.View().Content, "\n")
 	row := -1
 	for i, l := range view {
-		if strings.HasPrefix(l, "▸ ") {
+		if strings.HasPrefix(l, "▶ ") {
 			row = i - 2 // below the search line and the title
 		}
 	}
@@ -511,7 +511,7 @@ func TestSelectedLineIsAFullWidthBar(t *testing.T) {
 	selected := 0
 	for _, l := range strings.Split(m.View().Content, "\n") {
 		plain := ansiRE.ReplaceAllString(l, "")
-		if !strings.HasPrefix(plain, "▸ ") {
+		if !strings.HasPrefix(plain, "▶ ") {
 			continue
 		}
 		selected++
@@ -523,14 +523,14 @@ func TestSelectedLineIsAFullWidthBar(t *testing.T) {
 		t.Fatalf("%d selected lines, want 1", selected)
 	}
 	// Colors inside the line must not end the bar.
-	got := (&Model{env: Env{Color: true}, width: 20}).bar("▸ a\x1b[0mb", "ab")
-	if got != "\x1b[7m▸ a\x1b[0m\x1b[7mb"+strings.Repeat(" ", 16)+"\x1b[0m" {
+	got := (&Model{env: Env{Color: true}, width: 20}).bar("▶ a\x1b[0mb", "ab")
+	if got != "\x1b[7m▶ a\x1b[0m\x1b[7mb"+strings.Repeat(" ", 16)+"\x1b[0m" {
 		t.Fatalf("bar = %q", got)
 	}
 	// The list's selected row is reversed across the whole width too.
 	m.showRef = false
 	for _, l := range strings.Split(m.View().Content, "\n") {
-		if plain := ansiRE.ReplaceAllString(l, ""); strings.HasPrefix(plain, "▸ ") {
+		if plain := ansiRE.ReplaceAllString(l, ""); strings.HasPrefix(plain, "▶ ") {
 			if !strings.Contains(l, "7m") || len([]rune(plain)) != 70 {
 				t.Fatalf("list row %q (%d columns)", l, len([]rune(plain)))
 			}
@@ -564,5 +564,137 @@ func TestResizeKeepsTheReferenceSearchPromptOpen(t *testing.T) {
 	press(m, tea.KeyEnter)
 	if m.refQuery != "arch" {
 		t.Fatalf("the search typed before the resize should still run, got %q", m.refQuery)
+	}
+}
+
+func TestUseCaseRowShowsQuestionAndCommands(t *testing.T) {
+	var copied []string
+	m := newModel(t, &copied)
+	search(m, "git create repo")
+	sel := m.Selected()
+	if sel == nil || sel.Question == "" {
+		t.Fatalf("selected %+v, want a use case", sel)
+	}
+	view := m.View().Content
+	for _, want := range []string{"How do I create a Git repo?", "mkdir my-repo", "cd my-repo", "git init"} {
+		if !strings.Contains(view, want) {
+			t.Errorf("view lacks %q:\n%s", want, view)
+		}
+	}
+	if got := strings.Count(view, "\n") + 1; got != m.height {
+		t.Errorf("view has %d lines, want the %d of the window", got, m.height)
+	}
+}
+
+func TestUseCaseWindowKeepsSelectionOnScreen(t *testing.T) {
+	var copied []string
+	m := newModel(t, &copied)
+	search(m, "git")
+	for i := 0; i < len(m.hits); i++ {
+		m.cursor = i
+		first := m.window(m.body())
+		lines := 0
+		for j := first; j <= i; j++ {
+			lines += m.rowHeight(m.hits[j])
+		}
+		if lines > m.body() && first != i {
+			t.Fatalf("selected hit %d is below the window (first %d, %d lines for %d)", i, first, lines, m.body())
+		}
+	}
+}
+
+func TestUseCaseQuestionIsCommentColored(t *testing.T) {
+	var copied []string
+	m := newModel(t, &copied)
+	m.env.Color = true
+	search(m, "git create repo")
+	if m.hits[0].Question == "" {
+		t.Fatalf("first hit %+v, want a use case", m.hits[0])
+	}
+	m.cursor = 1 // select another row, so the first use case is drawn unselected
+	var question, command string
+	for _, l := range strings.Split(m.View().Content, "\n") {
+		plain := strings.TrimSpace(ansiRE.ReplaceAllString(l, ""))
+		switch {
+		case strings.HasPrefix(plain, "# "+m.hits[0].Question):
+			question = l
+		case plain == "git init":
+			command = l
+		}
+	}
+	if !strings.Contains(question, "\x1b[32m") {
+		t.Errorf("question line %q should be green like example comments", question)
+	}
+	if strings.Contains(command, "\x1b[32m") {
+		t.Errorf("command line %q should not be green", command)
+	}
+}
+
+func TestSelectedUseCaseHighlightsOnlyItsCommands(t *testing.T) {
+	var copied []string
+	m := newModel(t, &copied)
+	m.env.Color = true
+	search(m, "git create repo")
+	sel := m.Selected()
+	if sel == nil || sel.Question == "" {
+		t.Fatalf("selected %+v, want a use case", sel)
+	}
+	reversed := func(l string) bool { return regexp.MustCompile("\x1b\\[[0-9;]*7m").MatchString(l) }
+	var question, first, other string
+	for _, l := range strings.Split(m.View().Content, "\n") {
+		plain := ansiRE.ReplaceAllString(l, "")
+		switch {
+		case strings.Contains(plain, sel.Question):
+			question = l
+		case strings.Contains(plain, "mkdir my-repo"):
+			first = l
+		case strings.Contains(plain, "git init"):
+			other = l
+		}
+	}
+	if strings.Contains(question, "▶") || reversed(question) {
+		t.Errorf("question line %q should be neither marked nor reversed", question)
+	}
+	if !strings.Contains(first, "▶") || !reversed(first) {
+		t.Errorf("first command line %q should carry the marker and the bar", first)
+	}
+	if strings.Contains(other, "▶") || !reversed(other) {
+		t.Errorf("later command line %q should be in the bar without a marker", other)
+	}
+}
+
+func TestPlainGitExampleIsStackedWithItsComment(t *testing.T) {
+	var copied []string
+	m := newModel(t, &copied)
+	search(m, "git inside repository scripts")
+	sel := m.Selected()
+	if sel == nil || sel.Question != "" || !sel.Stacked {
+		t.Fatalf("selected %+v, want a plain example of a page with use cases", sel)
+	}
+	lines := strings.Split(m.View().Content, "\n")
+	for i, l := range lines {
+		if strings.Contains(l, "git rev-parse --is-inside-work-tree") {
+			if !strings.HasPrefix(l, "▶ ") || i == 0 || !strings.HasPrefix(strings.TrimSpace(lines[i-1]), "# Ask whether you are inside a repository") {
+				t.Fatalf("command line %q should follow its comment line %q", l, lines[i-1])
+			}
+			return
+		}
+	}
+	t.Fatalf("view lacks the command:\n%s", m.View().Content)
+}
+
+func TestStackedCommentBreaksLongDescriptions(t *testing.T) {
+	var copied []string
+	m := newModel(t, &copied)
+	m.width = 40
+	h := catalog.ExampleHit{Description: "Give a command a short name with a command alias; here `st` stands for `status`, set for this one call with `-c`:", Code: "git st", Stacked: true}
+	got := m.comment(h)
+	if len(got) < 2 {
+		t.Fatalf("comment %q should break over several lines", got)
+	}
+	for _, l := range got {
+		if !strings.HasPrefix(l, "# ") || len([]rune(l)) > m.width-2 {
+			t.Errorf("comment line %q should start with # and fit the width", l)
+		}
 	}
 }

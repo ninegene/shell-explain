@@ -143,8 +143,10 @@ for (const entry of catalog.entries) {
       await expect(page.locator('.terminal-note code')).toHaveText(
         `explain ${entry.id} --implementation ${implementation} --details`,
       );
+      // Use cases list commands like example sections do.
       const exampleSections = response.sections.filter(
-        (s: { example_text?: string }) => s.example_text !== undefined,
+        (s: { example_text?: string; question?: string }) =>
+          s.example_text !== undefined || s.question !== undefined,
       );
       const optionSections = response.sections.filter(
         (s: { option_text?: string }) => s.option_text !== undefined,
@@ -237,7 +239,9 @@ for (const entry of catalog.entries) {
       for (const section of displaySections) {
         const node = page.locator(`[data-section-id="${section.id}"]`);
         await expect(node.locator('h2')).toHaveText(
-          section.option_text !== undefined ? 'Options' : section.title,
+          section.option_text !== undefined
+            ? 'Options'
+            : (section.question ?? section.title),
         );
         if (section.option_text !== undefined) continue;
         expect(await node.locator('pre code').allTextContents()).toEqual(

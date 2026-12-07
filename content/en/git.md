@@ -6,7 +6,7 @@ summary: Track changes to files in a project, and share them.
 aliases: []
 tags: [git, version-control, developer]
 implementations: [upstream]
-updated: 2026-12-01
+updated: 2026-12-06
 references:
   - https://git-scm.com/docs
   - https://git-scm.com/book/en/v2
@@ -19,77 +19,209 @@ references:
 ### Background
 `git` is an open-source tool whose documentation is at git-scm.com. It has many subcommands; this page covers the everyday ones and their output. The tool tested here is git 2.56.0.
 
+### Use case: How do I create a Git repo?
+Make a folder and run `git init` inside it. Git creates a hidden `.git` folder that holds the history.
+
+```sh
+mkdir my-repo
+cd my-repo
+git init
+```
+
+### Use case: How do I clone a repo over HTTPS?
+`git clone` copies a repository and its whole history into a new folder named after it. Replace the example address with the one your host shows; reviewed only, because it needs the network.
+
+```sh
+git clone https://example.org/team/project.git
+```
+
+### Use case: How do I see what changed in my folder?
+`git status` lists new, changed and staged files, and tells you the next command to try.
+
+```sh
+git status
+```
+
+### Use case: How do I stage a file and commit it?
+`git add` picks what goes into the next snapshot, and `git commit` saves it with a message. Nothing is in the history until you commit.
+
+```sh
+git add a.txt
+git commit -m "Add a.txt"
+```
+
+### Use case: How do I see my commit history on one line each?
+`--oneline` shows a short ID and the message of each commit, newest first.
+
+```sh
+git log --oneline
+```
+
+### Use case: How do I see which lines I changed?
+`git diff` shows edits you have not staged yet. Add `--staged` to see what the next commit will contain.
+
+```sh
+git diff
+```
+
+### Use case: How do I undo my edits to a file?
+`git restore` puts the file back to its last committed version.
+
+Warning: this throws away your uncommitted edits, and they cannot be recovered.
+
+```sh
+git restore a.txt
+```
+
+### Use case: How do I unstage a file I added by mistake?
+This removes the file from the next commit and keeps your edits in the folder.
+
+```sh
+git restore --staged b.txt
+```
+
+### Use case: How do I fix the message of my last commit?
+`--amend` replaces the last commit with a new one, here with a better message.
+
+Warning: amending rewrites history, so do not amend a commit that you have already pushed and others may have pulled.
+
+```sh
+git commit --amend -m "Better message"
+```
+
+### Use case: How do I undo my last commit but keep my changes?
+`--soft` moves the branch back one commit and leaves the changes staged, ready to commit again.
+
+Warning: this rewrites history, so use it only on commits you have not shared.
+
+```sh
+git reset --soft HEAD~1
+```
+
+### Use case: How do I throw away my last commit and its changes?
+`--hard` moves the branch back one commit and resets the files to match.
+
+Warning: this also discards any uncommitted edits. A lost commit can often be found again with `git reflog`.
+
+```sh
+git reset --hard HEAD~1
+```
+
+### Use case: How do I undo a commit I already pushed?
+`git revert` adds a new commit that cancels an earlier one, so shared history stays intact. `--no-edit` keeps the generated message.
+
+```sh
+git revert --no-edit HEAD
+```
+
+### Use case: How do I create a branch and switch to it?
+`git switch -c` creates the branch from where you are and moves onto it.
+
+```sh
+git switch -c feature
+```
+
+### Use case: How do I merge a branch into main?
+Switch to the branch that should receive the changes, then merge the other one into it.
+
+```sh
+git switch main
+git merge feature
+```
+
+### Use case: How do I rebase my branch onto main?
+`git rebase` replays your branch's commits on top of the latest `main`, which gives a straight history.
+
+Warning: rebasing rewrites the branch's commits, so do not rebase a branch that others are using.
+
+```sh
+git switch feature
+git rebase main
+```
+
+### Use case: How do I set my work aside and come back to it later?
+`git stash` saves your uncommitted changes to tracked files and cleans the folder. `git stash pop` brings them back.
+
+```sh
+git stash
+git stash pop
+```
+
+### Use case: How do I recover a commit I lost?
+`git reflog` lists where `HEAD` has been, including commits that no branch points to. Reset to the one you want.
+
+```sh
+git reflog
+git reset --hard HEAD@{1}
+```
+
+### Use case: How do I tag a release?
+A tag is a fixed name for one commit. List the tags to check.
+
+```sh
+git tag v1.0
+git tag
+```
+
+### Use case: How do I connect my repo to a remote and push?
+`git remote add` gives the remote address a name, and `git push -u` uploads the branch and remembers where it goes. Reviewed only, because it needs the network and an account.
+
+```sh
+git remote add origin https://example.org/team/project.git
+git push -u origin main
+```
+
+### Use case: How do I stop tracking build output?
+List the folder in `.gitignore`, and git no longer shows it as new.
+
+```sh
+echo "dist/" >> .gitignore
+git status --short
+```
+
 ### Examples
-Create a repository named `main`, and see that nothing is changed yet; the `-q` flags keep it quiet:
+Create a repository with a first branch named `main`, then check that nothing is changed yet:
 
 ```sh
-git init -q -b main && git status --short | wc -l | tr -d ' '
-```
-
-Stage a new file with `git add`; the status shows `A` for added:
-
-```sh
-git init -q -b main && printf hi > a.txt && git add a.txt && git status --short
-```
-
-Commit it with a message, and read the history; the name and address are given with `-c` so no setup is needed:
-
-```sh
-git init -q -b main && printf hi > a.txt && git add a.txt && git -c user.name=Demo -c user.email=demo@example.org commit -q -m first && git log --format=%s
+git init -b main
+git status --short
 ```
 
 See what changed since the last commit, as a summary:
 
 ```sh
-git init -q -b main && printf 'a\n' > f && git add f && git -c user.name=D -c user.email=d@e.c commit -q -m one && printf 'b\n' >> f && git diff --stat | tail -n 1
-```
-
-Make a branch and switch to it, then ask which branch you are on:
-
-```sh
-git init -q -b main && git -c user.name=D -c user.email=d@e.c commit -q --allow-empty -m one && git switch -q -c feature && git branch --show-current
+git diff --stat
 ```
 
 List several commit messages on one line, newest first:
 
 ```sh
-git init -q -b main && git -c user.name=D -c user.email=d@e.c commit -q --allow-empty -m one && git -c user.name=D -c user.email=d@e.c commit -q --allow-empty -m two && git log --format=%s | paste -sd, -
-```
-
-Mark a commit with a tag, and list the tags:
-
-```sh
-git init -q -b main && git -c user.name=D -c user.email=d@e.c commit -q --allow-empty -m one && git tag v1 && git tag
+git log --format=%s | paste -sd, -
 ```
 
 Ask whether you are inside a repository, which is useful in scripts:
 
 ```sh
-git init -q -b main && git rev-parse --is-inside-work-tree
+git rev-parse --is-inside-work-tree
 ```
 
 Give a command a short name with a command alias; here `st` stands for `status`, set for this one call with `-c`:
 
 ```sh
-git init -q -b main && git -c alias.st=status st --short | wc -l | tr -d ' '
+git -c alias.st=status st --short
 ```
 
 Store a setting in the repository with `git config`, and read it back:
 
 ```sh
-git init -q -b main && git config --local user.name Demo && git config --get user.name
+git config --local user.name Demo
+git config --get user.name
 ```
 
-Show a short status with `-s`, and add `-b` to put the branch name on the first line; here the last line lists one new file:
+Show a short status with `-s`, and add `-b` to put the branch name on the first line:
 
 ```sh
-git init -q -b main && printf hi > a.txt && git status -sb | tail -n 1
-```
-
-Read the history with one line per commit, newest first; `--oneline` starts each line with a short ID, which `sed` removes here so the output is the same everywhere:
-
-```sh
-git init -q -b main && git -c user.name=D -c user.email=d@e.c commit -q --allow-empty -m one && git -c user.name=D -c user.email=d@e.c commit -q --allow-empty -m two && git log --oneline | sed 's/^[0-9a-f]* //'
+git status -sb
 ```
 
 ### Option: -C
@@ -105,7 +237,7 @@ Git keeps its settings in three layers: the repository (`.git/config`), your use
 A commit needs a name and an email; if none is set, `git commit` stops and tells you to set them with `git config`. `git add` only stages: nothing is saved in history until `git commit`. Commands that rewrite history, such as `git reset --hard`, `git clean -fd` and `git push --force`, can destroy work and cannot always be undone; read what they will do first. Never commit passwords or keys: they stay in the history even after the file is removed. Old tutorials use `master` as the first branch name; the name is a setting, so say it with `git init -b main`.
 
 ### Portability
-`git` has one upstream, and the subcommands in this page behave the same on every system, but newer subcommands such as `git switch` and `git restore` need a recent version (git 2.23 or later). The examples were executed on git 2.56.0, in a temporary folder with a clean home folder, so your own settings do not change them. The Common examples were executed on git 2.56.0 (see the development guide for the exact check).
+`git` has one upstream, and the subcommands in this page behave the same on every system, but newer subcommands such as `git switch` and `git restore` need a recent version (git 2.23 or later). The examples were executed on git 2.56.0, in a temporary folder with a clean home folder, so your own settings do not change them. The Common examples and use cases were executed on git 2.56.0 (see the development guide for the exact check); the clone and push use cases are reviewed only. The use cases run with a name, an email and `main` as the first branch name set through environment variables, so the commands are shown without that setup.
 
 ## Upstream
 ### About upstream git

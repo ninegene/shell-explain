@@ -71,6 +71,21 @@ type expectation struct {
 	// notRun marks examples that block or never end (such as following a file);
 	// they are reviewed but not executed.
 	notRun bool
+	// setup is a test-only shell snippet that runs before the example in the
+	// same shell, so the displayed code can stay free of fixture noise.
+	setup string
+	// contains lists text the output must contain, for output that holds a
+	// path or a hash and cannot be compared exactly.
+	contains []string
+}
+
+// Script returns what a test shell runs for code: the example's recorded setup
+// snippet, if any, then the code itself.
+func Script(code string) string {
+	if setup := expected[strings.TrimSpace(code)].setup; setup != "" {
+		return setup + "\n" + code
+	}
+	return code
 }
 
 var expected = map[string]expectation{
@@ -1129,6 +1144,14 @@ func Verify(code, dir, output string) error {
 		return verifyFmtOutput(output)
 	}
 	if want.notRun || strings.HasPrefix(code, "cd") {
+		return nil
+	}
+	for _, text := range want.contains {
+		if !strings.Contains(output, text) {
+			return fmt.Errorf("output %q does not contain %q", output, text)
+		}
+	}
+	if len(want.contains) > 0 {
 		return nil
 	}
 	return verifyExpectedOutput(want, output)

@@ -159,7 +159,7 @@ func Run(ctx context.Context, c *catalog.Catalog, args []string, out, errOut io.
 			}
 			for _, h := range examples {
 				fmt.Fprintln(out, paint(color, ansiLabel, "["+h.Command+"]"))
-				fmt.Fprint(out, RenderExamples([]catalog.Example{{Description: h.Description, Short: h.Short, Code: h.Code}}, op.width, color, true))
+				fmt.Fprint(out, RenderExamples([]catalog.Example{{Description: h.Description, Short: h.Short, Code: h.Code, Question: h.Question, Warning: h.Warning}}, op.width, color, true))
 			}
 		}
 		if len(entries)+len(guides)+len(terms)+len(examples) == 0 {
@@ -221,10 +221,14 @@ func writeLookup(out io.Writer, c *catalog.Catalog, e *catalog.Entry, sel detect
 			fmt.Fprintln(out, paint(color, ansiLabel, fmt.Sprintf("showing %s (%s)", sel.Implementation, sel.Confidence)))
 		}
 		fmt.Fprintln(out)
+		// One call lays all sections out together, so the blank lines between
+		// examples and use cases stay consistent.
+		var examples []catalog.Example
 		for _, s := range sections {
-			if s.IsExamples() {
-				fmt.Fprint(out, RenderExamples(catalog.ParseExamples(s.Markdown), op.width, color, true))
-			}
+			examples = append(examples, s.Examples()...)
+		}
+		if len(examples) > 0 {
+			fmt.Fprint(out, RenderExamples(examples, op.width, color, true))
 		}
 		writeLinks(out, e, sel.Implementation, single, color)
 		return
@@ -255,6 +259,12 @@ func writeLookup(out io.Writer, c *catalog.Catalog, e *catalog.Entry, sel detect
 				fmt.Fprintln(out, RenderOptions(sections, op.width, color))
 				optionsShown = true
 			}
+			continue
+		}
+		if s.IsUseCase() {
+			u := catalog.ParseUseCase(s)
+			heading(u.Question)
+			fmt.Fprintln(out, RenderExamples([]catalog.Example{{Question: u.Question, Description: u.Explanation, Warning: u.Warning, Code: u.Code}}, op.width, color, false))
 			continue
 		}
 		heading(s.Title)
