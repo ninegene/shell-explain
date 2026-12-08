@@ -6,7 +6,7 @@ summary: Transform text one line at a time using editing rules.
 aliases: [gsed]
 tags: [text, replace, files]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-08
 references:
   - https://www.gnu.org/software/sed/manual/
   - https://man.freebsd.org/cgi/man.cgi?query=sed&sektion=1
@@ -20,37 +20,121 @@ Use `sed` to print transformed text without changing the original file. A substi
 ### Background
 The name is short for stream editor: `sed` edits text as it flows from a file or pipe instead of opening it in an editor. A `sed` command, written by L. E. McMahon, appeared in Version 7 Unix, according to the FreeBSD and macOS manuals. Today the name covers separate programs: GNU sed, the sed that macOS ships, and the compact sed inside BusyBox. They agree on the substitution and printing examples below and differ on in-place editing, extensions, and regular-expression details.
 
-### Examples
-Replace the first occurrence of old on each line:
-
-```sh
-sed 's/old/new/' notes.txt
-```
-
-Replace every occurrence on each line:
+### Use case: How do I replace text in a file?
+`s/old/new/g` replaces every `old` with `new`. `sed` prints the result and leaves the file as it is, so you can check it first.
 
 ```sh
 sed 's/old/new/g' notes.txt
 ```
 
-Print only lines 2 through 4:
+### Use case: How do I replace only the first match on each line?
+Without the `g` flag, `s` changes the first match on each line and leaves the rest.
+
+```sh
+sed 's/old/new/' notes.txt
+```
+
+### Use case: How do I change a file in place?
+`-i.bak` writes the result back to the file and keeps the original as `notes.txt.bak`. This spelling works in GNU, macOS and BusyBox sed.
+
+Warning: this overwrites the file. Keep the backup suffix until you have checked the result, and try it on a copy first.
+
+```sh
+sed -i.bak 's/old/new/g' notes.txt
+```
+
+### Use case: How do I print only some lines of a file?
+`-n` turns off automatic printing, and `2,4p` prints lines 2 to 4.
 
 ```sh
 sed -n '2,4p' notes.txt
 ```
 
-Delete the lines that match a pattern from the output:
+### Use case: How do I print the lines between two patterns?
+A range prints from the first line that matches the first pattern to the next line that matches the second.
 
 ```sh
-sed '/second/d' notes.txt
+sed -n '/second/,/fourth/p' notes.txt
 ```
 
-Print only the lines that match a pattern:
+### Use case: How do I print only the lines that match a pattern?
+`/third/p` prints a matching line, and `-n` hides the others.
 
 ```sh
 sed -n '/third/p' notes.txt
 ```
 
+### Use case: How do I delete the lines that match a pattern?
+`d` leaves a matching line out of the output.
+
+```sh
+sed '/second/d' notes.txt
+```
+
+### Use case: How do I delete blank lines?
+`^$` matches a line with nothing on it.
+
+```sh
+sed '/^$/d' blank.txt
+```
+
+### Use case: How do I remove trailing spaces?
+` *$` matches the spaces at the end of a line, and the empty replacement removes them.
+
+```sh
+sed 's/ *$//' padded.txt
+```
+
+### Use case: How do I add text at the start of each line?
+`^` matches the start of a line, so this puts `> ` in front of each line, as when quoting a reply.
+
+```sh
+sed 's/^/> /' notes.txt
+```
+
+### Use case: How do I comment out one line?
+An address before the rule limits it to the lines that match, so only the line with `third` gets the `# `.
+
+```sh
+sed '/third/s/^/# /' notes.txt
+```
+
+### Use case: How do I keep the matched text in the replacement?
+`&` stands for what the pattern matched, so this wraps `second` in brackets.
+
+```sh
+sed 's/second/[&]/' notes.txt
+```
+
+### Use case: How do I apply several replacements at once?
+Each `-e` adds a rule, and the rules run in order on every line.
+
+```sh
+sed -e 's/old/new/' -e 's/second/2nd/' notes.txt
+```
+
+### Use case: How do I replace text that contains slashes?
+The character after `s` is the delimiter, so use `#` and the slashes in the pattern need no escaping.
+
+```sh
+echo '/usr/local/bin' | sed 's#/usr/local#/opt#'
+```
+
+### Use case: How do I replace runs of digits?
+`-E` turns on extended regular expressions, where `+` means one or more.
+
+```sh
+echo 'a1b22' | sed -E 's/[0-9]+/N/g'
+```
+
+### Use case: How do I swap two words?
+With `-E`, parentheses capture text and `\1` and `\2` put it back in a new order.
+
+```sh
+echo 'Ada Lovelace' | sed -E 's/(.*) (.*)/\2, \1/'
+```
+
+### Examples
 Skip the first line, for example a header:
 
 ```sh
@@ -61,24 +145,6 @@ Print only the last line:
 
 ```sh
 sed -n '$p' notes.txt
-```
-
-Apply two rules in order:
-
-```sh
-sed -e 's/old/new/' -e 's/second/2nd/' notes.txt
-```
-
-Use another delimiter when the pattern contains slashes:
-
-```sh
-echo '/usr/local/bin' | sed 's#/usr/local#/opt#'
-```
-
-Use an extended regular expression to replace runs of digits:
-
-```sh
-echo 'a1b22' | sed -E 's/[0-9]+/N/g'
 ```
 
 ### Option: -n
@@ -94,7 +160,7 @@ Use extended regular expressions, so `+`, `?`, `|`, and `()` work without backsl
 The substitution flag `g` changes every match on a line, not the number of files edited. Replacement text treats `&` specially: it expands to the matched text. Preview rules containing punctuation carefully.
 
 ### Portability
-In-place editing is not uniform across implementations. The examples below create backup files rather than discarding the original. Version-sensitive extensions are outside the common examples. The Common examples were executed on GNU sed 4.10, macOS sed, and BusyBox 1.37.0 (see the development guide for the exact check).
+In-place editing is not uniform across implementations. The examples below create backup files rather than discarding the original. Version-sensitive extensions are outside the common examples. The Common examples were executed on GNU sed 4.10, macOS sed, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU sed 4.10 and macOS sed, and use only syntax that BusyBox sed also documents. The use cases that read `blank.txt` and `padded.txt` ran on small files made by a test-only setup, so the commands are shown without it.
 
 ## GNU
 ### About GNU sed
