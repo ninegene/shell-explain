@@ -6,7 +6,7 @@ summary: Track changes to files in a project, and share them.
 aliases: []
 tags: [git, version-control, developer]
 implementations: [upstream]
-updated: 2026-12-06
+updated: 2026-12-07
 references:
   - https://git-scm.com/docs
   - https://git-scm.com/book/en/v2
@@ -179,6 +179,78 @@ echo "dist/" >> .gitignore
 git status --short
 ```
 
+### Use case: How do I set my name and email for commits?
+Every commit records who made it. `--global` stores the setting in `~/.gitconfig`, so it applies to all your repositories; `git commit` stops until both are set.
+
+```sh
+git config --global user.name "Your Name"
+git config --global user.email "you@example.org"
+```
+
+### Use case: How do I read one Git setting?
+`git config` with a name prints the value Git would use here: the one from the most specific file that sets it, which is the repository first, then your user file, then the system file.
+
+```sh
+git config user.name
+```
+
+### Use case: How do I see all my Git settings and where they come from?
+`--list` prints every setting, and `--show-origin` puts the file that sets each one in front of it, which helps to find an unexpected value.
+
+```sh
+git config --list --show-origin
+```
+
+### Use case: How do I change a setting for one repository only?
+Without `--global`, `--local` writes to `.git/config` of the repository you are in, so this email applies to its commits and no other repository.
+
+```sh
+git config --local user.email "work@example.org"
+```
+
+### Use case: How do I make a short name for a long command?
+An alias is a setting named `alias.NAME`. After this, `git st` runs `git status`.
+
+```sh
+git config --global alias.st status
+git st
+```
+
+### Use case: How do I choose the first branch name of new repositories?
+`init.defaultBranch` is the name `git init` gives the first branch. Set it once, and every new repository starts on that name, whatever default your Git version has.
+
+```sh
+git config --global init.defaultBranch main
+```
+
+### Use case: How do I make git pull rebase instead of merge?
+With `pull.rebase` set to `true`, `git pull` puts your commits on top of the fetched ones, so the history stays in a straight line.
+
+```sh
+git config --global pull.rebase true
+```
+
+### Use case: How do I choose the editor for commit messages?
+`core.editor` is the program Git opens when a command needs a message; use the command that starts your editor.
+
+```sh
+git config --global core.editor nano
+```
+
+### Use case: How do I remove a Git setting?
+`--unset` deletes the setting from the file that `--global` or `--local` names.
+
+```sh
+git config --global --unset user.email
+```
+
+### Use case: How do I open my Git settings file in an editor?
+`--edit` opens the file in your editor, so you can change several settings at once. Reviewed only, because it starts an editor.
+
+```sh
+git config --global --edit
+```
+
 ### Examples
 Create a repository with a first branch named `main`, then check that nothing is changed yet:
 
@@ -237,7 +309,7 @@ Git keeps its settings in three layers: the repository (`.git/config`), your use
 A commit needs a name and an email; if none is set, `git commit` stops and tells you to set them with `git config`. `git add` only stages: nothing is saved in history until `git commit`. Commands that rewrite history, such as `git reset --hard`, `git clean -fd` and `git push --force`, can destroy work and cannot always be undone; read what they will do first. Never commit passwords or keys: they stay in the history even after the file is removed. Old tutorials use `master` as the first branch name; the name is a setting, so say it with `git init -b main`.
 
 ### Portability
-`git` has one upstream, and the subcommands in this page behave the same on every system, but newer subcommands such as `git switch` and `git restore` need a recent version (git 2.23 or later). The examples were executed on git 2.56.0, in a temporary folder with a clean home folder, so your own settings do not change them. The Common examples and use cases were executed on git 2.56.0 (see the development guide for the exact check); the clone and push use cases are reviewed only. The use cases run with a name, an email and `main` as the first branch name set through environment variables, so the commands are shown without that setup.
+`git` has one upstream, and the subcommands in this page behave the same on every system, but newer subcommands such as `git switch` and `git restore` need a recent version (git 2.23 or later). The examples were executed on git 2.56.0, in a temporary folder with a clean home folder, so your own settings do not change them. The Common examples and use cases were executed on git 2.56.0 (see the development guide for the exact check); the clone, push and `git config --edit` use cases are reviewed only. The `git config --global` use cases wrote to the clean home folder of the test, never to your own settings. The use cases run with a name, an email and `main` as the first branch name set through environment variables, so the commands are shown without that setup.
 
 ## Upstream
 ### About upstream git
