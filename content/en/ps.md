@@ -6,7 +6,7 @@ summary: List the processes that are running.
 aliases: []
 tags: [process, system]
 implementations: [apple, procps, busybox]
-updated: 2026-11-18
+updated: 2026-12-08
 references:
   - https://gitlab.com/procps-ng/procps
   - https://man.freebsd.org/cgi/man.cgi?query=ps&sektion=1
@@ -20,29 +20,60 @@ references:
 ### Background
 The `ps` command is part of every Unix-like system, and three implementations are covered here: the BSD ps that macOS ships, procps-ng ps (the usual one on Linux) and the ps applet in BusyBox. The procps version accepts both the BSD style (`ps aux`) and the Unix style (`ps -ef`), macOS accepts mostly the BSD style, and BusyBox accepts very few options. They agree on `-o` for choosing columns and on `-e` for all processes in the versions tested here.
 
-### Examples
-Print the heading that `ps` always prints; the column names are `PID` and others:
-
-```sh short="Print the heading that ps always prints"
-ps | head -n 1 | grep -c PID
-```
-
-Choose a single column with `-o`; here the heading shows `PID`:
+### Use case: How do I list my processes?
+`ps` with no options lists the processes started from this terminal. `PID` is the process number.
 
 ```sh
-ps -o pid | head -n 1
+ps
 ```
 
+### Use case: How do I list every process?
+`-e` selects every process on the system, not only your own.
+
+```sh
+ps -e
+```
+
+### Use case: How do I see more detail about every process?
+`aux` is the BSD style: user, CPU and memory use and the full command for each process.
+
+```sh
+ps aux
+```
+
+### Use case: How do I list every process in full format?
+`-ef` is the System V style, with the parent process number and the start time.
+
+```sh
+ps -ef
+```
+
+### Use case: How do I print only the process number column?
+`-o` chooses the columns; here only `PID`.
+
+```sh
+ps -o pid
+```
+
+### Use case: How do I choose several columns?
+List the column names after `-o`, separated by commas.
+
+```sh
+ps -e -o pid,comm
+```
+
+### Use case: How do I check that a process is running by its number?
+`-e -o pid=` prints every process number without a heading, so `grep` can look for one. This example starts its own process and stops it afterwards.
+
+```sh
+sleep 7$$ & p=$!; ps -e -o pid= | grep -c "^ *$p\$"; kill $p
+```
+
+### Examples
 List all processes, one number per line, and check that your own shell is in the list (`$$` is its number):
 
 ```sh short="List all processes and check that your shell is in the list"
 ps -e -o pid= | grep -c "^ *$$\$"
-```
-
-Start a background process and find it in the list by its number:
-
-```sh
-sleep 7$$ & p=$!; ps -e -o pid= | grep -c "^ *$p\$"; kill $p
 ```
 
 ### Option: -e
@@ -55,7 +86,7 @@ Choose the columns to print, as in `-o pid,comm`; a name followed by `=` removes
 Without `-e` or similar, `ps` shows only the processes of the current terminal, so in a script or a container it can print only itself. The style of options matters: `ps aux` is the BSD form and `ps -ef` the Unix form, and on macOS `ps -ef` works but shows different columns than on Linux. Looking for a program with `ps | grep name` also finds the `grep` itself; use `pgrep` for that. The command name column is cut to a limit that differs between systems, so use `-o args` or `pgrep -f` for full command lines.
 
 ### Portability
-Only the heading, `-o` and `-e` are in the Common examples. The columns printed without `-o`, `-ef` and `aux` differ widely, and BusyBox prints a very short list. The Common examples were executed on macOS system tools, procps-ng and BusyBox 1.37.0 (see the development guide for the exact check).
+The Common examples and use cases use `-o`, `-e`, `aux` and `-ef`. The columns printed without `-o`, `-ef` and `aux` differ widely, and BusyBox prints a very short list. The Common examples were executed on macOS system tools, procps-ng and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on macOS system tools; the procps and BusyBox versions were not run for them. `ps aux` and `ps -ef` print different columns on different systems, so their checks look only for the `PID` heading.
 
 ## Apple
 ### About macOS ps
