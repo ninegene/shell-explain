@@ -6,7 +6,7 @@ summary: Sort lines of text.
 aliases: [gsort]
 tags: [text, files, sorting]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-08
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/sort-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=sort&sektion=1
@@ -20,37 +20,88 @@ references:
 ### Background
 A `sort` command first appeared in Version 1 Unix, according to the FreeBSD and macOS manuals. Today the name covers GNU sort, the sort that macOS ships, and the sort applet in BusyBox. They agree on `-r`, `-n`, `-u`, `-t`, and `-k`, and differ on options such as `-h` and `-V`.
 
-### Examples
-Sort lines alphabetically:
+### Use case: How do I sort the lines of a file?
+`sort` prints the lines in alphabetical order and leaves the file as it is.
 
 ```sh
 sort fruit.txt
 ```
 
-Sort in reverse order:
+### Use case: How do I sort in reverse order?
+`-r` reverses the order.
 
 ```sh
 sort -r fruit.txt
 ```
 
-Sort numbers by value instead of as text:
+### Use case: How do I sort numbers by value?
+`-n` compares numbers by value; without it `10` sorts before `9`, because text sorts character by character.
 
 ```sh
 sort -n nums.txt
 ```
 
-Sort and drop duplicate lines:
+### Use case: How do I sort and drop duplicate lines?
+`-u` keeps one copy of each line.
 
 ```sh
 sort -u fruit.txt
 ```
 
-Sort a comma-separated file by its second column; the header sorts first because it has no number:
+### Use case: How do I sort a CSV file by one column?
+`-t,` sets the separator and `-k2,2n` sorts on field 2 as a number. The header sorts first because it has no number.
 
-```sh short="Sort a CSV file by its second column (-k2,2n)"
+```sh
 sort -t, -k2,2n data.csv
 ```
 
+### Use case: How do I find the smallest number?
+Sort numerically and keep the first line.
+
+```sh
+sort -n nums.txt | head -n 1
+```
+
+### Use case: How do I list the three largest numbers?
+Sort in reverse numeric order and keep three lines.
+
+```sh
+sort -rn nums.txt | head -n 3
+```
+
+### Use case: How do I sort ignoring upper and lower case?
+`-f` treats capital and small letters as the same, so `b` comes before `C`.
+
+```sh
+sort -f mixed.txt
+```
+
+### Use case: How do I check that a file is already sorted?
+`-c` prints nothing when the file is in order and reports the first line out of order otherwise; the exit status says which.
+
+```sh
+sort -c fruit.txt || echo not sorted
+```
+
+### Use case: How do I save the sorted lines to a new file?
+Redirect the output; the original file is not touched.
+
+Warning: an existing `sorted.txt` is overwritten.
+
+```sh
+sort fruit.txt > sorted.txt && cat sorted.txt
+```
+
+### Use case: How do I sort a file in place?
+`-o` names the output file, and it can be the input file, which a plain `>` redirect cannot do safely.
+
+Warning: this replaces the file with its sorted version.
+
+```sh
+sort -o fruit.txt fruit.txt && head -n 1 fruit.txt
+```
+
+### Examples
 Find the largest number:
 
 ```sh
@@ -76,7 +127,7 @@ Sort by a field or character range. `-k2,2n` means start and stop at field 2, nu
 Without `-n`, numbers sort as text, so `10` comes before `9`. Order depends on the locale: the examples here use the C locale (`LC_ALL=C`) for predictable results, and other locales can sort case and punctuation differently. `sort file > file` empties the file before sorting; write to another file.
 
 ### Portability
-`-r`, `-n`, `-u`, `-t`, and `-k` are in the Common examples. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). Version sort `-V`, human-numeric `-h`, and stability options differ between builds.
+`-r`, `-n`, `-u`, `-t`, and `-k` are in the Common examples. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils 9.12 and macOS system tools; BusyBox was not run for them. They use only options that all three document. Version sort `-V`, human-numeric `-h`, and stability options differ between builds.
 
 ## GNU
 ### About GNU sort

@@ -6,7 +6,7 @@ summary: Build and run commands from standard input.
 aliases: [gxargs]
 tags: [text, files, pipelines]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-08
 references:
   - https://www.gnu.org/software/findutils/manual/html_node/xargs-options.html
   - https://man.freebsd.org/cgi/man.cgi?query=xargs&sektion=1
@@ -20,41 +20,85 @@ references:
 ### Background
 The `xargs` utility appeared in PWB Unix, the Programmer's Workbench, according to the FreeBSD and macOS manuals. It builds command lines from its input. Today the name covers GNU xargs from the findutils package, the xargs that macOS ships, and the xargs applet in BusyBox. They agree on `-n`, `-I`, `-0`, and `-r`, and differ on parallel runs with `-P` and the `-d` delimiter.
 
-### Examples
-Pass every input line to one command call:
+### Use case: How do I run a command on every line of input?
+`xargs` turns the input lines into arguments for the command, here `echo`.
 
 ```sh
 printf 'a\nb\n' | xargs echo
 ```
 
-Run the command with at most two arguments each time:
+### Use case: How do I join input lines into one line?
+With no command, `xargs` runs `echo`, so the items come out on one line.
 
-```sh short="Run with at most two arguments each time (-n 2)"
+```sh
+printf 'a\nb\nc\n' | xargs
+```
+
+### Use case: How do I read the items from a file?
+Redirect the file into `xargs`; words separated by spaces or newlines become the arguments.
+
+```sh
+xargs echo < notes.txt
+```
+
+### Use case: How do I limit the arguments per call?
+`-n 2` runs the command once for every two items.
+
+```sh
 printf 'a\nb\nc\n' | xargs -n 2 echo
 ```
 
-Run the command once for each input item by putting it in a `{}` placeholder:
+### Use case: How do I run the command once for each item?
+`-I {}` marks where each item goes and runs the command once per item.
 
-```sh short="Run once per item, with a {} placeholder"
+```sh
 printf 'one\ntwo\n' | xargs -I {} echo item-{}
 ```
 
-Read null-separated items so a space stays inside one name; the null separator is what `find -print0` produces:
+### Use case: How do I handle file names with spaces?
+`-0` reads items separated by a null byte, which is what `find -print0` writes, so a space stays inside one name.
 
-```sh short="Read null-separated items, as from find -print0"
+```sh
 printf 'a b\0c\0' | xargs -0 -n 1 echo
 ```
 
+### Use case: How do I search the files that find lists?
+`-print0` and `-0` pass every name safely, and `grep -l` prints the files that match.
+
+```sh
+find . -name '*.log' -print0 | xargs -0 grep -l ERROR
+```
+
+### Use case: How do I copy a list of files into a folder?
+`-I {}` puts each name in the `cp` call.
+
+Warning: `cp` replaces a file of the same name in `cache/` without asking.
+
+```sh
+printf 'app.log\nnotes.txt\n' | xargs -I {} cp {} cache/ && ls cache
+```
+
+### Use case: How do I delete the files that find lists?
+`find` writes null-separated names and `xargs -0 rm` removes them, so spaces in names are safe.
+
+Warning: this deletes every listed file for good, so run the `find` alone first to see the list.
+
+```sh
+find logs -name '*.log' -print0 | xargs -0 rm && ls logs
+```
+
+### Use case: How do I do nothing when the input is empty?
+`-r` skips the command when there are no input lines, instead of running it once with no arguments.
+
+```sh
+printf '' | xargs -r echo ran; echo finished
+```
+
+### Examples
 Run `wc` on the files named on standard input:
 
 ```sh
 printf 'app.log\nnotes.txt\n' | xargs wc -l
-```
-
-Do nothing when the input is empty, instead of running the command once with no arguments:
-
-```sh short="Do nothing when the input is empty (-r)"
-printf '' | xargs -r echo ran; echo finished
 ```
 
 ### Option: -n
@@ -73,7 +117,7 @@ Skip the command when the input is empty. GNU runs the command once with no argu
 Without `-0`, a name with a space becomes two arguments. Without `-r`, GNU `xargs` runs the command once with no arguments for empty input, so `find ... | xargs rm` can run a bare `rm`. `xargs` runs the program directly, not through a shell, so pipes and redirections in the command do not work unless you run `sh -c`.
 
 ### Portability
-The Common examples use `-n`, `-I`, `-0` and `-r`. Parallel runs with `-P` and the line-based `-d` delimiter are not portable. The Common examples were executed on GNU findutils 4.10.0, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+The Common examples use `-n`, `-I`, `-0` and `-r`. Parallel runs with `-P` and the line-based `-d` delimiter are not portable. The Common examples were executed on GNU findutils 4.10.0, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU findutils 4.10.0 and macOS system tools; BusyBox was not run for them. They use only options that all three document.
 
 ## GNU
 ### About GNU xargs
