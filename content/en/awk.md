@@ -6,7 +6,7 @@ summary: Process text line by line with patterns and actions.
 aliases: [gawk, mawk]
 tags: [text, columns, logs]
 implementations: [gnu, apple, busybox, mawk]
-updated: 2026-11-18
+updated: 2026-12-08
 references:
   - https://www.gnu.org/software/gawk/manual/
   - https://man.freebsd.org/cgi/man.cgi?query=awk&sektion=1
@@ -24,53 +24,136 @@ Put the program in single quotes so the shell leaves `$1` alone. `BEGIN { ... }`
 ### Background
 According to the gawk manual, the name awk comes from the initials of its designers, and awk was written in 1977 at Bell Laboratories. Today the name covers separate programs: gawk, the GNU Project's awk; mawk, whose manual lists Mike Brennan and Thomas E. Dickey as authors; the awk that macOS ships; and the awk applet in BusyBox. They agree on the examples below and differ on extensions such as `gensub`, editing a file in place with `-i inplace`, and CSV mode, so a script that works on one machine can fail on another. Which program a plain `awk` command starts depends on the system.
 
-### Examples
-Print the first field of every line. Fields are separated by blanks by default:
+### Use case: How do I print one column of a file?
+Fields are separated by blanks by default, and `$1` is the first one.
 
-```sh short="Print the first field of every line (blank-separated)"
+```sh
 awk '{print $1}' notes.txt
 ```
 
-Split on commas with `-F,` and print the first column, header line included:
+### Use case: How do I print the last field of each line?
+`NF` is the number of fields, so `$NF` is the last one whatever the line length.
 
-```sh short="Split on commas with -F, and print the first column"
+```sh
+awk '{print $NF}' app.log
+```
+
+### Use case: How do I read a comma-separated file?
+`-F,` splits on commas. This does not understand quoted fields that contain commas.
+
+```sh
 awk -F, '{print $1}' data.csv
 ```
 
-Print the names whose quantity is above a limit. `NR > 1` skips the header line, and `-v` passes the shell value into the program as the variable `min`:
+### Use case: How do I skip the header line?
+`NR` is the line number, so `NR > 1` is false only on the first line.
+
+```sh
+awk -F, 'NR > 1 {print $1}' data.csv
+```
+
+### Use case: How do I print rows where a column is above a limit?
+`-v` passes the shell value into the program as `min`. Skipping the header keeps the text `qty` out of the comparison.
 
 ```sh
 awk -F, -v min=5 'NR > 1 && $2 > min {print $1}' data.csv
 ```
 
-Add up a column. The action runs on every data line, and `END` prints the total after the last one:
+### Use case: How do I add up a column?
+The action runs on every data line, and `END` prints the total after the last one.
 
 ```sh
 awk -F, 'NR > 1 {sum += $2} END {print sum}' data.csv
 ```
 
-Print the second field of lines that match a pattern. The pattern goes between slashes and is case sensitive:
+### Use case: How do I average a column?
+Divide the sum by the number of data lines, which is `NR - 1` after the header. `printf` limits the decimals.
 
-```sh short="Print field 2 of lines matching a /pattern/ (case sensitive)"
+```sh
+awk -F, 'NR > 1 {sum += $2} END {printf "%.2f\n", sum / (NR - 1)}' data.csv
+```
+
+### Use case: How do I find the largest value in a column?
+Keep the biggest value seen so far and print it at the end.
+
+```sh
+awk -F, 'NR > 1 && $2 > max {max = $2} END {print max}' data.csv
+```
+
+### Use case: How do I print a field of lines that match a pattern?
+The pattern goes between slashes and is case sensitive. Here it prints the second field of lines containing `ERROR`.
+
+```sh
 awk '/ERROR/ {print $2}' app.log
 ```
 
+### Use case: How do I count the lines that match a pattern?
+`n + 0` makes the result `0` instead of an empty line when nothing matched.
+
+```sh
+awk '/ERROR/ {n++} END {print n + 0}' app.log
+```
+
+### Use case: How do I number the lines of a file?
+`NR` holds the current line number and `$0` the whole line.
+
+```sh
+awk '{print NR, $0}' notes.txt
+```
+
+### Use case: How do I print only lines longer than some length?
+A pattern with no action prints the whole line when it is true. `length($0)` counts characters.
+
+```sh
+awk 'length($0) > 5' notes.txt
+```
+
+### Use case: How do I print a range of lines by number?
+Combine comparisons on `NR`. This prints lines 2 and 3.
+
+```sh
+awk 'NR >= 2 && NR <= 3' notes.txt
+```
+
+### Use case: How do I remove duplicate lines and keep the order?
+`seen[$0]++` is zero the first time a line appears, so `!` is true only for the first copy. Unlike `sort -u`, the order is unchanged.
+
+```sh
+awk '!seen[$0]++' fruit.txt
+```
+
+### Use case: How do I swap two columns?
+`-v OFS=,` sets the output field separator, so the printed fields are joined with commas.
+
+```sh
+awk -F, -v OFS=, '{print $2, $1}' data.csv
+```
+
+### Use case: How do I count how often each value appears?
+An array counts each value. The `for ... in` order is not specified, so pipe the result through `sort` when the order matters.
+
+```sh
+awk '{count[$1]++} END {for (w in count) print w, count[w]}' fruit.txt
+```
+
+### Use case: How do I align output in columns?
+`%-8s` pads the name to eight characters and `%3d` right-aligns the number. `printf` adds no newline, so write `\n`.
+
+```sh
+awk -F, 'NR > 1 {printf "%-8s %3d\n", $1, $2}' data.csv
+```
+
+### Examples
 Print how many fields each line has:
 
 ```sh
 awk '{print NF}' notes.txt
 ```
 
-Format output with `printf`. `%-8s` pads the name to eight characters, `%3d` right-aligns the number, and `printf` adds no newline of its own, so write `\n`:
+Print the number of lines in a file:
 
 ```sh
-awk -F, 'NR > 1 {printf "%-8s %3d\n", $1, $2}' data.csv
-```
-
-Count how often each value appears using an array. The order of the `for ... in` loop is not specified, so the lines can come out in any order:
-
-```sh
-awk '{count[$1]++} END {for (w in count) print w, count[w]}' fruit.txt
+awk 'END {print NR}' notes.txt
 ```
 
 ### Option: -F
@@ -88,7 +171,7 @@ Fields are numbered from 1, and `$0` is the whole line. A program in double quot
 A plain separator such as `-F,` does not understand quoted CSV fields that contain commas. The `for ... in` loop visits array keys in no promised order, so sort the output when order matters. An unknown option may be ignored with only a warning on one awk and rejected on another, so read standard error.
 
 ### Portability
-The Common examples use only features that macOS awk, gawk, mawk, and BusyBox awk all provide: `-F`, `-v`, patterns, `NR`, `NF`, arrays, and `printf`. They were executed on macOS system awk (awk version 20200816), gawk 5.4.0 and 5.3.2, mawk 1.3.4, and BusyBox 1.37.0 (see the development guide for the exact check).
+The Common examples use only features that macOS awk, gawk, mawk, and BusyBox awk all provide: `-F`, `-v`, patterns, `NR`, `NF`, arrays, and `printf`. The use cases were executed on macOS system awk (awk version 20200816) and gawk 5.4.0; they were not run on mawk or BusyBox awk.
 
 Extensions differ. `gensub` exists in gawk and BusyBox but not in mawk or macOS awk. `strftime` and `systime` exist in gawk, mawk, and BusyBox but not in macOS awk. `-i inplace` and sorted array loops through `PROCINFO` work only in gawk, and `--csv` worked on gawk 5.3.2 and 5.4.0 but not on the other awks. The flag that prints the version also differs, so identify an awk with `explain` instead of parsing it.
 

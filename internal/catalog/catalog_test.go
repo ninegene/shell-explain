@@ -93,7 +93,7 @@ func TestInvalidContent(t *testing.T) {
 		"unclosed fence":        valid + "\n```sh\necho hello\n",
 		"escape":                valid + "\x1b[0m",
 		"empty section":         valid + "\n### Empty\n",
-		"Background in variant": strings.Replace(valid, "### GNU examples", "### Background\nHistory.\n\n### GNU examples", 1),
+		"Background in variant": strings.Replace(valid, "### About GNU grep", "### Background\nHistory.\n\n### About GNU grep", 1),
 		"About in Common":       strings.Replace(valid, "### Examples", "### About gawk\nText.\n\n### Examples", 1),
 		"two About sections":    valid + "\n### About one\nText.\n\n### About two\nText.\n",
 		"missing Background":    strings.Replace(valid, "### Background", "### History", 1),
