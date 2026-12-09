@@ -8,6 +8,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 )
@@ -77,6 +78,9 @@ type expectation struct {
 	// contains lists text the output must contain, for output that holds a
 	// path or a hash and cannot be compared exactly.
 	contains []string
+	// matches is a regular expression the whole output must match, for output
+	// whose shape is fixed but whose value is not, such as a number of blocks.
+	matches string
 }
 
 // Script returns what a test shell runs for code: the example's recorded setup
@@ -333,26 +337,21 @@ var expected = map[string]expectation{
 	"ln -s logs latest && ls latest":                                                                                  {output: "server.log\n"},
 	"ln -s missing.txt broken && { test -e broken || echo broken link; }":                                             {output: "broken link\n"},
 	"ln -sr notes.txt projects/notes.txt && head -n 1 projects/notes.txt":                                             {output: "old old\n"},
-	"du -sk logs | cut -f2": {output: "logs\n"},
-	"du -sh logs | grep -c '^[0-9.]*[BKMGT]*[[:space:]]logs$'": {output: "1\n"},
-	"du -a logs | cut -f2":                                               {output: "logs\nlogs/server.log\n", unordered: true},
-	"du -d 1 . | cut -f2":                                                {output: ".\n./cache\n./logs\n./projects\n", unordered: true},
-	"du -c notes.txt app.log | tail -n 1 | cut -f2":                      {output: "total\n"},
-	"du -sk logs | grep -c '^[0-9][0-9]*[[:space:]]logs$'":               {output: "1\n"},
-	"du -b notes.txt":                                                    {output: "34\tnotes.txt\n"},
-	"basename logs/server.log":                                           {output: "server.log\n"},
-	"basename logs/server.log .log":                                      {output: "server\n"},
-	"basename /usr/local/bin/":                                           {output: "bin\n"},
-	"for f in logs/*.log; do echo \"$(basename \"$f\" .log).txt\"; done": {output: "server.txt\n"},
-	"basename -a logs/server.log projects/notes.txt":                     {output: "server.log\nnotes.txt\n"},
-	"dirname logs/server.log":                                            {output: "logs\n"},
-	"dirname server.log":                                                 {output: ".\n"},
-	"dirname /usr/local/bin/tool":                                        {output: "/usr/local/bin\n"},
-	"dirname /usr/local/bin/":                                            {output: "/usr/local\n"},
-	"mkdir -p \"$(dirname cache/data/out.txt)\" && ls cache":             {output: "data\n"},
-	"dirname logs/server.log projects/notes.txt":                         {output: "logs\nprojects\n"},
-	"echo hello | tee out.txt && cat out.txt":                            {output: "hello\nhello\n"},
-	"echo hello | tee out.txt > /dev/null && cat out.txt":                {output: "hello\n"},
+	"du -sk logs | grep -c '^[0-9][0-9]*[[:space:]]logs$'":                                                            {output: "1\n"},
+	"du -b notes.txt":               {output: "34\tnotes.txt\n"},
+	"basename logs/server.log":      {output: "server.log\n"},
+	"basename logs/server.log .log": {output: "server\n"},
+	"basename /usr/local/bin/":      {output: "bin\n"},
+	"for f in logs/*.log; do echo \"$(basename \"$f\" .log).txt\"; done":                         {output: "server.txt\n"},
+	"basename -a logs/server.log projects/notes.txt":                                             {output: "server.log\nnotes.txt\n"},
+	"dirname logs/server.log":                                                                    {output: "logs\n"},
+	"dirname server.log":                                                                         {output: ".\n"},
+	"dirname /usr/local/bin/tool":                                                                {output: "/usr/local/bin\n"},
+	"dirname /usr/local/bin/":                                                                    {output: "/usr/local\n"},
+	"mkdir -p \"$(dirname cache/data/out.txt)\" && ls cache":                                     {output: "data\n"},
+	"dirname logs/server.log projects/notes.txt":                                                 {output: "logs\nprojects\n"},
+	"echo hello | tee out.txt && cat out.txt":                                                    {output: "hello\nhello\n"},
+	"echo hello | tee out.txt > /dev/null && cat out.txt":                                        {output: "hello\n"},
 	"echo one | tee log.txt > /dev/null && echo two | tee -a log.txt > /dev/null && cat log.txt": {output: "one\ntwo\n"},
 	"echo hi | tee a.txt b.txt > /dev/null && cat a.txt b.txt":                                   {output: "hi\nhi\n"},
 	"printf 'b\\na\\n' | tee unsorted.txt | sort && cat unsorted.txt":                            {output: "a\nb\nb\na\n"},
@@ -442,11 +441,7 @@ var expected = map[string]expectation{
 	"test -n \"$(hostname)\" && echo set":                                       {output: "set\n"},
 	"hostname -s | grep -c .":                                                   {output: "1\n"},
 	"echo \"backup-$(hostname -s).tar\" | grep -c '^backup-.'":                  {output: "1\n"},
-	"df -k . | head -n 1 | cut -d' ' -f1":                                       {output: "Filesystem\n"},
-	"df -Pk . | head -n 1 | cut -d' ' -f1":                                      {output: "Filesystem\n"},
-	"df -h . | head -n 1 | cut -d' ' -f1":                                       {output: "Filesystem\n"},
 	"df -Pk . | grep -c .":                                                      {output: "2\n"},
-	"df -Pk . | awk 'NR == 2 {print $5}' | grep -c '%$'":                        {output: "1\n"},
 	"yes | head -n 3":                                                           {output: "y\ny\ny\n"},
 	"yes ok | head -n 2":                                                        {output: "ok\nok\n"},
 	"yes data | head -n 1000 | grep -c data":                                    {output: "1000\n"},
@@ -838,8 +833,6 @@ var expected = map[string]expectation{
 	"printf 'aaa\\n' > s.txt && sd a b s.txt && cat s.txt":                                                     {output: "bbb\n"},
 	// ps, pgrep, pkill, killall, free, top: only processes the example starts itself (with a number in
 	// the command line that is unique to it) are signalled; killall and the interactive top are reviewed only.
-	"ps | head -n 1 | grep -c PID":                                    {output: "1\n"},
-	"ps -o pid | head -n 1":                                           {output: "PID\n", spaces: true},
 	"ps -e -o pid= | grep -c \"^ *$$\\$\"":                            {output: "1\n"},
 	"sleep 7$$ & p=$!; ps -e -o pid= | grep -c \"^ *$p\\$\"; kill $p": {output: "1\n"},
 	"ps -p $$ -o comm= | grep -c .":                                   {output: "1\n"},
@@ -926,8 +919,6 @@ var expected = map[string]expectation{
 	"printf data > f.txt && zip -q a.zip f.txt && unzip -q a.zip -d out && cat out/f.txt":                         {output: "data"},
 	"printf data > f.txt && zip -q a.zip f.txt && unzip -t a.zip | tail -n 1":                                     {output: "No errors detected in compressed data of a.zip.\n", spaces: true},
 	"printf data > f.txt && zip -q a.zip f.txt && unzip -l a.zip | tail -n 1":                                     {output: "4 1 file\n", spaces: true},
-	"lsof -p $$ | head -n 1 | cut -d' ' -f1":                                                                      {output: "COMMAND\n"},
-	"lsof -t -p $$ | grep -c \"^$$\\$\"":                                                                          {output: "1\n"},
 	"lsof -a -p $$ -d cwd -Fn | tail -n 1 | cut -c1-2":                                                            {output: "n/\n"},
 	"lsof -i :8080":                                           {notRun: true},
 	"lsof /var/log/system.log":                                {notRun: true},
@@ -1140,6 +1131,12 @@ func Verify(code, dir, output string) error {
 		return verifyFmtOutput(output)
 	}
 	if want.notRun || strings.HasPrefix(code, "cd") {
+		return nil
+	}
+	if want.matches != "" {
+		if !regexp.MustCompile(want.matches).MatchString(output) {
+			return fmt.Errorf("output %q does not match %q", output, want.matches)
+		}
 		return nil
 	}
 	for _, text := range want.contains {

@@ -61,7 +61,7 @@ Reviewed and executed on 2026-11-08 (touch, ln, du, basename, dirname and tee on
 | `awk` | 8 common; 2 GNU, 1 BusyBox; plus 17 use cases | system `/usr/bin/awk` (awk version 20200816), executed | gawk 5.4.0, executed (with Homebrew gawk first on PATH, because a version-manager wrapper script is never probed) | BusyBox 1.37.0, gawk 5.3.2 and mawk 1.3.4, executed; use cases not run on BusyBox | n/a |
 | `touch` | 6 common, 1 GNU | system `/usr/bin/touch`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
 | `ln` | 7 common, 1 GNU | system `/bin/ln`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `du` | 6 common, 1 GNU (sizes checked by shape only) | system `/usr/bin/du`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
+| `du` | 8 use cases, 1 common example, 1 GNU (sizes checked by shape only) | system `/usr/bin/du`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `basename` | 4 common, 1 GNU | system `/usr/bin/basename`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
 | `dirname` | 5 common, 1 GNU | system `/usr/bin/dirname`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
 | `tee` | 5 common, 1 GNU | system `/usr/bin/tee`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
@@ -81,7 +81,7 @@ Reviewed and executed on 2026-11-08 (touch, ln, du, basename, dirname and tee on
 | `whoami` | 3 common (machine-dependent output checked by shape) | system `/usr/bin/whoami`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
 | `uname` | 5 common (machine-dependent output checked by shape) | system `/usr/bin/uname`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
 | `hostname` | 3 common (no GNU view: not in coreutils) | system `/bin/hostname`, executed | n/a | BusyBox 1.37.0, executed | n/a |
-| `df` | 5 common (machine-dependent output checked by shape) | system `/bin/df`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
+| `df` | 6 use cases, 1 common example (machine-dependent output checked by shape) | system `/bin/df`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `yes` | 4 common, 1 GNU | system `/usr/bin/yes`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
 | `sleep` | 4 common, 1 GNU | system `/bin/sleep`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
 | `expand` | 4 common, 1 GNU | system `/usr/bin/expand`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
@@ -141,7 +141,7 @@ Reviewed and executed on 2026-11-08 (touch, ln, du, basename, dirname and tee on
 | `true` | 5 common | system `/usr/bin/true`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | Bash 5.2.37 builtin, executed on macOS |
 | `false` | 4 common | system `/usr/bin/false`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | Bash 5.2.37 builtin, executed on macOS |
 | `test` | 9 common | system `/bin/test`, executed | coreutils 9.11, executed in the Linux guest only (GNU `test --version` prints no banner, so it is not auto-identified) | BusyBox 1.37.0 and coreutils 9.11, executed | Bash 5.2.37 builtin, executed on macOS |
-| `kill` | 4 common | system `/bin/kill`, executed | no GNU view (the coreutils builds used do not include `kill`) | BusyBox 1.37.0, executed | Bash 5.2.37 builtin, executed on macOS |
+| `kill` | 7 use cases, 1 common example | system `/bin/kill`, executed | no GNU view (the coreutils builds used do not include `kill`) | BusyBox 1.37.0, executed; use cases not run on BusyBox | Bash 5.2.37 builtin, executed on macOS |
 | `arch` | 2 common (shape only) | system `/usr/bin/arch`, executed | no GNU view (not installed by the coreutils builds used) | BusyBox 1.37.0, executed | n/a |
 | `numfmt` | 7 GNU | not shipped by macOS (checked on the host) | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `ptx` | 2 GNU (layout compared with blanks collapsed) | not shipped by macOS (checked on the host) | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
@@ -166,9 +166,9 @@ Reviewed and executed on 2026-11-08 (touch, ln, du, basename, dirname and tee on
 | `gzexe` | 2 common | system `/usr/bin/gzexe`, executed | GNU gzip scripts, executed in the Linux guest only (the probe does not run scripts, so the host cannot select them) | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `znew` | 2 common, reviewed only (needs `compress`) | system `/usr/bin/znew`, not executed | not executed | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `uncompress` | 2 common, reviewed only (needs `compress`) | system `/usr/bin/uncompress`, not executed | not executed | no BusyBox applet (checked with `busybox --list`) | n/a |
-| `ps` | 4 common, 1 Apple, 1 procps | system `/bin/ps`, executed | procps-ng 4.0.6 in the Linux guest (`procps` view) | BusyBox 1.37.0, executed | n/a |
+| `ps` | 7 use cases, 1 common example, 1 Apple, 1 procps | system `/bin/ps`, executed | procps-ng 4.0.6 in the Linux guest (`procps` view) | BusyBox 1.37.0, executed; use cases not run on BusyBox | n/a |
 | `pgrep` | 3 common, 1 Apple, 1 procps | system `/usr/bin/pgrep`, executed | procps-ng 4.0.6 in the guest | BusyBox 1.37.0, executed | n/a |
-| `pkill` | 3 common | system `/usr/bin/pkill`, executed | procps-ng 4.0.6 in the guest | BusyBox 1.37.0, executed | n/a |
+| `pkill` | 7 use cases (6 reviewed only), 2 common examples | system `/usr/bin/pkill`, executed | procps-ng 4.0.6 in the guest | BusyBox 1.37.0, executed; use cases not run on BusyBox | n/a |
 | `free` | 3 common | not shipped by macOS | procps-ng 4.0.6 in the guest | BusyBox 1.37.0, executed | n/a |
 | `top` | 1 Apple, 1 procps; the interactive example is reviewed only | system `/usr/bin/top`, executed in batch mode | procps-ng 4.0.6 in the guest | not run (reviewed only) | n/a |
 | `killall` | 4 common, reviewed only (a name such as `sleep` would signal every process of that name) | system `/usr/bin/killall`, not executed | not covered (psmisc is another program) | not executed | n/a |
@@ -209,7 +209,7 @@ Single-project tools are documented with an `upstream` view, so there are no GNU
 | `bash` | 6 executed | GNU Bash 5.2.37 | macOS ships Bash 3.2, which the page warns about but the examples do not run on |
 | `zip` | 4 executed | Info-ZIP Zip 3.0 (macOS build) | |
 | `unzip` | 5 executed | UnZip 6.00 (macOS build) | |
-| `lsof` | 3 executed, 2 reviewed only (they depend on what is running) | lsof 4.91 (macOS build) | |
+| `lsof` | 3 executed (2 use cases, 1 example), 5 reviewed only (use cases that depend on what is running) | lsof 4.91 (macOS build) | |
 | `rsync` | 4 executed, 1 reviewed only (needs a remote host) | openrsync (the macOS `/usr/bin/rsync`) | macOS ships openrsync, not the rsync project's program |
 | `ssh-keygen` | 4 executed | OpenSSH of the macOS host | throw-away keys in a temporary folder |
 | `actionlint` | 2 executed, 1 reviewed only (the version) | actionlint 1.7.12 | |
