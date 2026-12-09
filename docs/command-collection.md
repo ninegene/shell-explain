@@ -36,9 +36,9 @@ Reviewed and executed on 2026-11-08 (touch, ln, du, basename, dirname and tee on
 
 | Page | Examples | Apple/macOS 26.6.2 | GNU (Homebrew) | BusyBox 1.37.0 / GNU (Alpine 3.24.3, QEMU) | Bash |
 | --- | --- | --- | --- | --- | --- |
-| `grep` | 11 common, 1 GNU | system grep 2.6.0-FreeBSD, executed | grep 3.12, executed | BusyBox 1.37.0 and GNU 3.12, executed | n/a |
-| `sed` | 10 common, backup edits per variant | system sed, executed | sed 4.10, executed | BusyBox 1.37.0 and GNU 4.9, executed | n/a |
-| `find` | 8 common, 1 GNU | system find, executed | findutils 4.10.0, executed | BusyBox 1.37.0 and GNU 4.10.0, executed | n/a |
+| `grep` | 11 common, 1 GNU; plus 17 use cases | system grep 2.6.0-FreeBSD, executed | grep 3.12, executed | BusyBox 1.37.0 and GNU 3.12, executed; use cases not run on BusyBox | n/a |
+| `sed` | 10 common, backup edits per variant; plus 16 use cases | system sed, executed | sed 4.10, executed | BusyBox 1.37.0 and GNU 4.9, executed; use cases not run on BusyBox | n/a |
+| `find` | 8 common, 1 GNU; plus 16 use cases | system find, executed | findutils 4.10.0, executed | BusyBox 1.37.0 and GNU 4.10.0, executed; use cases not run on BusyBox | n/a |
 | `cat` | 5 common | system `/bin/cat`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
 | `head` | 5 common, 1 GNU | system head, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
 | `tail` | 5 common run, 1 reviewed only (`tail -f` never ends) | system tail, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
@@ -47,18 +47,18 @@ Reviewed and executed on 2026-11-08 (touch, ln, du, basename, dirname and tee on
 | `uniq` | 6 common | system uniq, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
 | `cut` | 6 common, 1 GNU | system cut, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
 | `tr` | 7 common | system tr, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `ls` | 8 common, 1 GNU | system `/bin/ls`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `mkdir` | 5 common, 1 GNU | system mkdir, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `cp` | 5 common, 1 GNU | system cp, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `mv` | 5 common, 1 GNU | system mv, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `rm` | 4 common, 1 GNU | system rm, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `chmod` | 6 common, 1 GNU | system `/bin/chmod`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
+| `ls` | 8 common, 1 GNU; plus 13 use cases | system `/bin/ls`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
+| `mkdir` | 5 common, 1 GNU; plus 13 use cases | system mkdir, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
+| `cp` | 5 common, 1 GNU; plus 16 use cases | system cp, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
+| `mv` | 5 common, 1 GNU; plus 15 use cases | system mv, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
+| `rm` | 4 common, 1 GNU; plus 13 use cases | system rm, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
+| `chmod` | 6 common, 1 GNU; plus 13 use cases | system `/bin/chmod`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `xargs` | 6 common, 1 GNU | system xargs, executed | findutils 4.10.0, executed | BusyBox 1.37.0 and findutils 4.10.0, executed | n/a |
 | `gzip` | 5 common, 1 GNU | system gzip (Apple gzip 479), executed | gzip 1.14, executed (with Homebrew gzip first on PATH, because a version-manager wrapper script is never probed) | BusyBox 1.37.0 and Alpine GNU gzip, executed | n/a |
-| `tar` | 6 common, 1 GNU | system bsdtar 3.5.3, executed | GNU tar, executed | BusyBox 1.37.0 and Alpine GNU tar, executed | n/a |
+| `tar` | 6 common, 1 GNU; plus 15 use cases | system bsdtar 3.5.3, executed | GNU tar, executed | BusyBox 1.37.0 and Alpine GNU tar, executed; use cases not run on BusyBox | n/a |
 | `stat` | 2 common; 3 GNU, 3 Apple, 2 BusyBox | system `/usr/bin/stat`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
 | `date` | 5 common; 2 GNU, 2 Apple, 1 BusyBox | system `/bin/date`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `awk` | 8 common; 2 GNU, 1 BusyBox | system `/usr/bin/awk` (awk version 20200816), executed | gawk 5.4.0, executed (with Homebrew gawk first on PATH, because a version-manager wrapper script is never probed) | BusyBox 1.37.0, gawk 5.3.2 and mawk 1.3.4, executed | n/a |
+| `awk` | 8 common; 2 GNU, 1 BusyBox; plus 17 use cases | system `/usr/bin/awk` (awk version 20200816), executed | gawk 5.4.0, executed (with Homebrew gawk first on PATH, because a version-manager wrapper script is never probed) | BusyBox 1.37.0, gawk 5.3.2 and mawk 1.3.4, executed; use cases not run on BusyBox | n/a |
 | `touch` | 6 common, 1 GNU | system `/usr/bin/touch`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
 | `ln` | 7 common, 1 GNU | system `/bin/ln`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
 | `du` | 6 common, 1 GNU (sizes checked by shape only) | system `/usr/bin/du`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |

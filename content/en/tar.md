@@ -6,7 +6,7 @@ summary: Create, list and extract archive files.
 aliases: [gtar]
 tags: [files, compression, archive]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-08
 references:
   - https://www.gnu.org/software/tar/manual/tar.html
   - https://man.freebsd.org/cgi/man.cgi?query=bsdtar&sektion=1
@@ -20,41 +20,124 @@ references:
 ### Background
 A `tar` command appeared in Seventh Edition Unix, released in January 1979, according to the FreeBSD and macOS manuals. Many implementations since then extended the file format. John Gilmore's public-domain pdtar, from about November 1987, was influential and formed the basis of GNU tar. The macOS manual says the macOS tar is a complete re-implementation based on the libarchive library, first released with FreeBSD 5.4 in May 2005. Today the name covers GNU tar, the bsdtar that macOS ships, and the tar applet in BusyBox. They agree on `-c`, `-t`, `-x`, `-f`, `-z`, `-C`, `-O`, and `--exclude`, and differ on `-J`, `--transform`, and other long options.
 
-### Examples
-Create an archive from a directory and list its contents:
+### Use case: How do I create an archive from a directory?
+`-c` creates, `-f` names the archive, and the directory goes last. `tar -tf` then lists what went in.
 
-```sh short="Create an archive from a directory and list it"
+Warning: an archive with the same name is overwritten.
+
+```sh
 tar -cf logs.tar logs && tar -tf logs.tar
 ```
 
-Archive several named files:
+### Use case: How do I create a compressed archive?
+Add `-z` to compress with gzip. The same flag lists a compressed archive.
+
+Warning: an archive with the same name is overwritten.
+
+```sh
+tar -czf logs.tgz logs && tar -tzf logs.tgz
+```
+
+### Use case: How do I archive only some named files?
+Name each file after the archive. Directories are included with everything below them.
 
 ```sh
 tar -cf backup.tar app.log notes.txt && tar -tf backup.tar
 ```
 
-Create a gzip-compressed archive and list it. The `-z` flag works in both modes:
-
-```sh short="Create a gzip-compressed archive and list it (-z)"
-tar -czf logs.tgz logs && tar -tzf logs.tgz
-```
-
-Extract an archive into another directory; `-C` changes directory first and the target must exist:
-
-```sh
-mkdir restore && tar -cf logs.tar logs && tar -xf logs.tar -C restore && ls restore/logs
-```
-
-Print one member to standard output without extracting anything:
-
-```sh
-tar -cf logs.tar logs && tar -xOf logs.tar logs/server.log
-```
-
-Leave files out by pattern. Put the option before the names it applies to:
+### Use case: How do I leave some files out of an archive?
+`--exclude` takes a pattern. Quote it so the shell does not expand it, and put it before the names it applies to.
 
 ```sh
 tar --exclude='*.log' -cf logs.tar logs && tar -tf logs.tar
+```
+
+### Use case: How do I list what is inside an archive?
+`-t` lists the members without extracting anything. Do this first with an archive you did not make.
+
+```sh
+tar -tf logs.tar
+```
+
+### Use case: How do I list files with sizes and dates?
+`-v` adds permissions, sizes and dates to the listing. The exact columns differ between GNU tar and bsdtar.
+
+```sh
+tar -tvf logs.tar
+```
+
+### Use case: How do I extract an archive into the current directory?
+`-x` extracts every member under its stored name.
+
+Warning: files that already exist are overwritten. List the archive first and extract into an empty directory when unsure.
+
+```sh
+tar -xf logs.tar && ls logs
+```
+
+### Use case: How do I extract an archive into another directory?
+`-C` changes directory before extracting. The target must already exist.
+
+```sh
+mkdir restore && tar -xf logs.tar -C restore && ls restore/logs
+```
+
+### Use case: How do I extract a compressed archive?
+Add `-z` for a gzip archive such as `.tgz` or `.tar.gz`.
+
+Warning: files that already exist are overwritten.
+
+```sh
+tar -xzf logs.tgz && ls logs
+```
+
+### Use case: How do I extract just one file from an archive?
+Name the member after the archive name, spelled exactly as `tar -t` shows it.
+
+```sh
+tar -xf logs.tar logs/server.log && cat logs/server.log
+```
+
+### Use case: How do I print one file from an archive without extracting?
+`-O` sends the member to standard output instead of writing a file.
+
+```sh
+tar -xOf logs.tar logs/server.log
+```
+
+### Use case: How do I archive a directory without its folder name?
+`-C logs .` archives the contents of `logs`, so extracting does not create a `logs` folder. Members are stored with a `./` prefix.
+
+```sh
+tar -cf contents.tar -C logs . && tar -tf contents.tar
+```
+
+### Use case: How do I put the date in the archive name?
+Command substitution runs `date` and inserts the result into the file name.
+
+```sh
+tar -czf "backup-$(date +%F).tgz" logs && ls backup-*.tgz
+```
+
+### Use case: How do I copy a directory tree with tar?
+Write the archive to standard output with `-f -` and read it with `-x` on the other side of a pipe. The copy follows your umask unless you add `-p` to the extracting `tar`.
+
+```sh
+mkdir copy && tar -cf - logs | tar -xf - -C copy && ls copy/logs
+```
+
+### Use case: How do I check that a compressed archive is readable?
+Listing reads the whole archive, so an error means the file is damaged or truncated. Standard output is discarded; only errors show.
+
+```sh
+tar -tzf logs.tgz > /dev/null && echo ok
+```
+
+### Examples
+Create a compressed archive of two files and list it:
+
+```sh short="Create a gzip archive of two files and list it"
+tar -czf backup.tgz app.log notes.txt && tar -tzf backup.tgz
 ```
 
 ### Option: -c
@@ -76,7 +159,7 @@ Filter the archive through gzip.
 Extracting an untrusted archive can write outside the target directory; list it first. A leading slash or `..` in member names is stripped or refused differently between implementations. Always put the archive name straight after `-f`, as in `-cf name.tar`, never `-fc name.tar`.
 
 ### Portability
-The Common examples use `-c`, `-t`, `-x`, `-f`, `-z`, `-C`, `-O` and `--exclude`. macOS ships `bsdtar` from libarchive, which also reads many other formats. GNU tar adds `-J`, `--transform` and many other long options, and BusyBox builds enable only a subset. The Common examples were executed on GNU tar, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+The Common examples use `-c`, `-t`, `-x`, `-f`, `-z`, `-C`, `-O` and `--exclude`. macOS ships `bsdtar` from libarchive, which also reads many other formats. GNU tar adds `-J`, `--transform` and many other long options, and BusyBox builds enable only a subset. The Common examples and use cases were executed on GNU tar 1.35 and the macOS system tar (bsdtar); the use cases were not run on BusyBox. A listing's columns (`-tv`) and the `./` prefix of `-C dir .` members can differ between implementations.
 
 ## GNU
 ### About GNU tar
