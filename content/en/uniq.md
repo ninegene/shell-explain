@@ -6,7 +6,7 @@ summary: Report or omit repeated adjacent lines.
 aliases: [guniq]
 tags: [text, files, counting]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-08
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/uniq-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=uniq&sektion=1
@@ -20,37 +20,79 @@ references:
 ### Background
 A `uniq` command appeared in Version 3 Unix, according to the FreeBSD and macOS manuals. It only collapses adjacent duplicate lines, which is why it usually follows `sort`. Today the name covers GNU uniq, the uniq that macOS ships, and the uniq applet in BusyBox. They agree on `-c`, `-d`, and `-u`, and differ on options such as `-i` and field skipping.
 
-### Examples
-Collapse duplicates after sorting:
+### Use case: How do I list each value once?
+`uniq` collapses repeated lines, but only neighbours, so sort first.
 
 ```sh
 sort fruit.txt | uniq
 ```
 
-Count how many times each line occurs:
+### Use case: How do I count how many times each line occurs?
+`-c` puts the number of repeats in front of each line.
 
 ```sh
 sort fruit.txt | uniq -c
 ```
 
-Show only lines that occur more than once:
+### Use case: How do I show only the lines that repeat?
+`-d` prints one copy of every line that occurs more than once.
 
 ```sh
 sort fruit.txt | uniq -d
 ```
 
-Show only lines that occur exactly once:
+### Use case: How do I show only the lines that occur once?
+`-u` prints the lines that have no repeat.
 
 ```sh
 sort fruit.txt | uniq -u
 ```
 
-Rank values by how often they occur:
+### Use case: How do I rank values by how often they occur?
+Count with `uniq -c`, then sort the counts from largest to smallest.
 
 ```sh
 sort fruit.txt | uniq -c | sort -rn
 ```
 
+### Use case: How do I find the most common value?
+Rank the counts and keep the first line.
+
+```sh
+sort fruit.txt | uniq -c | sort -rn | head -n 1
+```
+
+### Use case: How do I count the different values?
+Collapse the repeats, then count the lines that are left.
+
+```sh
+sort fruit.txt | uniq | wc -l | tr -d ' '
+```
+
+### Use case: How do I ignore case when comparing lines?
+`-i` treats `a` and `A` as the same line.
+
+```sh
+uniq -i case.txt
+```
+
+### Use case: How do I ignore the first field when comparing lines?
+`-f 1` skips one field, so lines that differ only in the first word count as repeats.
+
+```sh
+uniq -f 1 pairs.txt
+```
+
+### Use case: How do I save the unique lines to a file?
+Redirect the output of the pipeline.
+
+Warning: an existing `unique.txt` is overwritten.
+
+```sh
+sort fruit.txt | uniq > unique.txt && cat unique.txt
+```
+
+### Examples
 Without sorting, only adjacent repeats are removed, so this file is unchanged:
 
 ```sh short="Without sorting, only adjacent repeats are removed"
@@ -70,7 +112,7 @@ Print only lines that are not repeated.
 `uniq` only compares neighbours, so unsorted input keeps non-adjacent duplicates. Use `sort -u` when you only need unique lines and do not need counts. A second file argument names an output file, which it overwrites, so pass input on standard input in scripts to be safe.
 
 ### Portability
-`-c`, `-d`, and `-u` are in the Common examples. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). Options such as `-i` (ignore case) and field skipping differ between builds.
+`-c`, `-d`, and `-u` are in the Common examples. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils 9.12 and macOS system tools; BusyBox was not run for them. They use only options that all three document. Other options differ between builds.
 
 ## GNU
 ### About GNU uniq
