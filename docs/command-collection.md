@@ -54,7 +54,7 @@ Reviewed and executed on 2026-11-08 (touch, ln, du, basename, dirname and tee on
 | `rm` | 4 common, 1 GNU; plus 13 use cases | system rm, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `chmod` | 6 common, 1 GNU; plus 13 use cases | system `/bin/chmod`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `xargs` | 6 common, 1 GNU; plus 10 use cases | system xargs, executed | findutils 4.10.0, executed | BusyBox 1.37.0 and findutils 4.10.0, executed; use cases not run on BusyBox | n/a |
-| `gzip` | 5 common, 1 GNU | system gzip (Apple gzip 479), executed | gzip 1.14, executed (with Homebrew gzip first on PATH, because a version-manager wrapper script is never probed) | BusyBox 1.37.0 and Alpine GNU gzip, executed | n/a |
+| `gzip` | 10 use cases, 2 common examples, 1 GNU | system gzip (Apple gzip 479), executed | gzip 1.14, executed (with Homebrew gzip first on PATH, because a version-manager wrapper script is never probed) | BusyBox 1.37.0 and Alpine GNU gzip, executed; use cases not run on BusyBox or Alpine | n/a |
 | `tar` | 6 common, 1 GNU; plus 15 use cases | system bsdtar 3.5.3, executed | GNU tar, executed | BusyBox 1.37.0 and Alpine GNU tar, executed; use cases not run on BusyBox | n/a |
 | `stat` | 2 common; 3 GNU, 3 Apple, 2 BusyBox | system `/usr/bin/stat`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
 | `date` | 5 common; 2 GNU, 2 Apple, 1 BusyBox | system `/bin/date`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
@@ -207,8 +207,8 @@ Single-project tools are documented with an `upstream` view, so there are no GNU
 | `go` | 4 executed, 1 reviewed only (the version) | Go 1.27.3 | no network: each example builds in a temporary module |
 | `just` | 4 executed | just on the host | |
 | `bash` | 6 executed | GNU Bash 5.2.37 | macOS ships Bash 3.2, which the page warns about but the examples do not run on |
-| `zip` | 4 executed | Info-ZIP Zip 3.0 (macOS build) | |
-| `unzip` | 5 executed | UnZip 6.00 (macOS build) | |
+| `zip` | 10 use cases, 1 example, all executed | Info-ZIP Zip 3.0 (macOS build) | |
+| `unzip` | 11 use cases, 1 example, all executed | UnZip 6.00 (macOS build) | |
 | `lsof` | 3 executed (2 use cases, 1 example), 5 reviewed only (use cases that depend on what is running) | lsof 4.91 (macOS build) | |
 | `rsync` | 4 executed, 1 reviewed only (needs a remote host) | openrsync (the macOS `/usr/bin/rsync`) | macOS ships openrsync, not the rsync project's program |
 | `ssh-keygen` | 4 executed | OpenSSH of the macOS host | throw-away keys in a temporary folder |
@@ -220,7 +220,7 @@ Single-project tools are documented with an `upstream` view, so there are no GNU
 | `zoxide` | 2 executed, 1 reviewed only (the setup code) | zoxide 0.10.0 | |
 | `starship` | 2 reviewed only (the version and the setup code) | starship 1.27.0 | |
 | `ssh` | 3 executed (settings printed with `-G`, no connection), 5 reviewed only (the version, and four that connect) | OpenSSH of the macOS host | |
-| `scp` | 1 executed (local copy), 4 reviewed only (they connect) | OpenSSH of the macOS host | |
+| `scp` | 1 executed (local copy), 13 use cases reviewed only (they connect) | OpenSSH of the macOS host | |
 | `ssh-add` | 4 executed | OpenSSH of the macOS host | each example runs a private agent for one command on a short `/tmp` socket path and removes the socket file |
 | `ssh-agent` | 2 executed, 2 reviewed only (they leave a program running) | OpenSSH of the macOS host | |
 | `ssh-copy-id` | 4 reviewed only (the usage text, and three that connect) | ssh-copy-id of the macOS host | |
