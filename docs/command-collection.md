@@ -107,12 +107,12 @@ Reviewed and executed on 2026-11-08 (touch, ln, du, basename, dirname and tee on
 | `expr` | 6 common, 1 GNU | system `/bin/expr`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
 | `nproc` | 2 common, 1 GNU (output checked by shape) | not shipped by macOS (checked on the host) | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
 | `timeout` | 4 common, 1 GNU | not shipped by macOS (checked on the host) | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `truncate` | 4 common, 1 GNU | system `/usr/bin/truncate`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `dd` | 4 common, 1 GNU, 1 Apple | system `/bin/dd`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `install` | 4 common, 1 GNU | system `/usr/bin/install`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `link` | 3 common | system `/bin/link`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `unlink` | 3 common | system `/bin/unlink`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `mkfifo` | 3 common | system `/usr/bin/mkfifo`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
+| `truncate` | 4 use cases, 1 common example, 1 GNU | system `/usr/bin/truncate`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
+| `dd` | 6 use cases, 1 common example, 1 GNU, 1 Apple | system `/bin/dd`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
+| `install` | 5 use cases, 1 common example, 1 GNU | system `/usr/bin/install`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
+| `link` | 3 use cases, 1 common example | system `/bin/link`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
+| `unlink` | 4 use cases, 1 common example | system `/bin/unlink`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
+| `mkfifo` | 4 use cases, 1 common example | system `/usr/bin/mkfifo`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `nohup` | 3 common | system `/usr/bin/nohup`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
 | `nice` | 3 common, 1 GNU | system `/usr/bin/nice`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
 | `sync` | 3 common, 1 GNU | system `/bin/sync`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
@@ -128,9 +128,9 @@ Reviewed and executed on 2026-11-08 (touch, ln, du, basename, dirname and tee on
 | `uptime` | 2 common (shape only) | system `/usr/bin/uptime`, executed | coreutils 9.11 on macOS only | BusyBox 1.37.0, executed; GNU ran on macOS with Homebrew coreutils only (not installed in the Alpine guest) | n/a |
 | `hostid` | 1 common (shape only) | not shipped by macOS (checked on the host) | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
 | `pinky` | 2 GNU (success only) | not shipped by macOS (checked on the host) | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
-| `chown` | 4 common (own IDs only) | system `/usr/sbin/chown`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `chgrp` | 3 common (own group only) | system `/usr/bin/chgrp`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `shred` | 3 common | not shipped by macOS (checked on the host) | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
+| `chown` | 6 use cases, 1 common example | system `/usr/sbin/chown`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
+| `chgrp` | 4 use cases, 1 common example | system `/usr/bin/chgrp`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
+| `shred` | 3 use cases, 1 common example | not shipped by macOS (checked on the host) | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `dir` | 2 GNU | not shipped by macOS (checked on the host) | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `vdir` | 2 GNU | not shipped by macOS (checked on the host) | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `dircolors` | 3 GNU | not shipped by macOS (checked on the host) | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
@@ -193,7 +193,7 @@ Single-project tools are documented with an `upstream` view, so there are no GNU
 | `rg` | 8 executed | ripgrep 15.2.0 | the order of results is not stable, so one example sorts and one is compared as a set |
 | `fd` | 5 executed | fd 10.5.0 | |
 | `bat` | 4 executed | bat 0.26.1 | numbers are compared with blanks collapsed |
-| `tree` | 4 executed | tree v2.3.2 | the version tested counts the starting folder in the directory total |
+| `tree` | 5 use cases, 1 common example | tree v2.3.2 | the version tested counts the starting folder in the directory total |
 | `sd` | 4 executed | sd v1.1.0 | |
 | `shellcheck` | 4 executed | ShellCheck 0.11.0 | |
 | `shfmt` | 4 executed | shfmt v3.14.1 | `-l` exits with status 1 when it lists a file, in this version |

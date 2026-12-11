@@ -6,7 +6,7 @@ summary: Copy bytes from an input to an output, with control over block sizes an
 aliases: [gdd]
 tags: [files, binary, disks]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/dd-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=dd&sektion=1
@@ -20,39 +20,66 @@ references:
 ### Background
 A `dd` command appeared in Version 5 AT&T UNIX, according to the macOS manual, which also says it is expected to be a superset of POSIX.2. Today the name covers GNU dd, the dd that macOS ships, and the dd applet in BusyBox. They agree on `if=`, `of=`, `bs=`, `count=` and `skip=`.
 
-### Examples
-Copy the first three bytes from standard input; `2>/dev/null` hides the summary that `dd` prints on standard error:
+### Use case: How do I copy the first bytes of some input?
+`bs` is the block size and `count` the number of blocks. `2>/dev/null` hides the summary that `dd` prints.
 
-```sh short="Copy the first three bytes of standard input"
+```sh
 printf abcdef | dd bs=3 count=1 2>/dev/null
 ```
 
-Skip two bytes and copy the next three, with a block size of one byte:
+### Use case: How do I skip some bytes and copy the next ones?
+`skip` counts input blocks; here each block is one byte.
 
 ```sh
 printf abcdef | dd bs=1 skip=2 count=3 2>/dev/null
 ```
 
-Copy one file to another with `if=` (input file) and `of=` (output file):
+### Use case: How do I copy one file to another with dd?
+`if=` is the input file and `of=` the output file.
+
+Warning: an existing `out.txt` is overwritten.
 
 ```sh
 dd if=notes.txt of=out.txt 2>/dev/null && head -n 1 out.txt
 ```
 
-Copy with a larger block size, which is faster for big files:
+### Use case: How do I copy with a larger block size?
+Bigger blocks are faster for big files.
+
+Warning: an existing `out.txt` is overwritten.
 
 ```sh
 dd if=notes.txt of=out.txt bs=4096 2>/dev/null && head -n 1 out.txt
 ```
 
-### Operands
-`if=FILE` reads from a file instead of standard input. `of=FILE` writes to a file instead of standard output, replacing it if it exists. `bs=N` sets the block size in bytes for reading and writing. `count=N` copies only that many blocks. `skip=N` skips that many blocks of the input first.
+### Use case: How do I read only the first bytes of a file?
+Without `of=` the data goes to standard output.
+
+```sh
+dd if=notes.txt bs=5 count=1 2>/dev/null
+```
+
+### Use case: How do I make a file of zeros of a given size?
+`/dev/zero` gives endless zero bytes; `bs` times `count` is the size.
+
+Warning: an existing `blank.bin` is overwritten.
+
+```sh
+dd if=/dev/zero of=blank.bin bs=1024 count=2 2>/dev/null && wc -c < blank.bin | tr -d ' '
+```
+
+### Examples
+Copy one block of two bytes after skipping one:
+
+```sh
+printf abcdef | dd bs=2 skip=1 count=1 2>/dev/null
+```
 
 ### Common mistakes
 `dd` writes where you tell it, and `of=` can be a disk: mixing up `if=` and `of=` with a device can destroy data with no warning and no undo, so check both names twice and never run an `of=/dev/...` command you do not understand. The summary on standard error is not part of the copy, but it shows up on the screen unless you hide it. `dd` has no `-` options, so `dd --help` is the way to see what GNU supports.
 
 ### Portability
-Only `if=`, `of=`, `bs=`, `count=` and `skip=` are in the Common examples. The conversions and the `status=` operand differ between implementations; the examples that use them are in the GNU and Apple sections. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only `if=`, `of=`, `bs=`, `count=` and `skip=` are in the Common examples. The conversions and the `status=` operand differ between implementations; the examples that use them are in the GNU and Apple sections. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU dd
