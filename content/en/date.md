@@ -6,7 +6,7 @@ summary: Print the date and time in a chosen format.
 aliases: [gdate]
 tags: [time, system]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-10
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/date-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=date&sektion=1
@@ -17,40 +17,65 @@ references:
 ### Overview
 `date` prints the current date and time. A format that starts with `+` chooses the layout, for example `+%Y-%m-%d` for `2026-11-08`. `-u` uses UTC instead of the local time zone. Giving `date` a bare number such as `110812002026` tries to set the system clock, so only ever pass it a `+` format unless you mean to change the time.
 
-The current time changes on every run, so the examples below pipe the result through `grep -c`, which prints `1` when the output has the expected shape.
+The current time changes on every run, so the outputs shown here vary; the checks match their shape only.
 
 ### Background
 A `date` command appeared in Version 1 Unix, according to the FreeBSD and macOS manuals. Today the name covers GNU date, the date that macOS ships, and the date applet in BusyBox. They agree on printing the current time with a `+` format, `-u`, and the conversions the examples use, and differ on how to read or convert a specific time: GNU uses `-d`, while macOS uses `-r` and `-j -f`.
 
-### Examples
-Print today's date as year-month-day, such as `2026-11-08`. The `grep` checks the shape:
+### Use case: How do I print today's date?
+`+%Y-%m-%d` prints year, month and day, such as `2026-12-10`.
 
 ```sh
-date +%Y-%m-%d | grep -c '^[0-9]\{4\}-[0-9]\{2\}-[0-9]\{2\}$'
+date +%Y-%m-%d
 ```
 
-Print the time of day, such as `14:05:09`:
+### Use case: How do I print the current time?
+`+%H:%M:%S` prints hours, minutes and seconds on a 24-hour clock.
 
 ```sh
-date +%H:%M:%S | grep -c '^[0-9][0-9]:[0-9][0-9]:[0-9][0-9]$'
+date +%H:%M:%S
 ```
 
-Print the time as seconds since 1970-01-01 UTC, handy for timestamps and comparisons:
+### Use case: How do I print a timestamp in UTC?
+`-u` uses UTC. The `T` and `Z` make it an ISO 8601 timestamp.
 
-```sh short="Print seconds since 1970-01-01 UTC"
-date +%s | grep -c '^[0-9]*$'
+```sh
+date -u +%Y-%m-%dT%H:%M:%SZ
 ```
 
-Print an ISO 8601 timestamp in UTC, such as `2026-11-08T22:05:09Z`:
+### Use case: How do I print seconds since 1970-01-01 UTC?
+`+%s` is handy for timestamps and comparisons.
 
-```sh short="Print an ISO 8601 timestamp in UTC"
-date -u +%Y-%m-%dT%H:%M:%SZ | grep -c 'Z$'
+```sh
+date +%s
 ```
 
-Print the name of the time zone in use; with `-u` it is always `UTC`:
+### Use case: How do I print the day of the week?
+`+%A` prints the full name of the day.
 
-```sh short="Print the time zone name; with -u it is UTC"
+```sh
+date +%A
+```
+
+### Use case: How do I put today's date in a file name?
+Use command substitution inside double quotes.
+
+```sh
+echo "backup-$(date +%Y-%m-%d).tar"
+```
+
+### Use case: How do I print the name of the time zone?
+`+%Z` prints the zone name; with `-u` it is always `UTC`.
+
+```sh
 date -u +%Z
+```
+
+### Examples
+Print only the year:
+
+```sh
+date +%Y
 ```
 
 ### Option: -u
@@ -60,7 +85,7 @@ Use Coordinated Universal Time instead of the local time zone.
 A format without the leading `+` is read as a new time to set, not as a layout. `%Z` prints an abbreviation such as `PST`, which is ambiguous; use `%z` for a numeric offset when a script needs one. Showing or converting a time given on the command line differs between implementations, so the Common examples only print the current time.
 
 ### Portability
-The Common examples use `-u` and the `%Y %m %d %H %M %S %s %Z` conversions, which all three implementations accept. Reading or converting a specific time (`-d` on GNU, `-r` and `-j -f` on macOS) is different on each, and the examples are in the sections below. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+The Common examples use `-u` and the `%Y %m %d %H %M %S %s %A %Z` conversions, which all three implementations accept. Reading or converting a specific time (`-d` on GNU, `-r` and `-j -f` on macOS) is different on each, and the examples are in the sections below. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them. They use only options that GNU, macOS and BusyBox document.
 
 ## GNU
 ### About GNU date

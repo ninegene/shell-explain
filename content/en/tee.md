@@ -6,7 +6,7 @@ summary: Copy what comes in to a file and to the screen at the same time.
 aliases: [gtee]
 tags: [files, pipes, streams]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-10
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/tee-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=tee&sektion=1
@@ -20,35 +20,56 @@ references:
 ### Background
 The macOS manual says `tee` is expected to be compatible with IEEE Std 1003.2 (POSIX.2), and it does not give a date for its first appearance. Today the name covers GNU tee, the tee that macOS ships, and the tee applet in BusyBox. They agree on writing to files and on `-a`; the handling of interrupts and of write errors differs.
 
-### Examples
-Show the text and save a copy of it in a file; `cat` shows what was saved:
+### Use case: How do I save output and still see it?
+`tee` writes its input to the screen and to the file. `cat` shows what was saved.
 
-```sh short="Show the text and save a copy; cat shows the copy"
+Warning: an existing `out.txt` is emptied first; add `-a` to append.
+
+```sh
 echo hello | tee out.txt && cat out.txt
 ```
 
-Save without showing the text, by sending standard output to the null device:
+### Use case: How do I save output without showing it?
+Send the standard output of `tee` to the null device.
+
+Warning: an existing `out.txt` is emptied first; add `-a` to append.
 
 ```sh
 echo hello | tee out.txt > /dev/null && cat out.txt
 ```
 
-Add to a file instead of replacing it with `-a`:
+### Use case: How do I add output to a file instead of replacing it?
+`-a` appends. The first `tee` has no `-a`, so it starts the file.
+
+Warning: the first command empties an existing `log.txt`.
 
 ```sh
 echo one | tee log.txt > /dev/null && echo two | tee -a log.txt > /dev/null && cat log.txt
 ```
 
+### Use case: How do I keep a copy of the middle of a pipeline?
+The file keeps the original order, while the pipeline sorts.
+
+Warning: an existing `unsorted.txt` is emptied first.
+
+```sh
+printf 'b\na\n' | tee unsorted.txt | sort && cat unsorted.txt
+```
+
+### Use case: How do I write to a file that needs administrator rights?
+A redirect runs as you, so put `sudo` on `tee` instead. Reviewed only: it needs `sudo`.
+
+Warning: `/etc/example.conf` is overwritten; add `-a` to append.
+
+```sh
+echo 'key=value' | sudo tee /etc/example.conf > /dev/null
+```
+
+### Examples
 Save to several files at once:
 
 ```sh
 echo hi | tee a.txt b.txt > /dev/null && cat a.txt b.txt
-```
-
-Keep a copy of the middle of a pipeline. The file keeps the original order, while the pipeline sorts:
-
-```sh
-printf 'b\na\n' | tee unsorted.txt | sort && cat unsorted.txt
 ```
 
 ### Option: -a
@@ -58,7 +79,7 @@ Append to the files instead of replacing them.
 Without `-a`, `tee` empties the file first, so `tee log.txt` loses what was in `log.txt`. `sudo echo text > file` fails because the shell, not `sudo`, opens the file; `echo text | sudo tee file > /dev/null` works because `tee` runs as the privileged user. `tee` copies only standard output of the earlier command; to include error messages, join them first with `2>&1`.
 
 ### Portability
-Only the file names and `-a` are in the Common examples. `-i` to ignore interrupts is in POSIX, and GNU adds `-p` and `--output-error`, which are not on every system. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only the file names and `-a` are in the Common examples. `-i` to ignore interrupts is in POSIX, and GNU adds `-p` and `--output-error`, which are not on every system. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them. They use only options that GNU, macOS and BusyBox document. The `sudo` use case is reviewed only.
 
 ## GNU
 ### About GNU tee

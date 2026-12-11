@@ -6,7 +6,7 @@ summary: Show file size, permissions, type and timestamps.
 aliases: [gstat]
 tags: [files, system]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-10
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/stat-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=stat&sektion=1
@@ -20,13 +20,14 @@ references:
 ### Background
 The `stat` utility appeared in NetBSD 1.6 and FreeBSD 4.10, according to the FreeBSD and macOS manuals. Today the name covers GNU stat, the stat that macOS ships, and the stat applet in BusyBox. They agree only on whether a file exists, and differ on the option that chooses the fields: GNU and BusyBox use `-c`, macOS uses `-f`, and the format letters do not overlap.
 
-### Examples
-Test that a file exists. The output is discarded, and `stat` exits with a non-zero status for a missing file:
+### Use case: How do I check that a file exists?
+`stat` exits with a non-zero status for a missing file. The output is discarded.
 
-```sh short="Test that a file exists"
+```sh
 stat notes.txt > /dev/null && echo exists
 ```
 
+### Examples
 Handle a missing file:
 
 ```sh
@@ -37,26 +38,28 @@ stat missing.txt 2> /dev/null || echo missing
 Parsing the default output of `stat` in a script breaks when you move between Linux and macOS. Choose the format option for the implementation in use, or use `test -e`, `test -d` and `ls` where they are enough. By default `stat` describes a symbolic link itself; `-L` describes its target.
 
 ### Portability
-GNU and BusyBox use `-c FORMAT` with letters such as `%s` for size and `%a` for the octal mode. macOS uses `-f FORMAT` with `%z` for size and `%Lp` for the octal mode. The two format languages do not overlap, so only the existence check is common. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+GNU and BusyBox use `-c FORMAT` with letters such as `%s` for size and `%a` for the octal mode. macOS uses `-f FORMAT` with `%z` for size and `%Lp` for the octal mode. The two format languages do not overlap, so only the existence check is common. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU stat
 GNU stat is part of GNU coreutils, and this page's checks ran coreutils 9.11. It prints chosen fields with `-c FORMAT`.
 
-### GNU examples
-Print only the size in bytes:
+### Use case: How do I print the size of a file in bytes?
+`-c '%s'` prints the size.
 
 ```sh
 stat -c '%s' notes.txt
 ```
 
-Print the octal permission bits and the file name; `%a` is the mode and `%n` the name:
+### Use case: How do I print the permissions of a file?
+`%a` is the octal mode and `%n` the name.
 
-```sh short="Print the octal permission bits and the name (%a, %n)"
+```sh
 stat -c '%a %n' notes.txt
 ```
 
-Print the file type as words, such as `regular file` or `directory`:
+### Use case: How do I tell whether a name is a file or a folder?
+`%F` prints the type as words, such as `regular file` or `directory`.
 
 ```sh
 stat -c '%F' logs
@@ -69,20 +72,22 @@ Print using a format string instead of the default report. `%s` is the size in b
 ### About macOS stat
 This is the stat in `/usr/bin` on macOS. It prints chosen fields with `-f FORMAT`, using format letters that differ from GNU's.
 
-### Apple examples
-Print only the size in bytes:
+### Use case: How do I print the size of a file in bytes?
+`-f '%z'` prints the size.
 
 ```sh
 stat -f '%z' notes.txt
 ```
 
-Print the octal permission bits and the file name; `%Lp` is the low permission bits and `%N` the name:
+### Use case: How do I print the permissions of a file?
+`%Lp` is the low permission bits and `%N` the name.
 
-```sh short="Print the octal permission bits and the name (%Lp, %N)"
+```sh
 stat -f '%Lp %N' notes.txt
 ```
 
-Print the file type as words, such as `Regular File` or `Directory`:
+### Use case: How do I tell whether a name is a file or a folder?
+`%HT` prints the type as words, such as `Regular File` or `Directory`.
 
 ```sh
 stat -f '%HT' logs

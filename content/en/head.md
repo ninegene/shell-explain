@@ -6,7 +6,7 @@ summary: Print the first lines or bytes of files.
 aliases: [ghead]
 tags: [text, files, logs]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-10
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/head-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=head&sektion=1
@@ -20,35 +20,69 @@ references:
 ### Background
 The `head` command appeared in PWB Unix, the Programmer's Workbench, according to the FreeBSD and macOS manuals. Today the name covers GNU head, the head that macOS ships, and the head applet in BusyBox. They agree on `-n` and `-c` with a positive count, and differ on negative counts and header options.
 
-### Examples
-Print the first ten lines (all of a short file):
+### Use case: How do I see the start of a file?
+`head` prints the first ten lines, or the whole file when it is shorter.
 
 ```sh
 head notes.txt
 ```
 
-Print the first two lines:
+### Use case: How do I see the first few lines of a file?
+`-n` sets how many lines to print.
 
 ```sh
 head -n 2 notes.txt
 ```
 
-Print the first line of several files; each is introduced by a header:
-
-```sh short="Print the first line of several files, with headers"
-head -n 1 app.log logs/server.log
-```
-
-Print the first five bytes:
+### Use case: How do I see the first few bytes of a file?
+`-c` counts bytes instead of lines.
 
 ```sh
 head -c 5 notes.txt
 ```
 
-Keep only the first two lines of a pipeline's output:
+### Use case: How do I see the header line of a CSV file?
+The first line holds the column names.
+
+```sh
+head -n 1 data.csv
+```
+
+### Use case: How do I show lines 2 to 3 of a file?
+Keep the first three lines, then the last two of those.
+
+```sh
+head -n 3 notes.txt | tail -n 2
+```
+
+### Use case: How do I keep only the first lines of a command's output?
+`head` reads standard input when no file is named.
 
 ```sh
 printf '1\n2\n3\n4\n' | head -n 2
+```
+
+### Use case: How do I find the smallest values in a list?
+Sort numerically, then keep the first lines.
+
+```sh
+sort -n nums.txt | head -n 2
+```
+
+### Use case: How do I save the first lines of a file to a new file?
+Redirect the output of `head`.
+
+Warning: an existing `top.txt` is overwritten.
+
+```sh
+head -n 2 notes.txt > top.txt && cat top.txt
+```
+
+### Examples
+Print the first line of several files; each is introduced by a header:
+
+```sh short="Print the first line of several files, with headers"
+head -n 1 app.log logs/server.log
 ```
 
 ### Option: -n
@@ -61,7 +95,7 @@ Print this many bytes instead of lines. A multibyte character can be cut in half
 A count like `-n 2` is a number of lines, not a line number. When several files are given, `head` prints a `==> name <==` header for each; use `-q` where supported to hide it.
 
 ### Portability
-Only `-n` and `-c` with a positive count are in the Common examples. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only `-n` and `-c` with a positive count are in the Common examples. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them. They use only options that GNU, macOS and BusyBox document.
 
 ## GNU
 ### About GNU head

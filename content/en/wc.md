@@ -6,7 +6,7 @@ summary: Count lines, words, and bytes.
 aliases: [gwc]
 tags: [text, files, count]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-10
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/wc-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=wc&sektion=1
@@ -20,19 +20,49 @@ references:
 ### Background
 `wc` counts lines, words, and bytes. A `wc` command appeared in Version 1 Unix, according to the FreeBSD and macOS manuals. Today the name covers GNU wc, the wc that macOS ships, and the wc applet in BusyBox. They agree on `-l`, `-w`, and `-c`, and differ on output padding and extra options such as `-L`.
 
-### Examples
-Show lines, words, and bytes for a file:
+### Use case: How do I count the lines, words and bytes of a file?
+With no option `wc` prints all three, then the file name.
 
 ```sh
 wc notes.txt
 ```
 
-Count lines only:
+### Use case: How do I count the lines of a file?
+`-l` prints only the number of lines.
 
 ```sh
 wc -l notes.txt
 ```
 
+### Use case: How do I count the lines of a command's output?
+Without a file name `wc` reads standard input and prints no name.
+
+```sh
+cat notes.txt | wc -l
+```
+
+### Use case: How do I count the lines of several files?
+`wc` prints one row per file and a total.
+
+```sh
+wc -l app.log logs/server.log
+```
+
+### Use case: How do I count the files in a folder?
+Count the lines that `ls` prints. `tr` removes the padding some `wc` builds add.
+
+```sh
+ls | wc -l | tr -d ' '
+```
+
+### Use case: How do I count how many .log files there are?
+`find` prints one name per file, so counting lines counts files.
+
+```sh
+find . -name '*.log' | wc -l | tr -d ' '
+```
+
+### Examples
 Count words only:
 
 ```sh
@@ -43,18 +73,6 @@ Count bytes only:
 
 ```sh
 wc -c notes.txt
-```
-
-Count the lines of a command's output; reading standard input prints no file name:
-
-```sh short="Count the lines of a command's output; no file name"
-cat notes.txt | wc -l
-```
-
-Count several files; a total is added:
-
-```sh
-wc -l app.log logs/server.log
 ```
 
 ### Option: -l
@@ -70,7 +88,7 @@ Count bytes. For characters in a multibyte encoding use `-m` where it is support
 The column padding of the output differs between implementations, so do not compare it as text; split on whitespace instead. Counting a file by name prints the name, while counting standard input does not, which matters when you capture the number in a script.
 
 ### Portability
-`-l`, `-w`, and `-c` are in the Common examples. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). Output padding and the default `-m` behavior differ.
+`-l`, `-w`, and `-c` are in the Common examples. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). Output padding and the default `-m` behavior differ. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them. They use only options that GNU, macOS and BusyBox document.
 
 ## GNU
 ### About GNU wc
