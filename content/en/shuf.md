@@ -6,7 +6,7 @@ summary: Shuffle lines into a random order, or pick random lines.
 aliases: [gshuf]
 tags: [text, random]
 implementations: [gnu, busybox]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/shuf-invocation.html
   - https://busybox.net/downloads/BusyBox.html
@@ -19,36 +19,46 @@ references:
 ### Background
 `shuf` is part of GNU coreutils and is also an applet in BusyBox. macOS does not ship it. They agree on shuffling lines, on `-n` and on `-e`.
 
-### Examples
-Shuffle the numbers 1 to 5; sorting the result shows that none was lost:
+### Use case: How do I shuffle the lines of a file or a command?
+`shuf` prints the lines in random order. Sorting the result here shows that none was lost.
 
-```sh short="Shuffle 1 to 5; sorting shows none was lost"
+```sh
 seq 5 | shuf | sort -n | paste -sd, -
 ```
 
-Shuffle the words given as arguments with `-e`:
+### Use case: How do I shuffle a list of words?
+`-e` treats the arguments as the lines.
 
 ```sh
 shuf -e a b c | sort | paste -sd, -
 ```
 
-Pick three random lines from a file with `-n`:
+### Use case: How do I pick a few random lines from a file?
+`-n` limits the output. Here `grep -c` counts the lines picked.
 
 ```sh
-seq 6 > n6.txt && shuf -n 3 n6.txt | grep -c .
+shuf -n 3 n6.txt | grep -c .
 ```
 
-Pick one random line; here the file has one line, so the answer is known:
+### Use case: How do I pick a random number in a range?
+`-i` shuffles a range of integers; with `-n 1` you get one.
 
-```sh short="Pick one random line (here the file has only one)"
-printf 'only\n' | shuf -n 1
+```sh
+shuf -i 1-6 -n 1 | grep -c .
+```
+
+### Examples
+Shuffle the range 1 to 3:
+
+```sh
+shuf -i 1-3 | sort -n | paste -sd, -
 ```
 
 ### Common mistakes
 `shuf` is not a source of security-grade randomness; use a proper tool for keys. Without `-n`, every line is read into memory. Run twice, it gives different results, so a test that compares output needs `sort` or a count. `-n` larger than the number of lines just prints all of them.
 
 ### Portability
-This page has no Apple view: macOS has no `shuf`. Common substitutes there are `sort -R` (which groups equal lines together) and `jot -r`. The Common examples were executed on GNU coreutils 9.11 and BusyBox 1.37.0 (see the development guide for the exact check).
+This page has no Apple view: macOS has no `shuf`. Common substitutes there are `sort -R` (which groups equal lines together) and `jot -r`. The Common examples were executed on GNU coreutils 9.11 and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils; BusyBox was not run for them.
 
 ## GNU
 ### About GNU shuf

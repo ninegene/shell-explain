@@ -6,7 +6,7 @@ summary: Cut a file into pieces.
 aliases: [gsplit]
 tags: [files, text]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/split-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=split&sektion=1
@@ -20,29 +20,43 @@ references:
 ### Background
 A `split` command appeared in Version 3 AT&T UNIX, according to the macOS manual, which also says it conforms to POSIX.1-2001. Today the name covers GNU split, the split that macOS ships, and the split applet in BusyBox. They agree on `-l`, `-b`, the prefix argument and the `aa` suffixes.
 
-### Examples
-Split a file into pieces of two lines each; `part_` is the prefix of the new files:
+### Use case: How do I split a file into pieces of a few lines?
+`-l` sets the lines per piece; `part_` is the prefix of the new files.
+
+Warning: existing files named `part_aa`, `part_ab` and so on are overwritten.
 
 ```sh
-seq 6 > n6.txt && split -l 2 n6.txt part_ && ls part_*
+split -l 2 n6.txt part_ && ls part_*
 ```
 
-Read one piece:
+### Use case: How do I read one piece of a split file?
+The pieces are named in order: `part_aa`, `part_ab`, and so on.
 
 ```sh
-seq 6 > n6.txt && split -l 2 n6.txt part_ && cat part_aa
+cat part_aa
 ```
 
-Join the pieces back together in order:
+### Use case: How do I join the pieces back together?
+The names sort in order, so a glob gives the right order.
 
 ```sh
-seq 6 > n6.txt && split -l 2 n6.txt part_ && cat part_* | paste -sd, -
+cat part_* | paste -sd, -
 ```
 
-Split by size with `-b`; here every piece has four bytes, and `-` reads standard input:
+### Use case: How do I split a file by size?
+`-b` sets the bytes per piece, and `-` reads standard input.
+
+Warning: existing files named `chunk_aa`, `chunk_ab` and so on are overwritten.
 
 ```sh
 printf abcdefgh | split -b 4 - chunk_ && cat chunk_aa
+```
+
+### Examples
+Split into pieces of three lines and read the second one:
+
+```sh
+split -l 3 n6.txt half_ && cat half_ab
 ```
 
 ### Option: -l
@@ -55,7 +69,7 @@ Put this many bytes in each piece.
 If you leave out the prefix, the pieces are named `xaa`, `xab` and so on, in the current folder, which is easy to miss. `split` never changes the original file. The suffix has two letters by default, so a file that needs more than 676 pieces needs a longer suffix (`-a` in GNU) or it stops with an error.
 
 ### Portability
-Only `-l`, `-b` and a prefix are in the Common examples. `-d` for numeric suffixes works on GNU and macOS but was rejected by BusyBox 1.37.0. GNU adds `--filter` and `--additional-suffix`, which macOS does not have. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only `-l`, `-b` and a prefix are in the Common examples. `-d` for numeric suffixes works on GNU and macOS but was rejected by BusyBox 1.37.0. GNU adds `--filter` and `--additional-suffix`, which macOS does not have. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU split

@@ -6,7 +6,7 @@ summary: Format shell scripts in one consistent style.
 aliases: []
 tags: [shell, scripts, format]
 implementations: [upstream]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://github.com/mvdan/sh#shfmt
   - https://manpages.ubuntu.com/manpages/resolute/man1/shfmt.1.html
@@ -18,29 +18,48 @@ references:
 ### Background
 `shfmt` is part of the open-source `sh` project, which also contains a shell parser. It formats the languages bash, POSIX sh and mksh. The tool tested here is shfmt v3.14.1.
 
-### Examples
-Format a script from standard input; the layout of `if` is tidied:
+### Use case: How do I format a script from standard input?
+`shfmt` tidies the layout.
 
-```sh short="Format a script from standard input"
+```sh
 printf 'if true;then echo hi;fi\n' | shfmt
 ```
 
-Indent with two spaces instead of tabs, with `-i 2`:
+### Use case: How do I indent with spaces instead of tabs?
+`-i 2` uses two spaces.
 
 ```sh
 printf 'if true;then\necho hi\nfi\n' | shfmt -i 2
 ```
 
-List files that are not yet formatted, with `-l`; the status is 1 when it lists one, in the version tested:
+### Use case: How do I list files that are not formatted?
+`-l` prints their names.
 
 ```sh
-printf 'if true;then echo hi;fi\n' > f.sh && shfmt -l f.sh; echo "status $?"
+{ shfmt -l f.sh || true; }
 ```
 
-Show what would change, as a diff, with `-d`; the first lines show the file names:
+### Use case: How do I see what shfmt would change?
+`-d` prints a diff.
 
 ```sh
-printf 'if true;then echo hi;fi\n' > f.sh && shfmt -d f.sh | head -n 3 | cut -c1-6
+shfmt -d f.sh | head -n 3 | cut -c1-6
+```
+
+### Use case: How do I format a file in place?
+`-w` writes the result back.
+
+Warning: the file is rewritten.
+
+```sh
+shfmt -w f.sh && cat f.sh
+```
+
+### Examples
+Collapse extra spaces:
+
+```sh
+printf 'echo   hi\n' | shfmt
 ```
 
 ### Option: -i
@@ -62,7 +81,7 @@ Choose the language: `bash`, `posix`, `mksh` or `bats`.
 Without `-w`, `shfmt` prints the result and leaves the file alone; with `-w` it rewrites it in place, so use version control. The default is to indent with tabs: use `-i N` for spaces. It guesses the shell dialect from the `#!` line and the file name; give `-ln bash` or `-ln posix` when it cannot. A script with a syntax error is not formatted, and `shfmt` says where the error is.
 
 ### Portability
-The options are the same on every system, and the default style can change a little between versions. The examples were executed on shfmt v3.14.1. The Common examples were executed on shfmt v3.14.1 (see the development guide for the exact check).
+The options are the same on every system, and the default style can change a little between versions. The examples were executed on shfmt v3.14.1. The Common examples were executed on shfmt v3.14.1 (see the development guide for the exact check). The use cases were executed on the upstream tool.
 
 ## Upstream
 ### About upstream shfmt

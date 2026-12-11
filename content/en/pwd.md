@@ -6,7 +6,7 @@ summary: Print the folder you are in.
 aliases: [gpwd]
 tags: [shell, navigation, directories]
 implementations: [bash, gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html#index-pwd
   - https://www.gnu.org/software/coreutils/manual/html_node/pwd-invocation.html
@@ -21,29 +21,39 @@ references:
 ### Background
 The `pwd` command prints the working directory, and the Bash builtin keeps the logical path in the `PWD` variable. Today the name covers the Bash builtin, GNU pwd, the pwd that macOS ships, and the pwd applet in BusyBox. They agree on `-L` and `-P`.
 
+### Use case: How do I print the current folder?
+`pwd` prints an absolute path.
+
+```sh
+pwd
+```
+
+### Use case: How do I print where I am after changing folder?
+`cd` first, then `pwd`.
+
+```sh
+cd logs && pwd
+```
+
+### Use case: How do I keep the link name after going through a link?
+`-L` shows the path as you typed it.
+
+```sh
+ln -s logs lnk && cd lnk && pwd -L
+```
+
+### Use case: How do I print the real folder behind a link?
+`-P` resolves the links.
+
+```sh
+ln -s logs lnk && cd lnk && pwd -P
+```
+
 ### Examples
-Print the current folder and check that it is an absolute path:
+Check that the path is absolute:
 
 ```sh
 pwd | grep -c '^/'
-```
-
-Move into a folder and print where you are:
-
-```sh
-cd logs && pwd | grep -c 'logs$'
-```
-
-After going through a symbolic link, `-L` keeps the link name:
-
-```sh
-ln -s logs lnk && cd lnk && pwd -L | grep -c 'lnk$'
-```
-
-`-P` shows the real folder behind the link:
-
-```sh
-ln -s logs lnk && cd lnk && pwd -P | grep -c 'logs$'
 ```
 
 ### Option: -L
@@ -56,7 +66,7 @@ Print the physical path, with symbolic links resolved.
 The two options give different answers inside a linked folder, so a script that compares paths should choose one on purpose. On many systems `/tmp` or `/var` is itself a link, so `pwd -P` can print a longer path than you expect. `pwd` prints the folder of the shell that runs it; a script that changes folders in a subshell does not change yours.
 
 ### Portability
-Only `-L` and `-P` with the paths above are in the Common examples. The default when no option is given differs: the Bash builtin and the macOS executable use `-L`, while GNU `/bin/pwd` uses `-P` unless the `POSIXLY_CORRECT` variable is set. Give the option you mean. The Common examples were executed on Bash 5.2, GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only `-L` and `-P` with the paths above are in the Common examples. The default when no option is given differs: the Bash builtin and the macOS executable use `-L`, while GNU `/bin/pwd` uses `-P` unless the `POSIXLY_CORRECT` variable is set. Give the option you mean. The Common examples were executed on Bash 5.2, GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## Bash
 ### About Bash pwd

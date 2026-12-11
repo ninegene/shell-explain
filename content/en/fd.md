@@ -6,7 +6,7 @@ summary: Find files and folders by name, in a simpler and faster way than find.
 aliases: []
 tags: [files, search, developer]
 implementations: [upstream]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://github.com/sharkdp/fd#readme
   - https://manpages.ubuntu.com/manpages/resolute/man1/fdfind.1.html
@@ -18,35 +18,46 @@ references:
 ### Background
 `fd` is an open-source tool whose manual is in its repository. It is a separate program from `find`, with a different syntax, and is installed on request. The tool tested here is fd 10.5.0.
 
+### Use case: How do I find files whose name contains some text?
+`fd` takes a pattern for the name.
+
+```sh
+fd txt
+```
+
+### Use case: How do I find files with a given extension?
+`-e` takes the extension without a dot.
+
+```sh
+fd -e md
+```
+
+### Use case: How do I find only folders?
+`-t d` limits the type.
+
+```sh
+fd -t d | sort
+```
+
+### Use case: How do I list everything inside one folder?
+Name the folder after the pattern; `.` matches everything.
+
+```sh
+fd . logs
+```
+
+### Use case: How do I search a folder for a name pattern?
+The folder comes second.
+
+```sh
+fd m src
+```
+
 ### Examples
-Find files whose name contains `txt`:
+Find files with a given name pattern as a regular expression:
 
 ```sh
-mkdir src && printf 'x\n' > f.txt && printf 'y\n' > src/n.md && fd txt
-```
-
-Find files with an extension, with `-e`:
-
-```sh
-mkdir -p src/sub && printf 'x\n' > src/sub/n.md && fd -e md
-```
-
-Find only folders, with `-t d`:
-
-```sh
-mkdir -p logs src/sub && fd -t d | sort
-```
-
-Search inside one folder by naming it after the pattern; the pattern `.` matches everything:
-
-```sh
-mkdir logs && printf 'two\n' > logs/a.log && fd . logs
-```
-
-Search a folder for a pattern; the folder comes second:
-
-```sh
-mkdir src && printf 'x\n' > src/m.rs && fd m src
+fd '^f' .
 ```
 
 ### Option: -e
@@ -65,7 +76,7 @@ Do not respect `.gitignore`.
 `fd` skips hidden files and the files that `.gitignore` lists, so a file you expect may not appear; add `-H` and `-I` to include them. Its pattern is a regular expression matched against the name, not a glob, so a star does not mean what it does in a shell; use `fd -e txt`, or `fd -g` with a glob. Folders are printed with a trailing slash. The order of results is not guaranteed to be the same between runs, because it searches in parallel.
 
 ### Portability
-`fd` is a different program from `find`, and its options do not map one to one. The examples were executed on fd 10.5.0. On Debian and Ubuntu the program is installed under the name `fdfind`. The Common examples were executed on fd 10.5.0 (see the development guide for the exact check).
+`fd` is a different program from `find`, and its options do not map one to one. The examples were executed on fd 10.5.0. On Debian and Ubuntu the program is installed under the name `fdfind`. The Common examples were executed on fd 10.5.0 (see the development guide for the exact check). The use cases were executed on the upstream tool.
 
 ## Upstream
 ### About upstream fd

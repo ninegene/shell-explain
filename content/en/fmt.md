@@ -6,7 +6,7 @@ summary: Reflow paragraphs of text to a chosen line width.
 aliases: [gfmt]
 tags: [text, formatting]
 implementations: [gnu, apple]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/fmt-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=fmt&sektion=1
@@ -19,23 +19,39 @@ references:
 ### Background
 The `fmt` command appeared in 3BSD, and the version on macOS is a complete rewrite that appeared in FreeBSD 4.4, according to the macOS manual. Today the name covers GNU fmt and the fmt that macOS ships. The BusyBox 1.37.0 build used for this page has no `fmt` applet. They agree on `-w` for the width.
 
-### Examples
-Reflow text to at most 15 characters per line:
+### Use case: How do I reflow text to a given width?
+`-w` sets the longest line.
 
 ```sh
 echo 'the quick brown fox jumps' | fmt -w 15
 ```
 
-Join short lines into one paragraph:
+### Use case: How do I join short lines into a paragraph?
+`fmt` fills each line up to its width.
 
 ```sh
 printf 'one\ntwo\nthree\n' | fmt
 ```
 
-Keep separate paragraphs apart, since an empty line ends a paragraph:
+### Use case: How do I keep paragraphs apart?
+An empty line ends a paragraph, so `fmt` never joins across it.
 
-```sh short="Keep paragraphs apart: an empty line ends one"
+```sh
 printf 'one\ntwo\n\nthree\nfour\n' | fmt
+```
+
+### Use case: How do I reflow a file?
+Name the file after the options.
+
+```sh
+fmt -w 15 quick.txt
+```
+
+### Examples
+Join two lines into one:
+
+```sh
+printf 'one two\nthree\n' | fmt
 ```
 
 ### Option: -w
@@ -45,7 +61,7 @@ Set the maximum line width, as in `-w 15`.
 `fmt` treats a line that starts with extra spaces as the start of a new paragraph, so indented lists may not reflow the way you expect. It does not understand Markdown or code, so do not run it on source files. The goal width is a little shorter than the maximum, so lines may be slightly shorter than `-w` suggests.
 
 ### Portability
-This page has no BusyBox view: BusyBox has no `fmt` applet. Only `-w` is in the Common examples; Both have `-s` (split only), but `-p` means different things: GNU takes a prefix, and macOS allows indented paragraphs. The Common examples were executed on GNU coreutils 9.11 and macOS system tools (see the development guide for the exact check).
+This page has no BusyBox view: BusyBox has no `fmt` applet. Only `-w` is in the Common examples; Both have `-s` (split only), but `-p` means different things: GNU takes a prefix, and macOS allows indented paragraphs. The Common examples were executed on GNU coreutils 9.11 and macOS system tools (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools.
 
 ## GNU
 ### About GNU fmt

@@ -6,7 +6,7 @@ summary: Combine lines of two sorted files that share a key.
 aliases: [gjoin]
 tags: [text, files, columns]
 implementations: [gnu, apple]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/join-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=join&sektion=1
@@ -19,35 +19,53 @@ references:
 ### Background
 The macOS manual says `join` conforms to IEEE Std 1003.1-2001 (POSIX.1) and gives no date for its first appearance. Today the name covers GNU join and the join that macOS ships. The BusyBox 1.37.0 build used for this page's checks has no `join` applet. The two agree on the key options `-1`, `-2` and `-t`, and on `-a` for unmatched lines.
 
+### Use case: How do I combine two files on a shared first word?
+`join` matches the first field of each file and prints the matching lines. Both files must be sorted on it.
+
+```sh
+join names.txt roles.txt
+```
+
+### Use case: How do I keep lines of the first file that have no match?
+`-a 1` also prints the unmatched lines of file 1.
+
+```sh
+join -a 1 names.txt roles.txt
+```
+
+### Use case: How do I show lines of the first file that have no match?
+`-v 1` prints only the unmatched lines of file 1.
+
+```sh
+join -v 1 names.txt roles.txt
+```
+
+### Use case: How do I choose which fields are printed?
+`-o` lists the fields as `file.field`.
+
+```sh
+join -o 1.2,2.2 names.txt roles.txt
+```
+
+### Use case: How do I join comma-separated files?
+`-t` sets the field separator.
+
+```sh
+join -t, names.csv roles.csv
+```
+
+### Use case: How do I match on a different column of the second file?
+`-2 2` makes the second field of file 2 the key.
+
+```sh
+join -2 2 names2.txt roles2.txt
+```
+
 ### Examples
-Match two files on their first word:
+Show lines of the second file that have no match:
 
 ```sh
-printf '1 alice\n2 bob\n3 carol\n' > names.txt && printf '1 admin\n3 user\n' > roles.txt && join names.txt roles.txt
-```
-
-Also keep lines of the first file that have no match, with `-a 1`:
-
-```sh
-printf '1 alice\n2 bob\n3 carol\n' > names.txt && printf '1 admin\n3 user\n' > roles.txt && join -a 1 names.txt roles.txt
-```
-
-Show only the lines of the first file that have no match, with `-v 1`:
-
-```sh
-printf '1 alice\n2 bob\n3 carol\n' > names.txt && printf '1 admin\n3 user\n' > roles.txt && join -v 1 names.txt roles.txt
-```
-
-Join comma-separated files with `-t`:
-
-```sh
-printf '1,alice\n2,bob\n' > names.csv && printf '1,admin\n2,user\n' > roles.csv && join -t, names.csv roles.csv
-```
-
-Match on a different column of the second file with `-2`; here the key is the second field:
-
-```sh
-printf '1 alice\n2 bob\n' > names.txt && printf 'admin 1\nuser 2\n' > roles2.txt && join -2 2 names.txt roles2.txt
+join -v 2 names.txt more.txt
 ```
 
 ### Option: -a
@@ -69,7 +87,7 @@ Use this field number of file 2 as the key, as in `-2 2`.
 Unsorted input gives missing or wrong matches without an error; sort both files on the key first, with the same settings. When you change the key with `-1` or `-2`, sort on that field. Field separators are runs of blanks unless you give `-t`, so a name with a space splits into two fields.
 
 ### Portability
-Only the options listed above are in the Common examples, and BusyBox has no `join`, so this page has no BusyBox view. GNU adds `--header` and `--check-order`, which macOS does not have. The Common examples were executed on GNU coreutils 9.11 and macOS system tools (see the development guide for the exact check).
+Only the options listed above are in the Common examples, and BusyBox has no `join`, so this page has no BusyBox view. GNU adds `--header` and `--check-order`, which macOS does not have. The Common examples were executed on GNU coreutils 9.11 and macOS system tools (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools.
 
 ## GNU
 ### About GNU join

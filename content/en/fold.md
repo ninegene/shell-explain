@@ -6,7 +6,7 @@ summary: Wrap long lines to a fixed width.
 aliases: [gfold]
 tags: [text, formatting]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/fold-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=fold&sektion=1
@@ -20,29 +20,39 @@ references:
 ### Background
 The `fold` utility first appeared in 1BSD and was rewritten for 4.3BSD-Reno, and `-b` and `-s` were added to NetBSD 1.0 for POSIX.2 compliance, according to the macOS manual. Today the name covers GNU fold, the fold that macOS ships, and the fold applet in BusyBox. They agree on `-w` and `-s`.
 
-### Examples
-Wrap lines at 10 characters, even in the middle of a word:
+### Use case: How do I wrap long lines at a fixed width?
+`-w` sets the width. Without `-s` words are cut in the middle.
 
-```sh short="Wrap lines at 10 characters, even mid-word"
+```sh
 echo 'the quick brown fox' | fold -w 10
 ```
 
-Break at spaces instead, so words stay whole, with `-s`:
+### Use case: How do I wrap lines without cutting words?
+`-s` breaks at spaces.
 
 ```sh
 echo 'the quick brown fox' | fold -s -w 12
 ```
 
-Compare with the same width without `-s`, which cuts a word:
+### Use case: How do I wrap the lines of a file?
+Name the file after the options.
 
-```sh short="The same width without -s cuts a word"
-echo 'the quick brown fox' | fold -w 12
+```sh
+fold -s -w 20 long.txt
 ```
 
-Count the lines a long text becomes:
+### Use case: How do I count how many lines a text wraps into?
+Wrap it, then count the lines that are not empty.
 
 ```sh
 echo 'the quick brown fox' | fold -s -w 10 | grep -c .
+```
+
+### Examples
+The same width without `-s` cuts a word:
+
+```sh
+echo 'the quick brown fox' | fold -w 12
 ```
 
 ### Option: -w
@@ -55,7 +65,7 @@ Break after the last space that fits, so a word is not split when it can be avoi
 Without `-s`, `fold` splits words, which makes the text hard to read. The width counts characters in the common case, and tabs and some wide characters are counted differently on different systems. `fold -s` keeps the space at the end of the line, so you may see a trailing space.
 
 ### Portability
-Only `-w` and `-s` are in the Common examples. GNU and macOS also have `-b` to count bytes instead of columns. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only `-w` and `-s` are in the Common examples. GNU and macOS also have `-b` to count bytes instead of columns. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU fold
