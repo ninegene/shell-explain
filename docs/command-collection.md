@@ -156,13 +156,13 @@ Reviewed and executed on 2026-11-08 (touch, ln, du, basename, dirname and tee on
 | `diff3` | 2 common | system `/usr/bin/diff3`, executed | GNU 3.12 from a conda install managed by mise on the host, executed, and Alpine diffutils 3.12 in the guest (with the matching `diff` put on the path) | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `sdiff` | 3 common (layout compared with blanks collapsed) | system `/usr/bin/sdiff`, executed | GNU 3.12 from a conda install managed by mise on the host, executed, and Alpine diffutils 3.12 in the guest | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `patch` | 5 use cases, 1 common example | system `/usr/bin/patch` (2.0-12u11-Apple), executed | GNU patch 2.8, executed on the host (mise conda) and in the guest (Alpine patch) | no BusyBox applet (checked with `busybox --list`) | n/a |
-| `zcat` | 3 common, 1 GNU, 1 Apple | system `/usr/bin/zcat` and `gzcat`, executed | gzip 1.14 on the host and Alpine gzip in the guest (a shell script, so not identified automatically) | BusyBox 1.37.0, executed | n/a |
-| `zgrep` | 5 common | system `/usr/bin/zgrep`, executed | GNU gzip scripts, executed in the Linux guest only (the probe does not run scripts, so the host cannot select them) | no BusyBox applet (checked with `busybox --list`) | n/a |
+| `zcat` | 5 use cases, 1 common example, 1 GNU, 1 Apple | system `/usr/bin/zcat` and `gzcat`, executed | gzip 1.14 on the host and Alpine gzip in the guest (a shell script, so not identified automatically) | BusyBox 1.37.0, executed; use cases not run on BusyBox | n/a |
+| `zgrep` | 7 use cases, 1 common example | system `/usr/bin/zgrep`, executed | GNU gzip scripts, executed in the Linux guest only (the probe does not run scripts, so the host cannot select them) | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `zless` | 1 common executed, 1 reviewed only (needs a terminal) | system `/usr/bin/zless`, executed | GNU gzip scripts, executed in the Linux guest only (the probe does not run scripts, so the host cannot select them) | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `zmore` | 1 common executed, 1 reviewed only (needs a terminal) | system `/usr/bin/zmore`, executed | GNU gzip scripts, executed in the Linux guest only (the probe does not run scripts, so the host cannot select them) | no BusyBox applet (checked with `busybox --list`) | n/a |
-| `zcmp` | 3 common | system `/usr/bin/zcmp`, executed | GNU gzip scripts, executed in the Linux guest only (the probe does not run scripts, so the host cannot select them) | no BusyBox applet (checked with `busybox --list`) | n/a |
-| `zdiff` | 2 common | system `/usr/bin/zdiff`, executed | GNU gzip scripts, executed in the Linux guest only (the probe does not run scripts, so the host cannot select them) | no BusyBox applet (checked with `busybox --list`) | n/a |
-| `zforce` | 2 common | system `/usr/bin/zforce`, executed | GNU gzip scripts, executed in the Linux guest only (the probe does not run scripts, so the host cannot select them) | no BusyBox applet (checked with `busybox --list`) | n/a |
+| `zcmp` | 3 use cases, 1 common example | system `/usr/bin/zcmp`, executed | GNU gzip scripts, executed in the Linux guest only (the probe does not run scripts, so the host cannot select them) | no BusyBox applet (checked with `busybox --list`) | n/a |
+| `zdiff` | 3 use cases, 1 common example | system `/usr/bin/zdiff`, executed | GNU gzip scripts, executed in the Linux guest only (the probe does not run scripts, so the host cannot select them) | no BusyBox applet (checked with `busybox --list`) | n/a |
+| `zforce` | 3 use cases, 1 common example | system `/usr/bin/zforce`, executed | GNU gzip scripts, executed in the Linux guest only (the probe does not run scripts, so the host cannot select them) | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `gzexe` | 2 common | system `/usr/bin/gzexe`, executed | GNU gzip scripts, executed in the Linux guest only (the probe does not run scripts, so the host cannot select them) | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `znew` | 2 common, reviewed only (needs `compress`) | system `/usr/bin/znew`, not executed | not executed | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `uncompress` | 2 common, reviewed only (needs `compress`) | system `/usr/bin/uncompress`, not executed | not executed | no BusyBox applet (checked with `busybox --list`) | n/a |
@@ -211,7 +211,7 @@ Single-project tools are documented with an `upstream` view, so there are no GNU
 | `unzip` | 11 use cases, 1 example, all executed | UnZip 6.00 (macOS build) | |
 | `lsof` | 3 executed (2 use cases, 1 example), 5 reviewed only (use cases that depend on what is running) | lsof 4.91 (macOS build) | |
 | `rsync` | 4 executed, 1 reviewed only (needs a remote host) | openrsync (the macOS `/usr/bin/rsync`) | macOS ships openrsync, not the rsync project's program |
-| `ssh-keygen` | 4 executed | OpenSSH of the macOS host | throw-away keys in a temporary folder |
+| `ssh-keygen` | 5 use cases, 1 common example | OpenSSH of the macOS host | throw-away keys in a temporary folder |
 | `actionlint` | 2 use cases, 1 common example | actionlint 1.7.12 | |
 | `markdownlint-cli2` | 3 use cases, 1 common example | markdownlint-cli2 0.24.0 | runs on the host's Node.js |
 | `gitleaks` | 2 use cases, 1 common example | gitleaks 8.30.1 | the made-up token is written in two pieces; gitleaks ignores well-known example keys |
@@ -221,8 +221,8 @@ Single-project tools are documented with an `upstream` view, so there are no GNU
 | `starship` | 2 reviewed only (the version and the setup code) | starship 1.27.0 | |
 | `ssh` | 3 executed (settings printed with `-G`, no connection), 5 reviewed only (the version, and four that connect) | OpenSSH of the macOS host | |
 | `scp` | 1 executed (local copy), 13 use cases reviewed only (they connect) | OpenSSH of the macOS host | |
-| `ssh-add` | 4 executed | OpenSSH of the macOS host | each example runs a private agent for one command on a short `/tmp` socket path and removes the socket file |
-| `ssh-agent` | 2 executed, 2 reviewed only (they leave a program running) | OpenSSH of the macOS host | |
+| `ssh-add` | 4 use cases, 1 common example | OpenSSH of the macOS host | each example runs a private agent for one command on a short `/tmp` socket path and removes the socket file |
+| `ssh-agent` | 4 use cases, 1 common example | OpenSSH of the macOS host | |
 | `ssh-copy-id` | 4 reviewed only (the usage text, and three that connect) | ssh-copy-id of the macOS host | |
 | `fzf` | 5 use cases, 1 common example | fzf 0.74.5 | |
 | `vim` | 5 use cases, 1 common example | vim on the host | |
