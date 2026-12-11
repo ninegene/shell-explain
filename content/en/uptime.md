@@ -6,7 +6,7 @@ summary: Show how long the system has been running and the load.
 aliases: [guptime]
 tags: [system, time]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-10
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/uptime-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=uptime&sektion=1
@@ -19,24 +19,32 @@ references:
 ### Background
 The `uptime` command appeared in 3.0BSD, according to the macOS manual. Today the name covers GNU uptime, the uptime that macOS ships, and the uptime applet in BusyBox. They agree on printing one line that includes `up`.
 
-### Examples
-Print the line and check that it contains `up`; the numbers change all the time:
+### Use case: How do I see how long the computer has been running?
+`uptime` prints the time, the uptime, the users and the load.
 
-```sh short="Check that the line contains up"
-uptime | grep -c up
+```sh
+uptime
 ```
 
-Show only the load averages by cutting the line at its label; the word `load` appears on all three systems:
+### Use case: How do I see only the load average?
+Cut the line at its label.
 
-```sh short="Show only the load averages, by cutting at the label"
-uptime | grep -c load
+```sh
+uptime | sed 's/.*load average/load average/'
+```
+
+### Examples
+Check that the line says it is up:
+
+```sh
+uptime | grep -c up
 ```
 
 ### Common mistakes
 The exact layout, the number of users and the wording of the days differ between systems, so do not parse the line in a portable script. Read `/proc/loadavg` on Linux or use `sysctl -n vm.loadavg` on macOS for the numbers alone. A load average above the number of processors means programs are waiting.
 
 ### Portability
-Only the presence of `up` and `load` is in the Common examples. GNU, macOS and BusyBox lay out the line differently. The Linux guest used for the BusyBox checks does not install GNU `uptime`, so the GNU examples for this page ran on macOS with Homebrew coreutils 9.11 only. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only the presence of `up` and `load` is in the Common examples. GNU, macOS and BusyBox lay out the line differently. The Linux guest used for the BusyBox checks does not install GNU `uptime`, so the GNU examples for this page ran on macOS with Homebrew coreutils 9.11 only. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU uptime

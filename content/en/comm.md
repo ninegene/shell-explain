@@ -6,7 +6,7 @@ summary: Compare two sorted files and show lines unique to each or shared.
 aliases: [gcomm]
 tags: [text, files, compare]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/comm-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=comm&sektion=1
@@ -20,29 +20,41 @@ references:
 ### Background
 A `comm` command appeared in Version 4 AT&T UNIX, according to the macOS manual. Today the name covers GNU comm, the comm that macOS ships, and the comm applet in BusyBox. They agree on `-1`, `-2` and `-3`. `comm` needs sorted input in the same order on both sides, or the result is wrong.
 
+### Use case: How do I find the lines two files have in common?
+`-12` hides the columns for lines only in file 1 and only in file 2. Both files must be sorted.
+
+```sh
+comm -12 one.txt two.txt
+```
+
+### Use case: How do I find the lines only in the first file?
+`-23` hides the other two columns.
+
+```sh
+comm -23 one.txt two.txt
+```
+
+### Use case: How do I find the lines only in the second file?
+`-13` hides the other two columns.
+
+```sh
+comm -13 one.txt two.txt
+```
+
+### Use case: How do I compare files that are not sorted?
+Sort each file into a new one first, then compare the sorted copies.
+
+Warning: existing `s1.txt` and `s2.txt` are overwritten.
+
+```sh
+sort u1.txt > s1.txt && sort u2.txt > s2.txt && comm -12 s1.txt s2.txt
+```
+
 ### Examples
-Show the lines that are in both files, which is the `-1 -2` hiding of the first two columns:
+Show all three columns, with lines only in file 1 first, only in file 2 second and common lines third:
 
 ```sh
-printf 'a\nb\nc\n' > one.txt && printf 'b\nc\nd\n' > two.txt && comm -12 one.txt two.txt
-```
-
-Show the lines only in the first file:
-
-```sh
-printf 'a\nb\nc\n' > one.txt && printf 'b\nc\nd\n' > two.txt && comm -23 one.txt two.txt
-```
-
-Show the lines only in the second file:
-
-```sh
-printf 'a\nb\nc\n' > one.txt && printf 'b\nc\nd\n' > two.txt && comm -13 one.txt two.txt
-```
-
-Sort unsorted input first, with `sort`, by writing the sorted copies to files:
-
-```sh
-printf 'c\na\nb\n' | sort > one.txt && printf 'd\nb\nc\n' | sort > two.txt && comm -12 one.txt two.txt
+comm one.txt two.txt
 ```
 
 ### Option: -1
@@ -58,7 +70,7 @@ Hide the third column, the lines in both files.
 Unsorted input gives wrong answers without an error, and GNU may print a warning about it. Both files must also be sorted the same way, for example with the same `LC_ALL`, so sort them with the same settings you use for `comm`. When you show all three columns, the second and third are indented with tabs, which can confuse a script; hide the columns you do not need.
 
 ### Portability
-Only the three column options are in the Common examples. GNU adds `--check-order` and `--output-delimiter`, and macOS has `-i` to ignore case. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only the three column options are in the Common examples. GNU adds `--check-order` and `--output-delimiter`, and macOS has `-i` to ignore case. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU comm

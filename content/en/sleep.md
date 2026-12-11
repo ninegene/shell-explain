@@ -6,7 +6,7 @@ summary: Pause for a given time.
 aliases: [gsleep]
 tags: [scripts, time]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/sleep-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=sleep&sektion=1
@@ -20,36 +20,39 @@ references:
 ### Background
 A `sleep` command appeared in Version 4 AT&T UNIX, according to the macOS manual, which also says support for non-integer intervals and for units other than seconds is an extension. Today the name covers GNU sleep, the sleep that macOS ships, and the sleep applet in BusyBox. They agree on a number of seconds.
 
-### Examples
-Wait one second, then print a message:
+### Use case: How do I wait a few seconds before the next command?
+`sleep` pauses for the given number of seconds.
 
 ```sh
 sleep 1 && echo done
 ```
 
+### Use case: How do I wait between steps in a loop?
+Put `sleep` inside the loop.
+
+```sh
+for i in 1 2; do echo "step $i"; sleep 1; done
+```
+
+### Use case: How do I run something after a delay in the background?
+Run a subshell in the background and wait for it.
+
+```sh
+(sleep 1; echo later) & wait
+```
+
+### Examples
 Wait zero seconds, which returns at once:
 
 ```sh
 sleep 0 && echo ok
 ```
 
-Wait between steps in a loop:
-
-```sh
-for i in 1 2; do echo "step $i"; sleep 1; done
-```
-
-Run something after a delay, in the background, and wait for it:
-
-```sh short="Run after a delay in the background; wait"
-(sleep 1; echo later) & wait
-```
-
 ### Common mistakes
 `sleep 1` waits at least a second, not exactly one, and a script that must match a clock should compare times instead. A fractional value such as `0.5` or a suffix such as `1m` works on many systems but not all, so keep to whole seconds in portable scripts. Waiting in a loop for a service is fragile; check for the service itself, for example by trying it, rather than assuming a fixed delay is enough.
 
 ### Portability
-Only whole seconds are in the Common examples. GNU accepts `s`, `m`, `h` and `d` suffixes and fractions, the macOS release tested accepts them too, and BusyBox accepts them when it is built with the fancy sleep option. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only whole seconds are in the Common examples. GNU accepts `s`, `m`, `h` and `d` suffixes and fractions, the macOS release tested accepts them too, and BusyBox accepts them when it is built with the fancy sleep option. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU sleep

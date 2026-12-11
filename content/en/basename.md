@@ -6,7 +6,7 @@ summary: Print the file name part of a path, with or without its extension.
 aliases: [gbasename]
 tags: [files, paths]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/basename-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=basename&sektion=1
@@ -20,36 +20,53 @@ references:
 ### Background
 The `basename` and `dirname` utilities first appeared in 4.4BSD, according to the macOS manual. Today the name covers GNU basename, the basename that macOS ships, and the basename applet in BusyBox. They agree on a path, and on a suffix given as a second argument; they differ in the options for several names at once.
 
-### Examples
-Print the file name of a path:
+### Use case: How do I get the file name from a path?
+`basename` drops the folders.
 
 ```sh
 basename logs/server.log
 ```
 
-Remove a suffix as well:
+### Use case: How do I remove the extension as well?
+A second argument is a suffix to strip.
 
 ```sh
 basename logs/server.log .log
 ```
 
-A trailing slash is ignored:
+### Use case: How do I get the last folder of a path?
+A trailing slash is ignored.
 
 ```sh
 basename /usr/local/bin/
 ```
 
-Use it in a loop to build new names from old ones:
+### Use case: How do I get the name of the current folder?
+Combine it with `$PWD`.
+
+```sh
+basename "$PWD"
+```
+
+### Use case: How do I build new names from old ones in a loop?
+Strip the old suffix with `basename`, then add the new one.
 
 ```sh
 for f in logs/*.log; do echo "$(basename "$f" .log).txt"; done
+```
+
+### Examples
+Print the name of a program path:
+
+```sh
+basename /usr/local/bin/tool
 ```
 
 ### Common mistakes
 `basename` never looks at the file system: `basename logs/missing.log` prints `missing.log`. Quote a path with spaces, or it is split into several arguments. A suffix only matches at the very end, and a name that equals the suffix is left whole, so `basename .log .log` prints `.log`. In a shell script, `${path##*/}` does the same without starting a process, but it is not what a trailing slash gives you.
 
 ### Portability
-Only a path with an optional suffix is in the Common examples. `-a` and `-s` for several names differ between implementations and are not in POSIX. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only a path with an optional suffix is in the Common examples. `-a` and `-s` for several names differ between implementations and are not in POSIX. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU basename
