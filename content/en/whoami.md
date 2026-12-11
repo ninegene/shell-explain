@@ -6,7 +6,7 @@ summary: Print the user name you are running as.
 aliases: [gwhoami]
 tags: [users, system]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/whoami-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=whoami&sektion=1
@@ -20,19 +20,21 @@ references:
 ### Background
 The macOS manual lists `whoami` as equivalent to `id -un`, without giving a date. Today the name covers GNU whoami, the whoami that macOS ships, and the whoami applet in BusyBox. They agree on printing the user name and taking no options.
 
-### Examples
-Print your user name; here only that something was printed is shown:
+### Use case: How do I print my user name?
+`whoami` prints the name of the effective user.
 
-```sh short="Print your user name"
-whoami | grep -c .
+```sh
+whoami
 ```
 
-Check that it matches `id -un`:
+### Use case: How do I check that it matches id?
+Both print the same name.
 
 ```sh
 test "$(whoami)" = "$(id -un)" && echo same
 ```
 
+### Examples
 Use it in a path:
 
 ```sh
@@ -43,7 +45,7 @@ echo "/home/$(whoami)" | grep -c '^/home/.'
 `whoami` shows the effective user, so `sudo whoami` prints `root`. To see who logged in to the session, use `logname`, or `who am i` where it is available. It takes no options, and extra arguments are an error.
 
 ### Portability
-`whoami` is not in POSIX; `id -un` is the portable form. Both are used in the Common examples because they exist on all three implementations. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+`whoami` is not in POSIX; `id -un` is the portable form. Both are used in the Common examples because they exist on all three implementations. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU whoami

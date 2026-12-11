@@ -6,7 +6,7 @@ summary: "Evaluate an expression: arithmetic, comparisons and text matching."
 aliases: [gexpr]
 tags: [shell, scripts, math]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/expr-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=expr&sektion=1
@@ -20,48 +20,60 @@ references:
 ### Background
 An `expr` utility first appeared in the Programmer's Workbench (PWB/UNIX), according to the macOS manual, which also says it conforms to POSIX.1-2008. Today the name covers GNU expr, the expr that macOS ships, and the expr applet in BusyBox. They agree on arithmetic, comparisons and the `:` pattern match.
 
-### Examples
-Add two numbers; put spaces around the operator:
+### Use case: How do I add two numbers?
+Put spaces around the operator.
 
 ```sh
 expr 2 + 3
 ```
 
-Divide with whole numbers, which drops the remainder:
+### Use case: How do I divide with whole numbers?
+The remainder is dropped.
 
 ```sh
 expr 7 / 2
 ```
 
-Multiply; the star must be quoted or escaped so the shell does not expand it:
+### Use case: How do I multiply?
+Quote the star so the shell does not expand it.
 
-```sh short="Multiply; quote the star so the shell leaves it"
+```sh
 expr 3 \* 4
 ```
 
-Compare two numbers; the result is `1` for true and `0` for false:
+### Use case: How do I compare two numbers?
+The result is `1` for true and `0` for false.
 
 ```sh
 expr 3 \< 5
 ```
 
-Match text with a regular expression; the result is the number of matching characters:
+### Use case: How do I match text with a regular expression?
+The result is the number of matching characters.
 
-```sh short="Match a regular expression; print the matched length"
+```sh
 expr abc : 'a.*'
 ```
 
-Use the exit status; it is 1 when the result is 0, so `||` runs:
+### Use case: How do I act on the result in a script?
+The exit status is 1 when the result is 0, so `||` runs.
 
 ```sh
 expr 1 - 1 || echo zero
+```
+
+### Examples
+Get the remainder of a division:
+
+```sh
+expr 10 % 3
 ```
 
 ### Common mistakes
 Every token needs its own argument: `expr 2+3` prints `2+3`, not 5. Characters the shell treats specially, such as `*`, `<`, `>`, `(` and `|`, must be quoted. A result of 0 or an empty string gives exit status 1, which can stop a script that uses `set -e`. In a modern shell script, `$((2 + 3))` is simpler and needs no process.
 
 ### Portability
-Only arithmetic, comparison and `:` matching are in the Common examples. GNU adds `length`, `substr`, `index` and `match` keywords, which BSD `expr` may not have. In a shell script, `$(( ))` is POSIX and works the same everywhere. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only arithmetic, comparison and `:` matching are in the Common examples. GNU adds `length`, `substr`, `index` and `match` keywords, which BSD `expr` may not have. In a shell script, `$(( ))` is POSIX and works the same everywhere. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU expr

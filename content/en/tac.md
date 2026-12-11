@@ -6,7 +6,7 @@ summary: Print the lines of a file in reverse order.
 aliases: [gtac]
 tags: [text, files]
 implementations: [gnu, busybox]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/tac-invocation.html
   - https://busybox.net/downloads/BusyBox.html
@@ -19,36 +19,53 @@ references:
 ### Background
 `tac` is part of GNU coreutils and is also an applet in BusyBox. macOS does not ship it, and uses `tail -r` for the same job. The name is `cat` reversed, and the two agree on reversing lines.
 
-### Examples
-Print a file with its lines reversed:
+### Use case: How do I print a file with the last line first?
+`tac` is `cat` backwards.
 
 ```sh
 tac notes.txt
 ```
 
-Show the last line first and keep only two lines:
+### Use case: How do I see the last lines first, but only a few?
+Pipe the reversed lines into `head`.
 
 ```sh
 tac notes.txt | head -n 2
 ```
 
-Reverse the output of another command:
+### Use case: How do I reverse the output of another command?
+`tac` reads standard input when no file is named.
 
 ```sh
 printf 'a\nb\nc\n' | tac
 ```
 
-Number the lines from the end, by reversing before `nl`:
+### Use case: How do I number the lines from the end of a file?
+Reverse before `nl`, so the last line gets number 1.
 
 ```sh
 tac notes.txt | nl | head -n 1
+```
+
+### Use case: How do I find the last matching line of a file?
+Reverse the matches, then keep the first.
+
+```sh
+grep -i error app.log | tac | head -n 1
+```
+
+### Examples
+Reverse the lines of a log:
+
+```sh
+tac app.log
 ```
 
 ### Common mistakes
 `tac` reverses lines, not the characters inside them; use `rev` for that. It needs the whole input before it can print, so it does not work on endless input such as `tail -f`. A file whose last line has no newline ends up with its first and second lines run together unless you add one.
 
 ### Portability
-This page has no Apple view: macOS has no `tac`, and `tail -r file` is its equivalent, which GNU `tail` does not have. The Common examples were executed on GNU coreutils 9.11 and BusyBox 1.37.0 (see the development guide for the exact check).
+This page has no Apple view: macOS has no `tac`, and `tail -r file` is its equivalent, which GNU `tail` does not have. The Common examples were executed on GNU coreutils 9.11 and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils; BusyBox was not run for them.
 
 ## GNU
 ### About GNU tac

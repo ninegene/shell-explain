@@ -6,7 +6,7 @@ summary: Set a file to an exact size, shrinking or extending it.
 aliases: [gtruncate]
 tags: [files, size]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/truncate-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=truncate&sektion=1
@@ -20,29 +20,43 @@ references:
 ### Background
 The `truncate` utility first appeared in FreeBSD 4.2, according to the macOS manual, which also says it conforms to no known standards. Today the name covers GNU truncate, the truncate that macOS ships, and the truncate applet in BusyBox. They agree on `-s` with a size.
 
-### Examples
-Make a file exactly 10 bytes long; the `ls -l` size column is checked with `awk`:
+### Use case: How do I make a file an exact size?
+`-s` sets the size in bytes; a new file is created, and a longer one is padded with zeros.
 
 ```sh
 truncate -s 10 f.txt && ls -l f.txt | awk '{print $5}'
 ```
 
-Empty a file but keep it:
+### Use case: How do I empty a file but keep it?
+Truncate it to zero bytes.
+
+Warning: the contents of `notes.txt` are lost.
 
 ```sh
 truncate -s 0 notes.txt && ls -l notes.txt | awk '{print $5}'
 ```
 
-Make a new file of zero bytes, then look at it:
+### Use case: How do I cut a file down to its first bytes?
+A smaller size drops the rest.
+
+Warning: the rest of `notes.txt` is lost.
+
+```sh
+truncate -s 3 notes.txt && cat notes.txt
+```
+
+### Use case: How do I create a file filled with zero bytes?
+The new bytes are zero.
 
 ```sh
 truncate -s 5 new.bin && od -An -tx1 new.bin
 ```
 
-Cut a file down to its first bytes:
+### Examples
+Set a size of two bytes and print it:
 
 ```sh
-truncate -s 3 notes.txt && cat notes.txt
+truncate -s 2 two.bin && ls -l two.bin | awk '{print $5}'
 ```
 
 ### Option: -s
@@ -52,7 +66,7 @@ Set the size in bytes, as in `-s 10`.
 Cutting a file with `truncate` loses the end of it for good, so check the size first. Making a file bigger fills it with zero bytes, not spaces. If the file does not exist, `truncate` creates it. Emptying a log that a program is writing to may leave a hole of zero bytes at the start when the program writes at its old position, unless it opened the file for appending.
 
 ### Portability
-Only `-s` with a plain number of bytes is in the Common examples. Sizes with suffixes such as `10K`, and relative sizes such as `+5`, differ between implementations. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only `-s` with a plain number of bytes is in the Common examples. Sizes with suffixes such as `10K`, and relative sizes such as `+5`, differ between implementations. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU truncate

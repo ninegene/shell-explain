@@ -6,7 +6,7 @@ summary: Convert runs of spaces to tabs.
 aliases: [gunexpand]
 tags: [text, formatting]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/unexpand-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=unexpand&sektion=1
@@ -20,23 +20,32 @@ references:
 ### Background
 The macOS manual describes `expand` and `unexpand` together, saying `expand` first appeared in 1BSD and that both conform to POSIX.1-2001. Today the name covers GNU unexpand, the unexpand that macOS ships, and the unexpand applet in BusyBox. They agree on `-a` and `-t`.
 
+### Use case: How do I turn leading spaces into tabs?
+By default `unexpand` converts only the blanks at the start of a line. `grep -c` counts the lines that now hold a tab.
+
+```sh
+printf '        a\n' | unexpand | grep -c "$(printf '\t')"
+```
+
+### Use case: How do I turn spaces into tabs everywhere in a line?
+`-a` converts every run of blanks that reaches a tab stop.
+
+```sh
+printf 'a       b\n' | unexpand -a | grep -c "$(printf '\t')"
+```
+
+### Use case: How do I use a tab stop every 4 columns?
+`-t` sets the tab stops and also turns on `-a`.
+
+```sh
+printf 'a   b\n' | unexpand -t 4 | grep -c "$(printf '\t')"
+```
+
 ### Examples
-Convert 8 leading spaces to a tab; the default converts only leading blanks:
+Convert a file and count the lines that have a tab:
 
 ```sh
-printf '        a\n' | unexpand | od -c | grep -c '\\t'
-```
-
-Convert runs of spaces everywhere in the line with `-a`:
-
-```sh
-printf 'a       b\n' | unexpand -a | od -c | grep -c '\\t'
-```
-
-Use a tab stop every 4 columns with `-t`; this also turns on `-a`:
-
-```sh
-printf 'a   b\n' | unexpand -t 4 | od -c | grep -c '\\t'
+unexpand -a spaces.txt | grep -c "$(printf '\t')"
 ```
 
 ### Option: -a
@@ -49,7 +58,7 @@ Set the distance between tab stops, in columns, as in `-t 4`.
 Only runs of spaces that end exactly on a tab stop become a tab, and single spaces are left alone, so the result can look the same as the input. Because `-t` implies `-a` in the common case, a file with spaces inside text, such as in a string, will be changed. Do not run `unexpand` on source code where alignment spaces are inside strings.
 
 ### Portability
-The examples read the result with `od` and count lines that hold a tab, because a tab is hard to see. Without `-a`, GNU and macOS convert only leading spaces, but BusyBox 1.37.0 also converted spaces inside the line in the check, so use `-a` or `-t` explicitly when you want that behavior on every system. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+The Common examples count the lines that hold a tab, because a tab is hard to see. Without `-a`, GNU and macOS convert only leading spaces, but BusyBox 1.37.0 also converted spaces inside the line in the check, so use `-a` or `-t` explicitly when you want that behavior on every system. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU unexpand

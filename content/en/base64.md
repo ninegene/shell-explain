@@ -6,7 +6,7 @@ summary: Encode data as text, or decode it back.
 aliases: [gbase64]
 tags: [text, encoding]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/base64-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=base64&sektion=1
@@ -20,29 +20,41 @@ references:
 ### Background
 Base64 is the encoding described in RFC 4648. Today the name covers GNU base64, the base64 that macOS ships, and the base64 applet in BusyBox. They agree on encoding standard input and on `-d` for decoding.
 
-### Examples
-Encode some text:
+### Use case: How do I encode text as base64?
+`base64` turns bytes into printable text.
 
 ```sh
 printf hello | base64
 ```
 
-Decode it back with `-d`:
+### Use case: How do I decode base64 text?
+`-d` decodes.
 
 ```sh
 printf aGVsbG8= | base64 -d
 ```
 
-Encode a file, and decode the result into a new file. The file is read from standard input, because macOS `base64` has no plain file argument:
+### Use case: How do I encode a file and decode it again?
+Read the file on standard input, because macOS `base64` has no plain file argument.
+
+Warning: existing `in.b64` and `out.txt` files are overwritten.
 
 ```sh
-printf hello > in.txt && base64 < in.txt > in.b64 && base64 -d < in.b64 > out.txt && cat out.txt
+base64 < in.txt > in.b64 && base64 -d < in.b64 > out.txt && cat out.txt
 ```
 
-Check that decoding undoes encoding for text with a newline:
+### Use case: How do I check that decoding undoes encoding?
+Encode, then decode; text with a newline comes back unchanged.
 
 ```sh
 printf 'a\nb\n' | base64 | base64 -d
+```
+
+### Examples
+Encode a longer text:
+
+```sh
+printf 'hello world' | base64
 ```
 
 ### Option: -d
@@ -52,7 +64,7 @@ Decode instead of encode. Older macOS releases spell it `-D`.
 Base64 is not secret: use real encryption for secrets. `echo text | base64` encodes the newline that `echo` adds, so the result differs from `printf text | base64`. Output line wrapping differs between implementations (see below), which matters when a program expects one line. The standard alphabet uses `+` and `/`; the URL-safe form uses `-` and `_` and needs extra steps.
 
 ### Portability
-Only encoding, `-d` and short inputs are in the Common examples, which fit on one line on every implementation. GNU and BusyBox wrap long output at 76 characters and macOS does not. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only encoding, `-d` and short inputs are in the Common examples, which fit on one line on every implementation. GNU and BusyBox wrap long output at 76 characters and macOS does not. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU base64

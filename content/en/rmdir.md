@@ -6,7 +6,7 @@ summary: Remove empty directories.
 aliases: [grmdir]
 tags: [files, directories]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/rmdir-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=rmdir&sektion=1
@@ -20,29 +20,32 @@ references:
 ### Background
 An `rmdir` command appeared in Version 1 AT&T UNIX, according to the macOS manual. Today the name covers GNU rmdir, the rmdir that macOS ships, and the rmdir applet in BusyBox. They agree on removing empty directories and on `-p`; the options for ignoring a non-empty directory differ.
 
-### Examples
-Remove an empty directory:
+### Use case: How do I remove an empty folder?
+`rmdir` only removes folders with nothing in them.
 
 ```sh
 mkdir empty && rmdir empty && echo removed
 ```
 
-Remove several empty directories at once:
+### Use case: How do I remove several empty folders at once?
+Name them all.
 
 ```sh
 mkdir one two && rmdir one two && echo ok
 ```
 
-See that a directory with something inside is refused:
-
-```sh
-rmdir logs 2> /dev/null || echo not empty
-```
-
-Remove a directory and then its empty parents with `-p`:
+### Use case: How do I remove a folder and its empty parents?
+`-p` also removes the parents that become empty.
 
 ```sh
 mkdir -p a/b/c && rmdir -p a/b/c && { ls -d a 2> /dev/null || echo gone; }
+```
+
+### Examples
+See that a folder with something inside is refused:
+
+```sh
+rmdir logs 2> /dev/null || echo not empty
 ```
 
 ### Option: -p
@@ -52,7 +55,7 @@ Remove the directory, then each empty parent in the path, so `rmdir -p a/b/c` re
 `rmdir` fails on a directory that has any file in it, including hidden files whose names start with a dot. It does not remove files, and it does not follow a symbolic link to a directory. Do not reach for `rm -rf` just to silence the error: the error is telling you the folder still has something in it.
 
 ### Portability
-Only the plain form and `-p` are in the Common examples. GNU adds `--ignore-fail-on-non-empty` and `-v`, which macOS and BusyBox do not have in the same form. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only the plain form and `-p` are in the Common examples. GNU adds `--ignore-fail-on-non-empty` and `-v`, which macOS and BusyBox do not have in the same form. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU rmdir

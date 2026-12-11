@@ -6,7 +6,7 @@ summary: Convert tabs to spaces.
 aliases: [gexpand]
 tags: [text, formatting]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/expand-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=expand&sektion=1
@@ -20,29 +20,41 @@ references:
 ### Background
 The `expand` utility first appeared in 1BSD, according to the macOS manual, which also says `expand` and `unexpand` conform to POSIX.1-2001. Today the name covers GNU expand, the expand that macOS ships, and the expand applet in BusyBox. They agree on `-t` for the tab width.
 
-### Examples
-Convert a tab to spaces with the default width of 8 columns:
+### Use case: How do I turn tabs into spaces?
+`expand` uses tab stops every 8 columns.
 
 ```sh
 printf 'a\tb\n' | expand
 ```
 
-Use a tab stop every 4 columns with `-t`:
+### Use case: How do I use a different tab width?
+`-t` sets the tab stops.
 
 ```sh
 printf 'a\tb\n' | expand -t 4
 ```
 
-Check that no tab is left, by looking for the `\t` that `od -c` prints for a tab:
+### Use case: How do I convert the tabs in a file?
+Redirect the output to a new file.
+
+Warning: an existing `spaces.txt` is overwritten.
 
 ```sh
-printf 'a\tb\n' | expand | od -c | grep -q '\\t' || echo no tabs left
+expand tabs.txt > spaces.txt && cat spaces.txt
 ```
 
-Convert a file, writing the result to a new one:
+### Use case: How do I check whether a file contains tabs?
+`grep -q` succeeds when a line has a tab, which `printf` writes for `grep`.
 
 ```sh
-printf 'x\ty\n' > in.txt && expand in.txt > out.txt && cat out.txt
+grep -q "$(printf '\t')" tabs.txt && echo has tabs
+```
+
+### Examples
+Use a tab stop every 2 columns:
+
+```sh
+printf 'a\tb\n' | expand -t 2
 ```
 
 ### Option: -t
@@ -52,7 +64,7 @@ Set the distance between tab stops, in columns, as in `-t 4`.
 A tab moves to the next tab stop, not a fixed number of spaces, so `a<TAB>b` and `abcdefg<TAB>b` produce different amounts of space. `expand` reads a file and writes to standard output; it does not change the file in place. In a Makefile a tab is required, so never run `expand` on one.
 
 ### Portability
-Only `-t` with one number is in the Common examples. GNU also accepts a list of stops and `-i` to change only leading tabs, which is not in every implementation. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only `-t` with one number is in the Common examples. GNU also accepts a list of stops and `-i` to change only leading tabs, which is not in every implementation. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU expand
