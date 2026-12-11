@@ -6,7 +6,7 @@ summary: Change the owner and group of files.
 aliases: [gchown]
 tags: [files, permissions]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/chown-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=chown&sektion=1
@@ -20,29 +20,59 @@ references:
 ### Background
 Today the name covers GNU chown, the chown that macOS ships (in `/usr/sbin`), and the chown applet in BusyBox. The macOS manual gives no date for it. They agree on `OWNER`, `OWNER:GROUP` and `-R`.
 
-### Examples
-Set the owner to yourself, which is always allowed:
+### Use case: How do I set the owner of a file to myself?
+Setting the owner to yourself is always allowed.
 
 ```sh
 chown "$(id -u)" notes.txt && echo ok
 ```
 
-Set the owner and the group together with a colon:
+### Use case: How do I set the owner and the group together?
+Separate them with a colon.
 
 ```sh
 chown "$(id -u):$(id -g)" notes.txt && echo ok
 ```
 
-Check the owner afterwards; `ls -l` shows it in the third column:
+### Use case: How do I check the owner of a file?
+`ls -l` shows the owner in the third column.
 
 ```sh
-chown "$(id -u)" notes.txt && test "$(ls -l notes.txt | awk '{print $3}')" = "$(id -un)" && echo yes
+test "$(ls -l notes.txt | awk '{print $3}')" = "$(id -un)" && echo yes
 ```
 
-Apply it to a folder and everything inside it with `-R`:
+### Use case: How do I change the owner of a folder and everything inside?
+`-R` recurses.
 
-```sh short="Apply it to a folder and everything inside (-R)"
+Warning: `-R` has no undo; check the folder first.
+
+```sh
 chown -R "$(id -u)" projects logs && echo ok
+```
+
+### Use case: How do I give a file to another user?
+Changing to another user needs administrator rights. Reviewed only.
+
+Warning: the file stops belonging to you.
+
+```sh
+sudo chown alice notes.txt
+```
+
+### Use case: How do I give a project folder to another user and group?
+`-R` with `user:group`. Reviewed only.
+
+Warning: every file inside changes owner.
+
+```sh
+sudo chown -R alice:staff project
+```
+
+### Examples
+Set the owner and group to your own:
+
+```sh
+chown "$(id -un):$(id -gn)" app.log && echo ok
 ```
 
 ### Option: -R
@@ -52,7 +82,7 @@ Change the owner of folders and everything inside them.
 `chown -R` on the wrong folder can change the owner of thousands of files, and it has no undo; check the path first. Be careful with `-R` and symbolic links, because a link can lead outside the folder you meant. Giving a file to another user is a one-way move for a normal user, since only an administrator can take it back. Use `chmod` for permissions; `chown` does not change them.
 
 ### Portability
-Only owner, `OWNER:GROUP` and `-R` are in the Common examples, using your own IDs. The old `OWNER.GROUP` spelling with a dot is not portable. The examples use numeric IDs from `id`, which work everywhere. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only owner, `OWNER:GROUP` and `-R` are in the Common examples, using your own IDs. The old `OWNER.GROUP` spelling with a dot is not portable. The examples use numeric IDs from `id`, which work everywhere. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU chown

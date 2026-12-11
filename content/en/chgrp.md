@@ -6,7 +6,7 @@ summary: Change the group of files.
 aliases: [gchgrp]
 tags: [files, permissions]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/chgrp-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=chgrp&sektion=1
@@ -20,23 +20,43 @@ references:
 ### Background
 The macOS manual says `chgrp` is expected to be POSIX.2 compatible, and gives no date. Today the name covers GNU chgrp, the chgrp that macOS ships, and the chgrp applet in BusyBox. They agree on a group and on `-R`.
 
-### Examples
-Set the group to your own primary group:
+### Use case: How do I set the group of a file to my own group?
+Use your primary group ID.
 
 ```sh
 chgrp "$(id -g)" notes.txt && echo ok
 ```
 
-Apply it to a folder and everything inside it with `-R`:
+### Use case: How do I change the group of a folder and everything inside?
+`-R` recurses.
 
-```sh short="Apply it to a folder and everything inside (-R)"
+Warning: `-R` has no undo; check the folder first.
+
+```sh
 chgrp -R "$(id -g)" projects logs && echo ok
 ```
 
-Check the result; `ls -l` shows the group in the fourth column, and `id -gn` is the name:
+### Use case: How do I check the group of a file?
+`ls -l` shows the group in the fourth column.
 
 ```sh
-chgrp "$(id -g)" notes.txt && test "$(ls -l notes.txt | awk '{print $4}')" = "$(id -gn)" && echo yes
+test "$(ls -l notes.txt | awk '{print $4}')" = "$(id -gn)" && echo yes
+```
+
+### Use case: How do I give a file to another group?
+You can only use groups you belong to, or you need administrator rights. Reviewed only.
+
+Warning: the group of the file changes.
+
+```sh
+sudo chgrp staff notes.txt
+```
+
+### Examples
+Set the group by name:
+
+```sh
+chgrp "$(id -gn)" app.log && echo ok
 ```
 
 ### Option: -R
@@ -46,7 +66,7 @@ Change the group of folders and everything inside them.
 A normal user can choose only groups they belong to; any other group is refused. `chgrp -R` can touch a very large number of files, so check the path first. Changing the group does not change the permission bits: the group may still lack the access you want, which `chmod g+rw` gives. Use `chown :group` to set the group with `chown`.
 
 ### Portability
-Only a numeric group and `-R` are in the Common examples. Group names and numbers work, but names can differ between machines. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only a numeric group and `-R` are in the Common examples. Group names and numbers work, but names can differ between machines. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU chgrp

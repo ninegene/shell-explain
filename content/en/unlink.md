@@ -6,7 +6,7 @@ summary: Remove one file with the plain one-argument form.
 aliases: [gunlink]
 tags: [files]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/unlink-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=unlink&sektion=1
@@ -20,30 +20,52 @@ references:
 ### Background
 Today the name covers GNU unlink, the unlink that macOS ships, and the unlink applet in BusyBox. The macOS manual has no separate page for `unlink`, so no date is given. All three take exactly one argument.
 
-### Examples
-Remove a file and check that it is gone:
+### Use case: How do I remove a file with unlink?
+`unlink` removes exactly one name and takes no options.
+
+Warning: the file is deleted for good.
 
 ```sh
 unlink app.log && { ls app.log 2> /dev/null || echo gone; }
 ```
 
-Remove one name of a hard link; the other name still works:
+### Use case: How do I remove one name of a hard link?
+The other name keeps the file.
+
+Warning: the name `hard.txt` is removed.
 
 ```sh
 ln notes.txt hard.txt && unlink hard.txt && head -n 1 notes.txt
 ```
 
-Remove a symbolic link without touching its target:
+### Use case: How do I remove a symbolic link without touching its target?
+`unlink` removes the link only.
+
+Warning: the link is removed.
 
 ```sh
 ln -s notes.txt link && unlink link && head -n 1 notes.txt
+```
+
+### Use case: How do I know whether unlink failed?
+The exit status is non-zero for a missing file.
+
+```sh
+unlink missing.txt 2> /dev/null || echo failed
+```
+
+### Examples
+Remove a file and list what is left:
+
+```sh
+unlink notes.txt && ls
 ```
 
 ### Common mistakes
 `unlink` accepts exactly one name; it has no `-r` or `-f`, and it does not remove directories on most systems, so use `rmdir` or `rm -r` for those. It does not ask for confirmation, and the file is gone at once, so check the name before you press Enter. When a file has several hard links, `unlink` removes only the name you gave.
 
 ### Portability
-Only the one-argument form exists, and it is the same on all three implementations. `rm` is more common and safer in scripts because of its options. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only the one-argument form exists, and it is the same on all three implementations. `rm` is more common and safer in scripts because of its options. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU unlink

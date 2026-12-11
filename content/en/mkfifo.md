@@ -6,7 +6,7 @@ summary: Create a named pipe, a file that connects two programs.
 aliases: [gmkfifo]
 tags: [files, pipes, ipc]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/mkfifo-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=mkfifo&sektion=1
@@ -20,23 +20,39 @@ references:
 ### Background
 The `mkfifo` command appeared in 4.4BSD, according to the macOS manual, which also says it is expected to be POSIX.2 compliant. Today the name covers GNU mkfifo, the mkfifo that macOS ships, and the mkfifo applet in BusyBox. They agree on creating the pipe and on `-m` for the mode.
 
-### Examples
-Create a named pipe and check that its type is a pipe:
+### Use case: How do I create a named pipe?
+`mkfifo` creates a pipe file; `test -p` checks its type.
 
 ```sh
 mkfifo p && test -p p && echo fifo
 ```
 
-See that it shows as a pipe in a long listing; the first character is `p`:
+### Use case: How do I recognise a named pipe in a listing?
+The first character of the long listing is `p`.
 
-```sh short="In a long listing it shows as a pipe (p)"
+```sh
 mkfifo p && ls -l p | cut -c1
 ```
 
-Send text through it: a background writer and a reader in the foreground:
+### Use case: How do I send text through a named pipe?
+Start a background writer, then read in the foreground.
 
-```sh short="Send text through it with a background writer"
+```sh
 mkfifo p && (echo hi > p &) && cat p
+```
+
+### Use case: How do I create a named pipe with a mode?
+`-m` sets the permissions.
+
+```sh
+mkfifo -m 600 p && ls -l p | cut -c1-10
+```
+
+### Examples
+Create a pipe and list it:
+
+```sh
+mkfifo q && ls q
 ```
 
 ### Option: -m
@@ -46,7 +62,7 @@ Set the permission bits of the pipe, as in `-m 600`.
 Opening a named pipe blocks until the other side opens it, so `cat p` with no writer waits forever; run the writer in the background or in another terminal. Data in a pipe is not stored: when the last reader closes it, unread data is lost. A named pipe stays on disk until you remove it with `rm`, and an empty one looks like a file of size 0.
 
 ### Portability
-Only creating a pipe is in the Common examples. GNU adds `-Z` for a security context. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only creating a pipe is in the Common examples. GNU adds `-Z` for a security context. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU mkfifo
