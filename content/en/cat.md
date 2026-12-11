@@ -6,7 +6,7 @@ summary: Print files, or standard input, one after another.
 aliases: [gcat]
 tags: [text, files, pipes]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-10
 related_guides: [big-picture]
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/cat-invocation.html
@@ -21,31 +21,64 @@ references:
 ### Background
 The name is short for concatenate: `cat` joins files and writes them to standard output. A `cat` utility appeared in Version 1 Unix, and Dennis Ritchie designed and wrote the first manual page, according to the FreeBSD and macOS manuals. Today the name covers GNU cat, the cat that macOS ships, and the cat applet in BusyBox. They agree on plain concatenation and the numbering example below, which ran on all three, and differ on options such as `-A` and `-s`.
 
-### Examples
-Print a file:
+### Use case: How do I print a file?
+`cat` writes the whole file to the screen.
 
 ```sh
 cat notes.txt
 ```
 
-Join two files, in the order given:
+### Use case: How do I join files into one stream?
+`cat` prints the files in the order given.
 
 ```sh
 cat app.log notes.txt
 ```
 
-Number every output line:
+### Use case: How do I number the lines of a file?
+`-n` puts a line number in front of every line.
 
 ```sh
 cat -n notes.txt
 ```
 
-Mix standard input and a file; `-` stands for standard input:
+### Use case: How do I combine files into a new file?
+Redirect the output of `cat` to the new name.
+
+Warning: an existing `combined.txt` is overwritten.
+
+```sh
+cat app.log notes.txt > combined.txt && grep -c '' combined.txt
+```
+
+### Use case: How do I add one file to the end of another?
+`>>` appends instead of overwriting.
+
+```sh
+cat app.log >> notes.txt && tail -n 1 notes.txt
+```
+
+### Use case: How do I write a small file from the terminal?
+A here-document feeds the lines up to `EOF` to `cat`, which writes them to the file.
+
+Warning: an existing `todo.txt` is overwritten.
+
+```sh
+cat > todo.txt <<'EOF'
+buy milk
+call Sam
+EOF
+cat todo.txt
+```
+
+### Use case: How do I print standard input between files?
+`-` stands for standard input, so you can put text before or after a file.
 
 ```sh
 echo 'from stdin' | cat - notes.txt
 ```
 
+### Examples
 Copy a file by redirecting the output:
 
 ```sh
@@ -59,7 +92,7 @@ Number all output lines starting at 1. The number and a tab or spaces precede ea
 Redirecting to a file you are also reading, as in `cat notes.txt > notes.txt`, empties the file before `cat` reads it. `cat file | command` is usually unnecessary: most commands read a file name or `<` redirection directly. For large files prefer a pager or `head`/`tail`.
 
 ### Portability
-Only the options listed here are in the Common examples. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). Options such as `-s`, `-A`, `-e`, and `-t` are not uniform; check the installed manual.
+Only the options listed here are in the Common examples. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). Options such as `-s`, `-A`, `-e`, and `-t` are not uniform; check the installed manual. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them. They use only options that GNU, macOS and BusyBox document.
 
 ## GNU
 ### About GNU cat

@@ -6,7 +6,7 @@ summary: Print text followed by a newline.
 aliases: [gecho]
 tags: [shell, text, scripts]
 implementations: [bash, gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-10
 references:
   - https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html#index-echo
   - https://www.gnu.org/software/coreutils/manual/html_node/echo-invocation.html
@@ -21,48 +21,78 @@ references:
 ### Background
 The macOS manual for `echo` says the utility conforms to POSIX, whose specification leaves option handling and backslash escapes to the implementation. Today the name covers the Bash builtin, GNU echo, the echo that macOS ships, and the echo applet in BusyBox. They agree on printing the arguments and a newline.
 
-### Examples
-Print a word:
+### Use case: How do I print a line of text?
+`echo` prints its arguments, joined with single spaces.
 
 ```sh
 echo hello
 ```
 
+### Use case: How do I keep extra spaces in the text?
+Quote the text so the shell passes it as one argument.
+
+```sh
+echo "a   b"
+```
+
+### Use case: How do I print a variable?
+Double quotes let the shell replace `$name` with its value.
+
+```sh
+name=Sam; echo "Hello, $name"
+```
+
+### Use case: How do I print a dollar sign without expanding it?
+Single quotes stop the shell from replacing `$HOME`.
+
+```sh
+echo '$HOME'
+```
+
+### Use case: How do I print the result of an arithmetic expression?
+`$(( ))` calculates before `echo` prints.
+
+```sh
+echo "$((1 + 2))"
+```
+
+### Use case: How do I write a line to a file?
+Redirect the output.
+
+Warning: an existing `out.txt` is overwritten.
+
+```sh
+echo hi > out.txt && cat out.txt
+```
+
+### Use case: How do I add a line to the end of a file?
+`>>` appends instead of overwriting.
+
+Warning: the first command, with `>`, overwrites an existing `log.txt`.
+
+```sh
+echo one > log.txt && echo two >> log.txt && cat log.txt
+```
+
+### Use case: How do I pass text to another command?
+Pipe the output of `echo` into it.
+
+```sh
+echo 'b a' | tr ' ' '\n'
+```
+
+### Examples
 Print several words; the arguments are joined with single spaces:
 
 ```sh
 echo one two
 ```
 
-Keep extra spaces by quoting the text:
-
-```sh
-echo "a   b"
-```
-
-Print the result of an arithmetic expression:
-
-```sh
-echo "$((1 + 2))"
-```
-
-Write a line to a file and read it back:
-
-```sh
-echo hi > out.txt && cat out.txt
-```
-
-Print an empty line by giving no arguments:
-
-```sh
-echo
-```
-
 ### Common mistakes
 Without quotes, the shell splits and expands the text first, so `echo *` prints the file names and extra spaces vanish. `-n` (no newline) and `-e` (interpret backslashes) are not portable: the builtin of a given shell, GNU `echo` and macOS `/bin/echo` treat them differently, and some print `-n` as text. Use `printf` for anything with backslashes, no newline or a leading dash. `echo` cannot reliably print text that starts with `-`.
 
 ### Portability
-Only plain arguments, quoting and redirection are in the Common examples, which gave the same output in the Bash builtin, GNU echo, macOS `/bin/echo` and BusyBox echo. In a plain `sh` script the builtin may behave differently from both Bash and the executable; the macOS `/bin/sh`, for example, printed `-n` as text for `echo -n` in the check. The Common examples were executed on Bash 5.2, GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only plain arguments, quoting and redirection are in the Common examples, which gave the same output in the Bash builtin, GNU echo, macOS `/bin/echo` and BusyBox echo. In a plain `sh` script the builtin may behave differently from both Bash and the executable; the macOS `/bin/sh`, for example, printed `-n` as text for `echo -n` in the check. The Common examples were executed on Bash 5.2, GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on Bash 5.3.0, GNU coreutils and macOS system tools; BusyBox was not run for them. They avoid `-n` and escape sequences, which differ.
 
 ## Bash
 ### About Bash echo

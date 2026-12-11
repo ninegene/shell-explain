@@ -6,7 +6,7 @@ summary: Make hard links and symbolic links to files.
 aliases: [gln]
 tags: [files, links]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-10
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/ln-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=ln&sektion=1
@@ -20,43 +20,65 @@ references:
 ### Background
 An `ln` command appeared in Version 1 AT&T UNIX, according to the macOS manual. Today the name covers GNU ln, the ln that macOS ships, and the ln applet in BusyBox. They agree on `-s` and `-f`; the options for relative links and for replacing links differ.
 
-### Examples
-Make a symbolic link and read the file through it:
+### Use case: How do I make a symbolic link to a file?
+`-s` makes a link that points to the name you give.
 
 ```sh
 ln -s notes.txt link.txt && head -n 1 link.txt
 ```
 
-Check that the new name is a symbolic link:
+### Use case: How do I tell whether a name is a symbolic link?
+`test -L` is true for a symbolic link, even a broken one.
 
 ```sh
 ln -s notes.txt link.txt && test -L link.txt && echo symlink
 ```
 
-Make a hard link; a change made through one name shows in the other, because both names are the same file:
+### Use case: How do I see where a link points?
+`readlink` prints the target of the link.
+
+```sh
+ln -s notes.txt link && readlink link
+```
+
+### Use case: How do I make a hard link?
+Without `-s` both names are the same file, so a change made through one shows in the other.
 
 ```sh
 ln notes.txt copy.txt && echo extra >> copy.txt && tail -n 1 notes.txt
 ```
 
-Link to a file in the parent directory. A relative target is read from the folder that holds the link, not from where you ran `ln`:
+### Use case: How do I link to a file in the parent folder?
+A relative target is read from the folder that holds the link, not from where you ran `ln`. The folder `projects/` must already exist.
 
 ```sh
 ln -s ../notes.txt projects/notes.txt && head -n 1 projects/notes.txt
 ```
 
-Replace an existing link with `-f`:
-
-```sh
-ln -s notes.txt current && ln -sf app.log current && head -n 1 current
-```
-
-Link to a directory:
+### Use case: How do I link to a folder?
+The link works like the folder it points at.
 
 ```sh
 ln -s logs latest && ls latest
 ```
 
+### Use case: How do I replace an existing link?
+`-f` removes the old link first.
+
+Warning: the old link is removed.
+
+```sh
+ln -s notes.txt current && ln -sf app.log current && head -n 1 current
+```
+
+### Use case: How do I remove a link without removing the file?
+`rm` on a link removes the link only.
+
+```sh
+ln -s notes.txt link.txt && rm link.txt && ls notes.txt
+```
+
+### Examples
 Find out that a link points at nothing, because `test -e` follows the link:
 
 ```sh
@@ -73,7 +95,7 @@ Replace the new name if it already exists, instead of failing.
 A relative symbolic link is stored as written. `ln -s notes.txt projects/notes.txt` points at `projects/notes.txt` itself, not at `notes.txt` in the parent folder, so the link is broken; write `../notes.txt` or an absolute path. Hard links cannot cross file systems, and most systems do not let you hard-link a directory. Deleting the target of a symbolic link leaves a broken link behind; deleting one name of a hard link leaves the file reachable through the others.
 
 ### Portability
-Only `-s` and `-f` are in the Common examples. Options such as `-r` (relative links), `-T`, `-n` and `-v` differ in spelling or meaning between implementations. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only `-s` and `-f` are in the Common examples. Options such as `-r` (relative links), `-T`, `-n` and `-v` differ in spelling or meaning between implementations. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them. They use only options that GNU, macOS and BusyBox document.
 
 ## GNU
 ### About GNU ln

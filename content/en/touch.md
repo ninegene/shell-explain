@@ -6,7 +6,7 @@ summary: Create empty files or change file timestamps.
 aliases: [gtouch]
 tags: [files, time]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-10
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/touch-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=touch&sektion=1
@@ -20,41 +20,60 @@ references:
 ### Background
 A `touch` utility appeared in Version 7 AT&T UNIX, according to the macOS manual. Today the name covers GNU touch, the touch that macOS ships, and the touch applet in BusyBox. They agree on creating files and on `-c`, `-t` and `-r`; they differ in the extra ways to say a time, such as GNU's `-d`.
 
-### Examples
-Create an empty file:
+### Use case: How do I create an empty file?
+If the file does not exist, `touch` creates it empty.
 
 ```sh
 touch new.txt && ls new.txt
 ```
 
-Create several files in one command:
+### Use case: How do I create a file inside a folder?
+The folder must exist already.
 
 ```sh
-touch a.txt b.txt && ls a.txt b.txt
+mkdir -p reports && touch reports/summary.txt && ls reports
 ```
 
-Update the time of an existing file; its contents stay the same:
+### Use case: How do I create a file with today's date in its name?
+Put `date` in the name with command substitution.
 
-```sh short="Update the time of an existing file; contents stay"
+```sh
+touch "report-$(date +%Y%m%d).txt" && ls report-*.txt
+```
+
+### Use case: How do I update a file's modification time?
+`touch` sets the time to now and leaves the contents alone.
+
+```sh
 touch notes.txt && head -n 1 notes.txt
 ```
 
-Update a file only if it exists, and create nothing; `-c` means "do not create":
+### Use case: How do I update a file only if it exists?
+`-c` means "do not create".
 
 ```sh
 touch -c missing.txt && ls missing.txt 2> /dev/null || echo not created
 ```
 
-Give a file an old modification time with `-t`, written as year, month, day, hour and minute, then confirm the other file is newer:
+### Use case: How do I give a file an old modification time?
+`-t` takes year, month, day, hour and minute.
 
 ```sh
 touch -t 200101020304 old.txt && test notes.txt -nt old.txt && echo notes is newer
 ```
 
-Copy the time of one file onto another with `-r`:
+### Use case: How do I copy the time of one file onto another?
+`-r` takes the time from a reference file.
 
 ```sh
 touch -r notes.txt copy.txt && test ! copy.txt -nt notes.txt && test ! notes.txt -nt copy.txt && echo same time
+```
+
+### Examples
+Create several files in one command:
+
+```sh
+touch a.txt b.txt && ls a.txt b.txt
 ```
 
 ### Option: -c
@@ -70,7 +89,7 @@ Use the times of another file instead of the current time, as in `-r notes.txt`.
 `touch` on an existing file looks like it does nothing but it changes the modification time, which can make `make` rebuild things, make backups copy the file again, or reorder `ls -t`. A `touch` of a path whose directory does not exist fails; create the directory with `mkdir -p` first.
 
 ### Portability
-Only creation, `-c`, `-t` and `-r` are in the Common examples. Ways to name a time with words, such as GNU's `-d 'yesterday'`, are not portable; macOS uses `-d` with a stricter format. Test comparisons such as `-nt` are used here only to show the result; they are not in POSIX `test`, though common shells accept them. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only creation, `-c`, `-t` and `-r` are in the Common examples. Ways to name a time with words, such as GNU's `-d 'yesterday'`, are not portable; macOS uses `-d` with a stricter format. Test comparisons such as `-nt` are used here only to show the result; they are not in POSIX `test`, though common shells accept them. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them. They use only options that GNU, macOS and BusyBox document.
 
 ## GNU
 ### About GNU touch

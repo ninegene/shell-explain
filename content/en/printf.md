@@ -6,7 +6,7 @@ summary: Print text using a format string, with exact control over newlines and 
 aliases: [gprintf]
 tags: [shell, text, scripts]
 implementations: [bash, gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-10
 references:
   - https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html#index-printf
   - https://www.gnu.org/software/coreutils/manual/html_node/printf-invocation.html
@@ -21,48 +21,81 @@ references:
 ### Background
 The `printf` command takes its format language from the C library function. Today the name covers the Bash builtin, GNU printf, the printf that macOS ships, and the printf applet in BusyBox. They agree on `%s`, `%d`, `%f`, `%b` and the usual backslash escapes.
 
-### Examples
-Print two values with a format; `\n` ends the line:
+### Use case: How do I print values with a format?
+`%s` is replaced by each argument in turn; `\n` ends the line.
 
 ```sh
 printf '%s-%s\n' a b
 ```
 
-Round a number to two decimals, padded to five characters:
-
-```sh
-printf '%5.2f|\n' 3.14159
-```
-
-Convert a hexadecimal number to decimal:
-
-```sh
-printf '%d\n' 0x1f
-```
-
-Reuse the format for every extra argument, one line each:
+### Use case: How do I print one value per line?
+`printf` reuses the format for every extra argument.
 
 ```sh
 printf '%s\n' a b c
 ```
 
+### Use case: How do I round a number to two decimals?
+`%5.2f` rounds and pads the number to five characters.
+
+```sh
+printf '%5.2f|\n' 3.14159
+```
+
+### Use case: How do I pad a number with zeros?
+`%03d` pads to three digits.
+
+```sh
+printf '%03d\n' 7
+```
+
+### Use case: How do I convert a hexadecimal number to decimal?
+`%d` prints a number in decimal, and `0x` marks the argument as hexadecimal.
+
+```sh
+printf '%d\n' 0x1f
+```
+
+### Use case: How do I print aligned columns?
+`%-8s` pads on the right to eight characters and `%5d` pads on the left to five.
+
+```sh
+printf '%-8s %5d\n' apple 3 banana 12
+```
+
+### Use case: How do I print text without a trailing newline?
+`printf` adds no newline of its own.
+
+```sh
+printf 'no newline'
+```
+
+### Use case: How do I print a percent sign?
+Write `%%` for a literal percent sign.
+
+```sh
+printf '100%%\n'
+```
+
+### Use case: How do I expand escapes inside an argument?
+`%b` expands backslash escapes in the argument.
+
+```sh
+printf '%b' 'a\tb\n'
+```
+
+### Examples
 Print a tab and a newline from escapes:
 
 ```sh
 printf 'a\tb\n'
 ```
 
-Expand escapes inside an argument with `%b`:
-
-```sh
-printf '%b' 'a\tb\n'
-```
-
 ### Common mistakes
 Never put untrusted text in the format position: `printf "$text"` treats `%` and backslashes in it as instructions. Use `printf "%s\n" "$text"` instead. The format needs `\n` for a newline; nothing is added for you. With no arguments `%s` prints nothing and `%d` prints 0, which can hide a missing variable. Floating-point results can differ in the last digits between implementations.
 
 ### Portability
-Only `%s`, `%d` with a hexadecimal argument, `%5.2f`, `%b` and the tab and newline escapes are in the Common examples. `%q` for shell quoting and `-v` to store the result in a variable are Bash builtin features, not in the executables. In a plain `sh` script the builtin may behave differently from both Bash and the executable; the macOS `/bin/sh`, for example, printed `-n` as text for `echo -n` in the check. The Common examples were executed on Bash 5.2, GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only `%s`, `%d` with a hexadecimal argument, `%5.2f`, `%b` and the tab and newline escapes are in the Common examples. `%q` for shell quoting and `-v` to store the result in a variable are Bash builtin features, not in the executables. In a plain `sh` script the builtin may behave differently from both Bash and the executable; the macOS `/bin/sh`, for example, printed `-n` as text for `echo -n` in the check. The Common examples were executed on Bash 5.2, GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on Bash 5.3.0, GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## Bash
 ### About Bash printf
