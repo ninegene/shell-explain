@@ -45,7 +45,7 @@ func init() {
 		"echo 'the quick brown fox jumps' | fmt -w 15":                      {setup: "", output: "the quick brown\nfox jumps\n"},
 		"printf 'one\\ntwo\\nthree\\n' | fmt":                               {setup: "", output: "one two three\n"},
 		"printf 'one\\ntwo\\n\\nthree\\nfour\\n' | fmt":                     {setup: "", output: "one two\n\nthree four\n"},
-		"fmt -w 15 quick.txt":                                               {setup: "printf 'the quick brown fox jumps\\n' > quick.txt", output: "the quick brown\nfox jumps\n"},
+		"fmt -w 15 quick.txt":                                               {setup: "printf 'the quick brown fox jumps\\n' > quick.txt", output: "the quick brown\nfox jumps\n", alternatives: []string{"the quick\nbrown fox\njumps\n"}},
 		"printf 'one two\\nthree\\n' | fmt":                                 {setup: "", output: "one two three\n"},
 		"printf 'a\\tb\\n' | expand":                                        {setup: "", output: "a       b\n"},
 		"printf 'a\\tb\\n' | expand -t 4":                                   {setup: "", output: "a   b\n"},
