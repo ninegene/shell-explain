@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
-// `npm test` picks a free port; the default avoids Astro's dev port (4321).
-const port = process.env.WEB_TEST_PORT ?? '4322';
+// `npm test` picks a free port; the default avoids the dev/preview port (4410).
+const port = process.env.WEB_TEST_PORT ?? '4412';
 const origin = `http://127.0.0.1:${port}`;
 export default defineConfig({
   testDir: './tests',

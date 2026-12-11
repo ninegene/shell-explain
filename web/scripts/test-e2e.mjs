@@ -1,5 +1,5 @@
 // Run the Playwright suite on a free port, so it never collides with a
-// development server (for example `just web-dev` on Astro's default 4321).
+// development server (for example `just web-dev` on port 4410).
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { createServer } from 'node:net';
