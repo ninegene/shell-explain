@@ -6,7 +6,7 @@ summary: Show where a symbolic link points, or resolve a path completely.
 aliases: [greadlink]
 tags: [files, links, paths]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/readlink-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=readlink&sektion=1
@@ -20,29 +20,39 @@ references:
 ### Background
 The macOS manual gives no date for the first appearance of `readlink`. Today the name covers GNU readlink, the readlink that macOS ships, and the readlink applet in BusyBox. They agree on printing a link's target and on `-f`; the other options differ.
 
-### Examples
-Show the target of a link, exactly as stored:
+### Use case: How do I see where a symbolic link points?
+`readlink` prints the target exactly as stored.
 
 ```sh
 ln -s notes.txt link && readlink link
 ```
 
-Resolve a path through every link to its absolute name, then show only the final part:
+### Use case: How do I print the full path a link leads to?
+`-f` resolves every link on the way.
 
 ```sh
 ln -s notes.txt link && basename "$(readlink -f link)"
 ```
 
-Use the failure on a file that is not a link:
+### Use case: How do I tell whether a file is a symbolic link?
+`readlink` fails on a file that is not a link.
 
 ```sh
 readlink notes.txt || echo not a link
 ```
 
-Show a relative link as stored, which can differ from where it leads:
+### Use case: How do I see a relative link as stored?
+The stored target can differ from where it leads.
 
 ```sh
 ln -s ../notes.txt projects/up && readlink projects/up
+```
+
+### Examples
+Resolve a relative link and show its last part:
+
+```sh
+ln -s ../notes.txt projects/up && basename "$(readlink -f projects/up)"
 ```
 
 ### Option: -f
@@ -52,7 +62,7 @@ Follow every link in the path, as far as it goes, and print the absolute path of
 Plain `readlink` shows only one step: if `a` points to `b` and `b` points to `c`, it prints `b`. Use `-f` for the final target. A file that is not a link produces no output and exit status 1, which is easy to miss in a script.
 
 ### Portability
-Only the plain form and `-f` are in the Common examples. GNU's `-e`, `-m`, `-n` and `-z` are not shared by every implementation. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only the plain form and `-f` are in the Common examples. GNU's `-e`, `-m`, `-n` and `-z` are not shared by every implementation. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU readlink

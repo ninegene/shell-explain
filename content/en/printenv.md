@@ -6,7 +6,7 @@ summary: Print the value of environment variables.
 aliases: [gprintenv]
 tags: [shell, environment]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/printenv-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=printenv&sektion=1
@@ -20,36 +20,46 @@ references:
 ### Background
 The `printenv` command appeared in 3.0BSD, according to the macOS manual, which also says it is not specified by any standard. Today the name covers GNU printenv, the printenv that macOS ships, and the printenv applet in BusyBox. They agree on printing one variable's value and on the exit status for a missing one.
 
-### Examples
-Print the value of one variable:
+### Use case: How do I print the value of a variable?
+`printenv` prints the value without the name.
 
 ```sh
 FOO=bar printenv FOO
 ```
 
-Check whether a variable is set; the exit status is 1 when it is not:
+### Use case: How do I check whether a variable is set?
+The exit status is 1 when it is not.
 
 ```sh
 printenv NOPE || echo unset
 ```
 
-Print every variable and count the line that holds `PATH`:
+### Use case: How do I find one variable in the full list?
+Filter the list with `grep` to find one.
 
 ```sh
-printenv | grep -c '^PATH='
+printenv | grep '^HOME='
 ```
 
-Print the value in a script without the name:
+### Use case: How do I use a variable's value inside text?
+Command substitution.
 
 ```sh
 FOO=bar sh -c 'echo "value is $(printenv FOO)"'
+```
+
+### Examples
+Count the characters of a value, with its newline:
+
+```sh
+FOO=x printenv FOO | wc -c | tr -d ' '
 ```
 
 ### Common mistakes
 A shell variable that was never exported is not in the environment, so `printenv NAME` fails for it even though `echo "$NAME"` works; use `export`. `printenv NAME` prints only the value, while `printenv` alone prints `NAME=value` lines. `printenv` is not in POSIX; `env` and `echo "$NAME"` are the portable choices.
 
 ### Portability
-Only printing one variable and listing all are in the Common examples. GNU has `-0` for NUL-terminated output. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only printing one variable and listing all are in the Common examples. GNU has `-0` for NUL-terminated output. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU printenv

@@ -69,7 +69,7 @@ Build or preview the site from the same Markdown files:
 
 ```sh
 npm ci --prefix web
-just web-dev
+just web-dev   # http://127.0.0.1:4410
 ```
 
 The site has the command reference at `/commands/`, the beginner guides at `/learn/` (a "Start here" section on the home page links to them), and the glossary at `/learn/glossary/`.

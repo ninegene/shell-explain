@@ -6,7 +6,7 @@ summary: Print a sequence of numbers.
 aliases: [gseq]
 tags: [text, numbers, scripts]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/seq-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=seq&sektion=1
@@ -20,41 +20,53 @@ references:
 ### Background
 The `seq` command first appeared in Version 8 AT&T UNIX, according to the macOS manual, and the macOS one is based on the Plan 9 and GNU commands of the same name. Today the name covers GNU seq, the seq that macOS ships, and the seq applet in BusyBox. They agree on counting up and down with a step, and on `-w`; the separator option differs in how it ends the output.
 
-### Examples
-Count from 1 to 3:
+### Use case: How do I count from 1 to a number?
+With one argument `seq` counts from 1.
 
 ```sh
 seq 3
 ```
 
-Count between two numbers:
+### Use case: How do I count between two numbers?
+Give the first and the last.
 
 ```sh
 seq 2 4
 ```
 
-Count with a step of 2:
+### Use case: How do I count with a step?
+The middle argument is the step.
 
 ```sh
 seq 1 2 7
 ```
 
-Count down by giving a negative step:
+### Use case: How do I count down?
+Use a negative step.
 
 ```sh
 seq 5 -1 1 | paste -sd, -
 ```
 
-Pad the numbers with zeros to the same width with `-w`:
+### Use case: How do I pad the numbers with zeros?
+`-w` gives them all the same width.
 
 ```sh
 seq -w 8 10
 ```
 
-Use it to repeat something three times:
+### Use case: How do I repeat something a number of times?
+Loop over the numbers.
 
 ```sh
 for i in $(seq 3); do echo "run $i"; done
+```
+
+### Examples
+Keep the last two numbers of a count:
+
+```sh
+seq 10 | tail -n 2
 ```
 
 ### Option: -w
@@ -64,7 +76,7 @@ Pad numbers with leading zeros so they all have the same width.
 `seq 5 1` prints nothing, because counting up from 5 never reaches 1; give a negative step, as in `seq 5 -1 1`. `seq` is not in POSIX; on a system without it, `i=1; while [ "$i" -le 3 ]; do ...; i=$((i+1)); done` does the job, and `{1..3}` works in Bash but not in every shell.
 
 ### Portability
-Only counting with a step and `-w` are in the Common examples. The separator option `-s` ends its output differently on macOS and GNU (see the sections below). The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only counting with a step and `-w` are in the Common examples. The separator option `-s` ends its output differently on macOS and GNU (see the sections below). The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU seq
