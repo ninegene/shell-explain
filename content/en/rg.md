@@ -6,7 +6,7 @@ summary: Search the files under a folder for a pattern, fast, ignoring what .git
 aliases: [ripgrep]
 tags: [search, text, developer]
 implementations: [upstream]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://github.com/BurntSushi/ripgrep/blob/master/GUIDE.md
   - https://manpages.ubuntu.com/manpages/resolute/man1/rg.1.html
@@ -18,53 +18,67 @@ references:
 ### Background
 `rg` is an open-source tool whose guide is in its repository. It is a separate program from `grep`, with different defaults, and is installed on request, not by default on most systems. The tool tested here is ripgrep 15.2.0.
 
+### Use case: How do I search a file for a word?
+`rg` prints the matching lines.
+
+```sh
+rg two f.txt
+```
+
+### Use case: How do I show line numbers for the matches?
+`-n` adds them.
+
+```sh
+rg -n two f.txt
+```
+
+### Use case: How do I count the lines that match?
+`-c` prints the number.
+
+```sh
+rg -c o f.txt
+```
+
+### Use case: How do I search without caring about case?
+`-i` ignores case.
+
+```sh
+rg -i TWO f.txt
+```
+
+### Use case: How do I search several places at once?
+Each match starts with its file name.
+
+```sh
+rg two logs f.txt | sort
+```
+
+### Use case: How do I list the files that contain a match?
+`-l` prints file names only.
+
+```sh
+rg -l two .
+```
+
+### Use case: How do I match whole words only?
+`-w`; the status is 1 when nothing matches.
+
+```sh
+{ rg -w tw f.txt || echo none; }
+```
+
+### Use case: How do I search only some kinds of file?
+`-g` takes a glob; `--files` lists what would be searched.
+
+```sh
+rg -g '*.rs' --files
+```
+
 ### Examples
-Search one file; the matching line is printed:
+Search for a pattern that ends a line:
 
 ```sh
-printf 'one\ntwo\nthree\n' > f.txt && rg two f.txt
-```
-
-Add the line number with `-n`:
-
-```sh
-printf 'one\ntwo\nthree\n' > f.txt && rg -n two f.txt
-```
-
-Count the lines that match, with `-c`:
-
-```sh
-printf 'one\ntwo\nthree\n' > f.txt && rg -c o f.txt
-```
-
-Ignore case with `-i`:
-
-```sh
-printf 'one\ntwo\nthree\n' > f.txt && rg -i TWO f.txt
-```
-
-Search several places; each match starts with its file name:
-
-```sh
-mkdir logs && printf 'two\n' > logs/a.log && printf 'one\ntwo\n' > f.txt && rg two logs f.txt | sort
-```
-
-List the files that contain a match, with `-l`:
-
-```sh
-mkdir logs && printf 'two\n' > logs/a.log && printf 'one\n' > f.txt && rg -l two .
-```
-
-Match whole words only with `-w`; the status is 1 when nothing matches:
-
-```sh
-printf 'one\ntwo\n' > f.txt && { rg -w tw f.txt || echo none; }
-```
-
-List the files rg would search, with `--files`, and restrict by name with `-g`:
-
-```sh
-mkdir src && printf 'x\n' > src/m.rs && printf 'y\n' > f.txt && rg -g '*.rs' --files
+rg 'e$' f.txt
 ```
 
 ### Option: -n
@@ -95,7 +109,7 @@ List the files that would be searched.
 `rg` skips files that are ignored by `.gitignore`, hidden files and binary files, so a file you expect may not be searched; add `--no-ignore`, `--hidden` or `-uuu` to include them. The pattern is a regular expression, so `.`, `(` and `[` have meanings; use `-F` for plain text. When its output is not a terminal, `rg` leaves out the file name for a single file and the heading layout, which can surprise a script. The order of results from several files can vary between runs, because it searches in parallel; add `--sort path` for a stable order.
 
 ### Portability
-`rg` is a different program from `grep`, so options such as `-r` (which means replace in `rg`) do not mean what they do in `grep`. The examples were executed on ripgrep 15.2.0. The Common examples were executed on ripgrep 15.2.0 (see the development guide for the exact check).
+`rg` is a different program from `grep`, so options such as `-r` (which means replace in `rg`) do not mean what they do in `grep`. The examples were executed on ripgrep 15.2.0. The Common examples were executed on ripgrep 15.2.0 (see the development guide for the exact check). The use cases were executed on the upstream tool.
 
 ## Upstream
 ### About upstream rg

@@ -6,7 +6,7 @@ summary: Find and replace text with regular expressions, in a simpler way than s
 aliases: []
 tags: [text, replace, developer]
 implementations: [upstream]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://github.com/chmln/sd#readme
   - https://manpages.ubuntu.com/manpages/resolute/man1/sd.1.html
@@ -18,29 +18,41 @@ references:
 ### Background
 `sd` is an open-source tool whose manual is in its repository. It is a separate program from `sed` and is installed on request. The tool tested here is sd v1.1.0.
 
-### Examples
-Replace a word read from standard input:
+### Use case: How do I replace a word in text?
+`sd` reads standard input when no file is named.
 
 ```sh
 echo 'hello world' | sd world there
 ```
 
-Swap two words with groups; the groups are written `$1` and `$2`:
+### Use case: How do I swap two words?
+Groups are written `$1` and `$2`.
 
-```sh short="Swap two words with groups ($1, $2)"
+```sh
 echo 'hello world' | sd '(\w+) (\w+)' '$2 $1'
 ```
 
-Treat the pattern as plain text with `-F`, so the dot is a dot:
+### Use case: How do I treat the pattern as plain text?
+`-F` makes the dot a dot.
 
-```sh short="Treat the pattern as plain text (-F)"
+```sh
 printf 'a.b\n' | sd -F '.' '-'
 ```
 
-Change a file in place; there is no backup:
+### Use case: How do I change a file in place?
+Name the file; there is no backup.
+
+Warning: the file is changed without a backup.
 
 ```sh
-printf 'aaa\n' > s.txt && sd a b s.txt && cat s.txt
+sd a b s.txt && cat s.txt
+```
+
+### Examples
+Delete a word:
+
+```sh
+echo 'hello world' | sd ' world' ''
 ```
 
 ### Option: -F
@@ -53,7 +65,7 @@ Preview: print the changes without writing them to the file.
 With a file argument, `sd` changes the file in place and keeps no backup, so try with `-p` first or use version control. The pattern is a regular expression: a dot matches any character unless you use `-F`. A dollar sign in the replacement starts a group name, so write `$$` for a literal one. `sd` does not use the `s/old/new/` form, so a command copied from a `sed` answer needs rewriting.
 
 ### Portability
-`sd` is a different program from `sed`: its regular expressions follow the Rust `regex` syntax, which differs from the basic regular expressions of POSIX `sed` in details such as escaping. The examples were executed on sd v1.1.0. The Common examples were executed on sd v1.1.0 (see the development guide for the exact check).
+`sd` is a different program from `sed`: its regular expressions follow the Rust `regex` syntax, which differs from the basic regular expressions of POSIX `sed` in details such as escaping. The examples were executed on sd v1.1.0. The Common examples were executed on sd v1.1.0 (see the development guide for the exact check). The use cases were executed on the upstream tool.
 
 ## Upstream
 ### About upstream sd

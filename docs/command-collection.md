@@ -155,7 +155,7 @@ Reviewed and executed on 2026-11-08 (touch, ln, du, basename, dirname and tee on
 | `cmp` | 4 common, 1 GNU, 1 Apple | system `/usr/bin/cmp`, executed | GNU 3.12 from a conda install managed by mise on the host, executed, and Alpine diffutils 3.12 in the guest | BusyBox 1.37.0, executed | n/a |
 | `diff3` | 2 common | system `/usr/bin/diff3`, executed | GNU 3.12 from a conda install managed by mise on the host, executed, and Alpine diffutils 3.12 in the guest (with the matching `diff` put on the path) | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `sdiff` | 3 common (layout compared with blanks collapsed) | system `/usr/bin/sdiff`, executed | GNU 3.12 from a conda install managed by mise on the host, executed, and Alpine diffutils 3.12 in the guest | no BusyBox applet (checked with `busybox --list`) | n/a |
-| `patch` | 4 common | system `/usr/bin/patch` (2.0-12u11-Apple), executed | GNU patch 2.8, executed on the host (mise conda) and in the guest (Alpine patch) | no BusyBox applet (checked with `busybox --list`) | n/a |
+| `patch` | 5 use cases, 1 common example | system `/usr/bin/patch` (2.0-12u11-Apple), executed | GNU patch 2.8, executed on the host (mise conda) and in the guest (Alpine patch) | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `zcat` | 3 common, 1 GNU, 1 Apple | system `/usr/bin/zcat` and `gzcat`, executed | gzip 1.14 on the host and Alpine gzip in the guest (a shell script, so not identified automatically) | BusyBox 1.37.0, executed | n/a |
 | `zgrep` | 5 common | system `/usr/bin/zgrep`, executed | GNU gzip scripts, executed in the Linux guest only (the probe does not run scripts, so the host cannot select them) | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `zless` | 1 common executed, 1 reviewed only (needs a terminal) | system `/usr/bin/zless`, executed | GNU gzip scripts, executed in the Linux guest only (the probe does not run scripts, so the host cannot select them) | no BusyBox applet (checked with `busybox --list`) | n/a |
@@ -172,7 +172,7 @@ Reviewed and executed on 2026-11-08 (touch, ln, du, basename, dirname and tee on
 | `free` | 3 common | not shipped by macOS | procps-ng 4.0.6 in the guest | BusyBox 1.37.0, executed | n/a |
 | `top` | 1 Apple, 1 procps; the interactive example is reviewed only | system `/usr/bin/top`, executed in batch mode | procps-ng 4.0.6 in the guest | not run (reviewed only) | n/a |
 | `killall` | 4 common, reviewed only (a name such as `sleep` would signal every process of that name) | system `/usr/bin/killall`, not executed | not covered (psmisc is another program) | not executed | n/a |
-| `wget` | 5 common reviewed only (they download), 2 GNU and 1 BusyBox reviewed only (help, version and usage text) | not shipped by macOS | GNU Wget 1.25.0 on the host (not installed in the Linux guest) | BusyBox 1.37.0, usage text reviewed only | n/a |
+| `wget` | 6 use cases, 1 common example, 2 GNU, 1 BusyBox | not shipped by macOS | GNU Wget 1.25.0 on the host (not installed in the Linux guest) | BusyBox 1.37.0, usage text reviewed only; use cases not run on BusyBox | n/a |
 | `locate` | 1 common reviewed only; 4 GNU executed (private database); macOS reviewed only | system `/usr/bin/locate` (BSD), not executed: its database is off by default | GNU findutils 4.10.0 on the host (a conda install managed by mise); not installed in the Linux guest | no BusyBox applet | n/a |
 | `updatedb` | 3 GNU executed | not shipped by macOS (`/usr/libexec/locate.updatedb` is another program) | GNU findutils 4.10.0 on the host; not installed in the Linux guest | no BusyBox applet | n/a |
 | `findutils` | 2 reviewed only (package overview) | not applicable (macOS ships BSD tools) | GNU findutils 4.10.0 | not applicable | n/a |
@@ -188,16 +188,16 @@ Single-project tools are documented with an `upstream` view, so there are no GNU
 | Page | Examples | Version tested | Notes |
 | --- | --- | --- | --- |
 | `curl` | 2 executed (`file://` URLs), 7 reviewed only (GitHub API) | curl 8.7.1 (macOS system build) | network examples checked by hand on 2026-11-10 against `api.github.com` and `raw.githubusercontent.com` |
-| `jq` | 8 executed, 1 reviewed only (GitHub API) | jq 1.8.2 | the network example checked by hand on 2026-11-10 |
+| `jq` | 9 use cases, 1 common example | jq 1.8.2 | the network example checked by hand on 2026-11-10 |
 | `git` | 12 executed | git 2.56.0 | each example makes its own repository; names and addresses are given with `-c`, so no setup is needed |
-| `rg` | 8 executed | ripgrep 15.2.0 | the order of results is not stable, so one example sorts and one is compared as a set |
-| `fd` | 5 executed | fd 10.5.0 | |
-| `bat` | 4 executed | bat 0.26.1 | numbers are compared with blanks collapsed |
+| `rg` | 8 use cases, 1 common example | ripgrep 15.2.0 | the order of results is not stable, so one example sorts and one is compared as a set |
+| `fd` | 5 use cases, 1 common example | fd 10.5.0 | |
+| `bat` | 4 use cases, 1 common example | bat 0.26.1 | numbers are compared with blanks collapsed |
 | `tree` | 4 executed | tree v2.3.2 | the version tested counts the starting folder in the directory total |
-| `sd` | 4 executed | sd v1.1.0 | |
-| `shellcheck` | 4 executed | ShellCheck 0.11.0 | |
-| `shfmt` | 4 executed | shfmt v3.14.1 | `-l` exits with status 1 when it lists a file, in this version |
-| `prettier` | 4 executed | Prettier 3.9.10 | runs on the host's Node.js |
+| `sd` | 4 use cases, 1 common example | sd v1.1.0 | |
+| `shellcheck` | 4 use cases, 1 common example | ShellCheck 0.11.0 | |
+| `shfmt` | 5 use cases, 1 common example | shfmt v3.14.1 | `-l` exits with status 1 when it lists a file, in this version |
+| `prettier` | 4 use cases, 1 common example | Prettier 3.9.10 | runs on the host's Node.js |
 | `node` | 4 executed, 1 reviewed only (the version) | Node.js long-term-support release on the host | |
 | `npm` | 2 executed, 4 reviewed only (the version, and three that download packages) | the npm that comes with that Node.js | |
 | `npx` | 3 reviewed only (the version, and two that download packages) | the npx that comes with that Node.js | |
@@ -212,9 +212,9 @@ Single-project tools are documented with an `upstream` view, so there are no GNU
 | `lsof` | 3 executed (2 use cases, 1 example), 5 reviewed only (use cases that depend on what is running) | lsof 4.91 (macOS build) | |
 | `rsync` | 4 executed, 1 reviewed only (needs a remote host) | openrsync (the macOS `/usr/bin/rsync`) | macOS ships openrsync, not the rsync project's program |
 | `ssh-keygen` | 4 executed | OpenSSH of the macOS host | throw-away keys in a temporary folder |
-| `actionlint` | 2 executed, 1 reviewed only (the version) | actionlint 1.7.12 | |
-| `markdownlint-cli2` | 3 executed | markdownlint-cli2 0.24.0 | runs on the host's Node.js |
-| `gitleaks` | 3 executed | gitleaks 8.30.1 | the made-up token is written in two pieces; gitleaks ignores well-known example keys |
+| `actionlint` | 2 use cases, 1 common example | actionlint 1.7.12 | |
+| `markdownlint-cli2` | 3 use cases, 1 common example | markdownlint-cli2 0.24.0 | runs on the host's Node.js |
+| `gitleaks` | 2 use cases, 1 common example | gitleaks 8.30.1 | the made-up token is written in two pieces; gitleaks ignores well-known example keys |
 | `lefthook` | 3 executed | lefthook 2.2.2 | |
 | `mise` | 2 executed, 3 reviewed only (the version, and two that install tools) | mise 2026.10.19 | |
 | `zoxide` | 2 executed, 1 reviewed only (the setup code) | zoxide 0.10.0 | |
@@ -224,8 +224,8 @@ Single-project tools are documented with an `upstream` view, so there are no GNU
 | `ssh-add` | 4 executed | OpenSSH of the macOS host | each example runs a private agent for one command on a short `/tmp` socket path and removes the socket file |
 | `ssh-agent` | 2 executed, 2 reviewed only (they leave a program running) | OpenSSH of the macOS host | |
 | `ssh-copy-id` | 4 reviewed only (the usage text, and three that connect) | ssh-copy-id of the macOS host | |
-| `fzf` | 3 executed, 2 reviewed only (the version, and one that needs a terminal) | fzf 0.74.5 | |
-| `vim` | 3 executed, 2 reviewed only (the version, and one that opens the editor) | vim on the host | |
+| `fzf` | 5 use cases, 1 common example | fzf 0.74.5 | |
+| `vim` | 5 use cases, 1 common example | vim on the host | |
 | `zed` | 4 reviewed only (the version, and three that open a window) | Zed 1.26.2 | |
 | `security` | 5 reviewed only | macOS system tool | none was run, because the examples touch keychains |
 | `docker` | 1 executed (contexts), 6 reviewed only (the version, the help, and four that need a daemon) | Docker 29.9.2 (client, no daemon) | |

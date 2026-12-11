@@ -6,7 +6,7 @@ summary: Pick a line from a list by typing a few letters.
 aliases: []
 tags: [search, interactive, productivity]
 implementations: [upstream]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://github.com/junegunn/fzf#readme
   - https://manpages.ubuntu.com/manpages/resolute/man1/fzf.1.html
@@ -18,35 +18,46 @@ references:
 ### Background
 `fzf` is an open-source tool whose manual is in its repository. Many shell setups bind it to Ctrl+R (history) and Ctrl+T (files). The tool tested here is fzf 0.74.5. The interactive example needs a terminal and is reviewed only.
 
-### Examples
-Print the installed version; reviewed only, because the output changes with each release:
+### Use case: How do I filter a list without the interface?
+`-f` prints the lines that match; `an` matches `a` then `n`.
 
 ```sh
-fzf --version
-```
-
-Filter a list without the interface, with `-f`; the letters `an` match lines that contain `a` then `n`:
-
-```sh short="Filter a list without the interface (-f)"
 printf 'apple\nbanana\ncherry\n' | fzf -f an
 ```
 
-Match at the start of a line with a `^`:
+### Use case: How do I match at the start of a line?
+A leading `^` anchors the match.
 
 ```sh
 printf 'apple\nbanana\ncherry\n' | fzf -f '^ch'
 ```
 
-Match exactly, with a leading quote:
+### Use case: How do I match text exactly?
+A leading quote turns off fuzzy matching.
 
 ```sh
 printf 'apple\nbanana\ncherry\n' | fzf -f "'err"
 ```
 
-Choose a file interactively and open it in an editor; reviewed only because it needs a terminal:
+### Use case: How do I pick a file interactively and open it?
+`fzf` reads names on standard input and prints your choice. Reviewed only: it needs a terminal.
 
 ```sh
 vim "$(find . -type f | fzf)"
+```
+
+### Use case: How do I take the best match in a script?
+`-f` prints the matches best first; `head` keeps the first.
+
+```sh
+printf 'apple\nbanana\ncherry\n' | fzf -f e | head -n 1
+```
+
+### Examples
+Print the version (reviewed only: it changes):
+
+```sh
+fzf --version
 ```
 
 ### Option: -f
@@ -62,7 +73,7 @@ Allow choosing several lines.
 Without `-f`, `fzf` needs a terminal, and the chosen line goes to standard output, so use it with `$(...)`. An empty choice (pressing Esc) returns nothing and status 130, so check before using the result. `fzf` matches letters in order but not next to each other, so a short query can match many lines: add a leading quote for an exact match or `^` for the start. The default list of files comes from `find`, and `FZF_DEFAULT_COMMAND` changes it, for example to `fd`.
 
 ### Portability
-The matching rules and the options above are the same on every system, and new options arrive with new versions. The examples that filter were executed on fzf 0.74.5 (see the development guide for the exact check); the version and interactive examples are reviewed only.
+The matching rules and the options above are the same on every system, and new options arrive with new versions. The examples that filter were executed on fzf 0.74.5 (see the development guide for the exact check); the version and interactive examples are reviewed only. The use cases were executed on the upstream tool.
 
 ## Upstream
 ### About upstream fzf
