@@ -6,7 +6,7 @@ summary: Encode data as base32 text, or decode it back.
 aliases: [gbase32]
 tags: [text, encoding]
 implementations: [gnu]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/base32-invocation.html
   - https://manpages.ubuntu.com/manpages/resolute/man1/gnubase32.1.html
@@ -18,23 +18,32 @@ references:
 ### Background
 Base32 is the encoding described in RFC 4648. `base32` is part of GNU coreutils; macOS does not ship it, and the BusyBox 1.37.0 build used for this page has no such applet, so this page has only a GNU view.
 
-### Examples
-Encode some text:
+### Use case: How do I encode text as base32?
+`base32` uses only capital letters and digits.
 
 ```sh
 printf hello | base32
 ```
 
-Decode it back with `-d`:
+### Use case: How do I decode base32 text?
+`-d` decodes.
 
 ```sh
 printf NBSWY3DP | base32 -d
 ```
 
-Print the encoded text on one line with `-w 0`:
+### Use case: How do I check that base32 output is not wrapped?
+`-w 0` turns off line wrapping. Here `grep -c` counts the lines.
 
 ```sh
 printf '%0100d' 0 | base32 -w 0 | grep -c .
+```
+
+### Examples
+Encode a longer text:
+
+```sh
+printf 'hello world' | base32
 ```
 
 ### Option: -d
@@ -47,7 +56,7 @@ Wrap encoded lines after this many characters; `-w 0` never wraps.
 Base32 output is about 60 percent bigger than the input, more than base64. Padding with `=` is part of the standard, so keep it when you pass the text on. Do not confuse it with other base32 alphabets, such as the Crockford variant, which `base32` does not produce.
 
 ### Portability
-This page covers GNU only. `base64` is the encoding to use when a tool must work everywhere. The Common examples were executed on GNU coreutils 9.11 (see the development guide for the exact check).
+This page covers GNU only. `base64` is the encoding to use when a tool must work everywhere. The Common examples were executed on GNU coreutils 9.11 (see the development guide for the exact check). The use cases were executed on GNU coreutils.
 
 ## GNU
 ### About GNU base32
