@@ -70,11 +70,11 @@ Reviewed and executed on 2026-11-08 (touch, ln, du, basename, dirname and tee on
 | `readlink` | 4 use cases, 1 common example, 1 GNU | system `/usr/bin/readlink`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `realpath` | 4 use cases, 1 common example, 2 GNU | system `/bin/realpath`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `seq` | 6 use cases, 1 common example, 1 GNU | system `/usr/bin/seq`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
-| `paste` | 6 common | system `/usr/bin/paste`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `comm` | 4 common, 1 GNU | system `/usr/bin/comm`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `join` | 5 common, 1 GNU | system `/usr/bin/join`, executed | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list` in the guest) | n/a |
-| `nl` | 5 common, 1 GNU | system `/usr/bin/nl`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `fold` | 4 common, 1 GNU | system `/usr/bin/fold`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
+| `paste` | 6 use cases, 1 common example | system `/usr/bin/paste`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
+| `comm` | 4 use cases, 1 common example, 1 GNU | system `/usr/bin/comm`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
+| `join` | 6 use cases, 1 common example, 1 GNU | system `/usr/bin/join`, executed | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list` in the guest) | n/a |
+| `nl` | 4 use cases, 1 common example, 1 GNU | system `/usr/bin/nl`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
+| `fold` | 4 use cases, 1 common example, 1 GNU | system `/usr/bin/fold`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `env` | 4 use cases, 1 common example, 1 GNU | system `/usr/bin/env`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `printenv` | 4 use cases, 1 common example | system `/usr/bin/printenv`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `id` | 5 use cases, 1 common example | system `/usr/bin/id`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
@@ -84,8 +84,8 @@ Reviewed and executed on 2026-11-08 (touch, ln, du, basename, dirname and tee on
 | `df` | 6 use cases, 1 common example (machine-dependent output checked by shape) | system `/bin/df`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `yes` | 4 common, 1 GNU | system `/usr/bin/yes`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
 | `sleep` | 3 use cases, 1 common example, 1 GNU | system `/bin/sleep`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
-| `expand` | 4 common, 1 GNU | system `/usr/bin/expand`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `unexpand` | 4 common | system `/usr/bin/unexpand`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
+| `expand` | 4 use cases, 1 common example, 1 GNU | system `/usr/bin/expand`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
+| `unexpand` | 3 use cases, 1 common example, 1 GNU, 1 Apple | system `/usr/bin/unexpand`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `md5sum` | 7 use cases, 1 common example | system `/sbin/md5sum`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `sha1sum` | 7 use cases, 1 common example | system `/sbin/sha1sum`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `sha256sum` | 7 use cases, 1 common example | system `/sbin/sha256sum`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
@@ -97,12 +97,12 @@ Reviewed and executed on 2026-11-08 (touch, ln, du, basename, dirname and tee on
 | `b2sum` | 4 use cases, 1 common example | not shipped by macOS (checked on the host) | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `base32` | 3 use cases, 1 common example | not shipped by macOS (checked on the host) | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `basenc` | 4 use cases, 1 common example | not shipped by macOS (checked on the host) | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
-| `tac` | 4 common | not shipped by macOS (checked on the host) | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `shuf` | 4 common, 2 GNU (random output checked by shape) | not shipped by macOS (checked on the host) | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
+| `tac` | 5 use cases, 1 common example | not shipped by macOS (checked on the host) | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
+| `shuf` | 4 use cases, 1 common example, 2 GNU | not shipped by macOS (checked on the host) | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `od` | 6 use cases, 1 common example, 1 GNU | system `/usr/bin/od`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
-| `split` | 5 common, 1 GNU | system `/usr/bin/split`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `csplit` | 3 common, 1 GNU | system `/usr/bin/csplit`, executed | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
-| `fmt` | 3 common | system `/usr/bin/fmt`, executed | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
+| `split` | 4 use cases, 1 common example, 2 GNU, 1 Apple | system `/usr/bin/split`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
+| `csplit` | 3 use cases, 1 common example, 1 GNU | system `/usr/bin/csplit`, executed | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
+| `fmt` | 4 use cases, 1 common example | system `/usr/bin/fmt`, executed | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `factor` | 4 common, 1 GNU | not shipped by macOS (checked on the host) | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
 | `expr` | 6 use cases, 1 common example, 1 GNU | system `/bin/expr`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `nproc` | 2 common, 1 GNU (output checked by shape) | not shipped by macOS (checked on the host) | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
