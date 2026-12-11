@@ -6,7 +6,7 @@ summary: Show files with syntax highlighting, line numbers and paging.
 aliases: []
 tags: [files, text, developer]
 implementations: [upstream]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://github.com/sharkdp/bat#readme
   - https://manpages.ubuntu.com/manpages/resolute/man1/batcat.1.html
@@ -18,29 +18,39 @@ references:
 ### Background
 `bat` is an open-source tool whose manual is in its repository. It is a separate program from `cat` and is installed on request. The tool tested here is bat 0.26.1.
 
-### Examples
-Print a file without any decoration, with `-p` (plain):
+### Use case: How do I print a file without decoration?
+`-p` is plain output.
 
 ```sh
-printf 'one\ntwo\n' > f.txt && bat -p f.txt
+bat -p f.txt
 ```
 
-Show line numbers; the option `--decorations=always` keeps them even when the output is a pipe:
+### Use case: How do I show line numbers?
+`--decorations=always` keeps them even when the output is a pipe.
 
 ```sh
-printf 'one\ntwo\n' > f.txt && bat --decorations=always --style=numbers f.txt
+bat --decorations=always --style=numbers f.txt
 ```
 
-Say which language to highlight with `-l`, for text that has no file name:
+### Use case: How do I choose the language to highlight?
+`-l` names it, for text that has no file name.
 
-```sh short="Name the language with -l when there is no file name"
+```sh
 echo '{"a":1}' | bat -l json --style=plain
 ```
 
-Show only a line range with `-r`:
+### Use case: How do I show only some lines?
+`-r` takes a range.
 
 ```sh
-printf 'one\ntwo\nthree\n' > f.txt && bat -p -r 2:2 f.txt
+bat -p -r 2:2 f.txt
+```
+
+### Examples
+Print the whole file and one more:
+
+```sh
+bat -p f.txt g.txt
 ```
 
 ### Option: -p
@@ -59,7 +69,7 @@ Print only this line range, as in `-r 10:20`.
 When output goes to a pipe `bat` behaves like `cat`, which is good for scripts, but it can look as if the options do nothing; add `--decorations=always` to force them. On Debian and Ubuntu the command is named `batcat` because `bat` was already taken. Its pager is `less`; press `q` to quit. Do not use `bat` for binary files you want to see unchanged: it shows them with escapes.
 
 ### Portability
-`bat` is a different program from `cat`, so options such as `-A` and `-s` do not mean what they do in `cat`. The examples were executed on bat 0.26.1. The Common examples were executed on bat 0.26.1 (see the development guide for the exact check).
+`bat` is a different program from `cat`, so options such as `-A` and `-s` do not mean what they do in `cat`. The examples were executed on bat 0.26.1. The Common examples were executed on bat 0.26.1 (see the development guide for the exact check). The use cases were executed on the upstream tool.
 
 ## Upstream
 ### About upstream bat

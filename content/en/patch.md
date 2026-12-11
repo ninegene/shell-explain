@@ -6,7 +6,7 @@ summary: Apply a diff to files, to update them or to undo a change.
 aliases: [gpatch]
 tags: [files, text, compare]
 implementations: [gnu, apple]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/diffutils/manual/html_node/Invoking-patch.html
   - https://man.freebsd.org/cgi/man.cgi?query=patch&sektion=1
@@ -19,29 +19,54 @@ references:
 ### Background
 Today the name covers GNU patch and the patch that macOS ships (Apple's build of a BSD patch). The BusyBox 1.37.0 build used for this page has no `patch` applet. They agree on applying a unified diff, on `-p`, on `-R` and on `--dry-run`.
 
-### Examples
-Make a patch with `diff -u`, then apply it to the old file; `patch` names the file it changed, and the result is the new content:
+### Use case: How do I apply a patch to a file?
+Make the patch with `diff -u`, then name the file and the patch.
+
+Warning: the file is changed.
 
 ```sh
-printf 'a\nb\n' > old.txt && printf 'a\nc\n' > new.txt && { diff -u old.txt new.txt > change.patch; patch old.txt change.patch > /dev/null && cat old.txt; }
+patch old.txt change.patch > /dev/null && cat old.txt
 ```
 
-Undo a patch with `-R`; the file returns to the old content:
+### Use case: How do I check that a patch applies first?
+`--dry-run` changes nothing.
 
 ```sh
-printf 'a\nb\n' > old.txt && printf 'a\nc\n' > new.txt && { diff -u old.txt new.txt > change.patch; cp new.txt target.txt; patch -R target.txt change.patch > /dev/null && cat target.txt; }
+patch --dry-run old.txt change.patch > /dev/null && cat old.txt
 ```
 
-Check that a patch applies without changing anything, with `--dry-run`:
+### Use case: How do I undo a patch?
+`-R` applies it backwards.
+
+Warning: the file is changed.
 
 ```sh
-printf 'a\nb\n' > old.txt && printf 'a\nc\n' > new.txt && { diff -u old.txt new.txt > change.patch; patch --dry-run old.txt change.patch > /dev/null && cat old.txt; }
+cp new.txt t.txt && patch -R t.txt change.patch > /dev/null && cat t.txt
 ```
 
-Strip the first part of the path in the patch\'s file names with `-p1`; the names `a/f` and `b/f` become `f`:
+### Use case: How do I apply a patch that names its own files?
+`-p1` strips the first folder from the names, as in git patches.
+
+Warning: the files named in the patch are changed.
 
 ```sh
 printf 'x\n' > f && printf 'y\n' > g && { diff -u --label a/f --label b/f f g > d.patch; patch -p1 < d.patch > /dev/null && cat f; }
+```
+
+### Use case: How do I keep a copy of the original?
+`-b` saves it with the suffix `.orig`.
+
+Warning: the file is changed.
+
+```sh
+patch -b old.txt change.patch > /dev/null && cat old.txt.orig
+```
+
+### Examples
+Apply a patch read from standard input:
+
+```sh
+patch old.txt < change.patch > /dev/null && cat old.txt
 ```
 
 ### Option: -p
@@ -57,7 +82,7 @@ Report what would happen, without changing any file.
 A patch applies to the version it was made from; if the file has changed, `patch` reports a "hunk failed" and writes the parts it could not apply to a `.rej` file. Use `--dry-run` first, and keep a copy or use version control, because `patch` changes files in place. Without `-p`, a path in the patch is used as written, which often points at a file that does not exist on your machine; `-p1` is the usual choice for patches made with `git diff`. The messages `patch` prints differ between implementations.
 
 ### Portability
-This page has no BusyBox view: BusyBox has no `patch` applet. `--dry-run` is accepted by both GNU and macOS patch. The Common examples hide the messages, which differ ("checking file" on GNU, "patching file" on macOS). The Common examples were executed on GNU patch 2.8 and macOS system tools (see the development guide for the exact check).
+This page has no BusyBox view: BusyBox has no `patch` applet. `--dry-run` is accepted by both GNU and macOS patch. The Common examples hide the messages, which differ ("checking file" on GNU, "patching file" on macOS). The Common examples were executed on GNU patch 2.8 and macOS system tools (see the development guide for the exact check). The use cases were executed on GNU patch and macOS patch.
 
 ## GNU
 ### About GNU patch

@@ -6,7 +6,7 @@ summary: Read and transform JSON on the command line.
 aliases: []
 tags: [json, text, data]
 implementations: [upstream]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://jqlang.org/manual/
   - https://jqlang.org/
@@ -19,59 +19,74 @@ references:
 ### Background
 `jq` is an open-source command with its own manual at jqlang.org, which describes the filter language used in this page. The tool tested here is jq 1.8.2.
 
-### Examples
-Read one field of an object:
+### Use case: How do I read one field of a JSON object?
+`.a` selects the field `a`.
 
 ```sh
 echo '{"a":1,"b":[1,2,3]}' | jq .a
 ```
 
-Print a string without its quotes, with `-r` (raw output):
+### Use case: How do I print a string without its quotes?
+`-r` is raw output.
 
 ```sh
 echo '{"n":"x"}' | jq -r .n
 ```
 
-Count the items in a list:
+### Use case: How do I count the items in a list?
+`length` counts them.
 
 ```sh
 echo '{"b":[1,2,3]}' | jq '.b | length'
 ```
 
-Print each item of a list on its own line, in compact form with `-c`:
+### Use case: How do I print each item of a list on its own line?
+`.b[]` unpacks the list; `-c` keeps each item compact.
 
 ```sh
-echo '{"b":[1,2,3]}' | jq -c '.b[]' | paste -sd, -
+echo '{"b":[1,2,3]}' | jq -c '.b[]'
 ```
 
-Keep only the items that match a condition, then take one field:
+### Use case: How do I keep only the items that match a condition?
+`select` filters; then take a field.
 
 ```sh
 echo '[{"n":"a","v":1},{"n":"b","v":2}]' | jq -r '.[] | select(.v > 1) | .n'
 ```
 
-Build new JSON from a variable with `--arg`, using `-n` for no input:
+### Use case: How do I build new JSON from a shell variable?
+`--arg` passes the value in; `-n` means no input.
 
-```sh short="Build new JSON from a variable (--arg, -n)"
+```sh
 jq -n --arg x hi -c '{greeting:$x}'
 ```
 
-Sort a list:
+### Use case: How do I sort a list?
+`sort` sorts the array.
 
 ```sh
 echo '[3,1,2]' | jq -c sort
 ```
 
-List the keys of an object:
+### Use case: How do I list the keys of an object?
+`keys` returns them sorted.
 
 ```sh
 echo '{"a":1}' | jq -c keys
 ```
 
-Use it on the answer of an API:
+### Use case: How do I read fields from an API answer?
+Pipe `curl -s` into `jq`. Reviewed only: it needs the network.
 
 ```sh
 curl -s https://api.github.com/users/octocat | jq -r '.login, .type'
+```
+
+### Examples
+Pretty-print compact JSON:
+
+```sh
+echo '{"a":1}' | jq .
 ```
 
 ### Option: -r
@@ -96,7 +111,7 @@ Set a variable to a string, as in `--arg name value`.
 A filter needs quotes in the shell, because `.`, `|`, `[` and `$` mean things to it. `jq .name` prints `"value"` with quotes; add `-r` when you want the text only. A missing field gives `null`, not an error, so check with `-e` or `// "default"`. `jq` reads all of the input as JSON, so a stray log line breaks it. Use `--arg` rather than putting a shell variable inside the filter, to avoid injection. Numbers larger than about 17 digits can lose precision.
 
 ### Portability
-`jq` has one upstream, so the filter language is the same everywhere, but features differ by version, so check `jq --version` before relying on a newer function. The examples that use the network were checked by hand against the live service on 2026-11-10 and are not run by the tests, because the answers come from another computer and can change. The local examples were executed on jq 1.8.2. The Common examples were executed on jq 1.8.2 (see the development guide for the exact check).
+`jq` has one upstream, so the filter language is the same everywhere, but features differ by version, so check `jq --version` before relying on a newer function. The examples that use the network were checked by hand against the live service on 2026-11-10 and are not run by the tests, because the answers come from another computer and can change. The local examples were executed on jq 1.8.2. The Common examples were executed on jq 1.8.2 (see the development guide for the exact check). The use cases were executed on the upstream tool.
 
 ## Upstream
 ### About upstream jq

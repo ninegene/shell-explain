@@ -6,7 +6,7 @@ summary: Edit text files in a terminal, with commands you type.
 aliases: []
 tags: [editor, text, developer]
 implementations: [upstream]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://vimhelp.org/
   - https://manpages.ubuntu.com/manpages/resolute/man1/vim.1.html
@@ -18,35 +18,52 @@ references:
 ### Background
 `vim` is the open-source editor "Vi IMproved". Its manual is the built-in help (`:help`) and the site vimhelp.org. macOS ships a build of vim, and many people install a newer one. The tool tested here is the vim on the host. Examples that open the editor need a terminal and are reviewed only.
 
-### Examples
-Replace text in a file with an ex command, without opening the editor; `-es` is silent mode, `-u NONE` ignores your settings:
+### Use case: How do I replace text in a file without opening the editor?
+`-es` runs silently and `-c` gives the commands; `-u NONE` ignores your settings.
+
+Warning: the file is changed.
 
 ```sh
-printf 'a\n' > f && vim -es -u NONE -c '%s/a/b/' -c 'wq' f && cat f
+vim -es -u NONE -c '%s/a/b/' -c 'wq' f && cat f
 ```
 
-Delete the lines that match a pattern, with `g/pattern/d`:
+### Use case: How do I delete the lines that match a pattern?
+`g/pattern/d` deletes them.
+
+Warning: the file is changed.
 
 ```sh
-printf 'one\ntwo\n' > g && vim -es -u NONE -c 'g/two/d' -c 'wq' g && cat g
+vim -es -u NONE -c 'g/two/d' -c 'wq' g && cat g
 ```
 
-Type text at the end of a line with a normal-mode command:
+### Use case: How do I add text to the end of every line?
+`normal A` types at the end of a line.
+
+Warning: the file is changed.
 
 ```sh
-printf 'x\n' > h && vim -es -u NONE -c 'normal Ahello' -c 'wq' h && cat h
+vim -es -u NONE -c '%normal A;' -c 'wq' h && cat h
 ```
 
-Print the version and the features it was built with; reviewed only, because the output differs between builds:
+### Use case: How do I open a file at a given line?
+`+N` jumps to line N. Reviewed only: the editor takes the terminal.
 
 ```sh
-vim --version
+vim +2 notes.txt
 ```
 
-Open a file to edit it; the editor takes over the terminal, so this is reviewed only:
+### Use case: How do I quit without saving?
+Type `:q!` and Enter inside the editor. Reviewed only.
 
 ```sh
 vim notes.txt
+```
+
+### Examples
+Print the version (reviewed only):
+
+```sh
+vim --version
 ```
 
 ### Option: -es
@@ -65,7 +82,7 @@ Open read-only.
 The biggest surprise is that you cannot quit by typing: press `Esc` first, then `:q!` to quit without saving or `:wq` to save and quit. In a script, always give `-u NONE` or `-N` so that your settings do not change the result, and `-es` so that nothing is shown. A swap file named `.name.swp` stays after a crash and makes the next open ask what to do. Vim can change the line endings and the encoding of a file; look at `:set fileformat?` when this matters. `vi` is often vim in compatible mode, which behaves differently.
 
 ### Portability
-The editing commands are the same everywhere, and features (such as the `normal` command in scripted mode) come with versions: macOS ships an older vim than a package manager. The scripted examples were executed on Vim (the version on the host) (see the development guide for the exact check); the version and editor examples are reviewed only.
+The editing commands are the same everywhere, and features (such as the `normal` command in scripted mode) come with versions: macOS ships an older vim than a package manager. The scripted examples were executed on Vim (the version on the host) (see the development guide for the exact check); the version and editor examples are reviewed only. The use cases were executed on the upstream tool.
 
 ## Upstream
 ### About upstream vim
