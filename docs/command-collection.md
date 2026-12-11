@@ -86,20 +86,20 @@ Reviewed and executed on 2026-11-08 (touch, ln, du, basename, dirname and tee on
 | `sleep` | 3 use cases, 1 common example, 1 GNU | system `/bin/sleep`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `expand` | 4 common, 1 GNU | system `/usr/bin/expand`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
 | `unexpand` | 4 common | system `/usr/bin/unexpand`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `md5sum` | 5 common | system `/sbin/md5sum`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `sha1sum` | 5 common | system `/sbin/sha1sum`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `sha256sum` | 5 common | system `/sbin/sha256sum`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `sha512sum` | 5 common | system `/sbin/sha512sum`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `sha224sum` | 5 common | system `/sbin/sha224sum`, executed | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
-| `sha384sum` | 5 common | system `/sbin/sha384sum`, executed | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
-| `cksum` | 4 common, 1 GNU | system `/usr/bin/cksum`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `base64` | 4 common, 1 GNU, 1 Apple | system `/usr/bin/base64`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `b2sum` | 3 GNU | not shipped by macOS (checked on the host) | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
-| `base32` | 3 GNU | not shipped by macOS (checked on the host) | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
-| `basenc` | 4 GNU | not shipped by macOS (checked on the host) | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
+| `md5sum` | 7 use cases, 1 common example | system `/sbin/md5sum`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
+| `sha1sum` | 7 use cases, 1 common example | system `/sbin/sha1sum`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
+| `sha256sum` | 7 use cases, 1 common example | system `/sbin/sha256sum`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
+| `sha512sum` | 7 use cases, 1 common example | system `/sbin/sha512sum`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
+| `sha224sum` | 7 use cases, 1 common example | system `/sbin/sha224sum`, executed | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
+| `sha384sum` | 7 use cases, 1 common example | system `/sbin/sha384sum`, executed | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
+| `cksum` | 5 use cases, 1 common example, 1 GNU | system `/usr/bin/cksum`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
+| `base64` | 4 use cases, 1 common example, 1 GNU, 1 Apple | system `/usr/bin/base64`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
+| `b2sum` | 4 use cases, 1 common example | not shipped by macOS (checked on the host) | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
+| `base32` | 3 use cases, 1 common example | not shipped by macOS (checked on the host) | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
+| `basenc` | 4 use cases, 1 common example | not shipped by macOS (checked on the host) | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `tac` | 4 common | not shipped by macOS (checked on the host) | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
 | `shuf` | 4 common, 2 GNU (random output checked by shape) | not shipped by macOS (checked on the host) | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `od` | 5 common, 1 GNU (column spacing ignored) | system `/usr/bin/od`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
+| `od` | 6 use cases, 1 common example, 1 GNU | system `/usr/bin/od`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `split` | 5 common, 1 GNU | system `/usr/bin/split`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
 | `csplit` | 3 common, 1 GNU | system `/usr/bin/csplit`, executed | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `fmt` | 3 common | system `/usr/bin/fmt`, executed | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
@@ -116,7 +116,7 @@ Reviewed and executed on 2026-11-08 (touch, ln, du, basename, dirname and tee on
 | `nohup` | 2 use cases, 1 common example | system `/usr/bin/nohup`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `nice` | 2 use cases, 1 common example, 1 GNU | system `/usr/bin/nice`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `sync` | 3 common, 1 GNU | system `/bin/sync`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
-| `sum` | 3 common (BusyBox prints no file name) | system `/usr/bin/sum`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
+| `sum` | 3 use cases, 1 common example | system `/usr/bin/sum`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `tsort` | 3 common | system `/usr/bin/tsort`, executed | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `pr` | 3 common (layout compared with blanks collapsed) | system `/usr/bin/pr`, executed | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `pathchk` | 3 common | system `/usr/bin/pathchk`, executed | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
@@ -143,7 +143,7 @@ Reviewed and executed on 2026-11-08 (touch, ln, du, basename, dirname and tee on
 | `test` | 9 common | system `/bin/test`, executed | coreutils 9.11, executed in the Linux guest only (GNU `test --version` prints no banner, so it is not auto-identified) | BusyBox 1.37.0 and coreutils 9.11, executed | Bash 5.2.37 builtin, executed on macOS |
 | `kill` | 7 use cases, 1 common example | system `/bin/kill`, executed | no GNU view (the coreutils builds used do not include `kill`) | BusyBox 1.37.0, executed; use cases not run on BusyBox | Bash 5.2.37 builtin, executed on macOS |
 | `arch` | 2 common (shape only) | system `/usr/bin/arch`, executed | no GNU view (not installed by the coreutils builds used) | BusyBox 1.37.0, executed | n/a |
-| `numfmt` | 7 GNU | not shipped by macOS (checked on the host) | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
+| `numfmt` | 7 use cases, 1 common example | not shipped by macOS (checked on the host) | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `ptx` | 2 GNU (layout compared with blanks collapsed) | not shipped by macOS (checked on the host) | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `stdbuf` | 3 common | system `/usr/bin/stdbuf`, executed | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `stty` | 4 common, reviewed only (needs a terminal) | system `/bin/stty`, not executed | not executed | BusyBox 1.37.0, not executed | n/a |

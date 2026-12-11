@@ -6,7 +6,7 @@ summary: Print a CRC checksum and the byte count of files.
 aliases: [gcksum]
 tags: [files, checksum]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/cksum-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=cksum&sektion=1
@@ -20,36 +20,53 @@ references:
 ### Background
 The `cksum` utility appeared in 4.4BSD, according to the macOS manual, which also says it is expected to conform to POSIX.2. Today the name covers GNU cksum, the cksum that macOS ships, and the cksum applet in BusyBox. They agree on the default algorithm and output.
 
-### Examples
-Print the checksum and length of some text:
+### Use case: How do I get the checksum and length of some text?
+`cksum` prints the checksum, then the number of bytes.
 
 ```sh
 printf abc | cksum
 ```
 
-Print the checksum, length and name of a file:
+### Use case: How do I get the checksum and length of a file?
+The file name follows the two numbers.
 
 ```sh
-printf abc > f.txt && cksum f.txt
+cksum f.txt
 ```
 
-Compare two files by checksum; the same content gives the same line apart from the name:
+### Use case: How do I get the size of a file in bytes?
+The second field is the byte count.
 
 ```sh
-printf abc > a.txt && printf abc > b.txt && cksum a.txt b.txt | cut -d' ' -f1,2 | uniq | grep -c .
+cksum f.txt | cut -d' ' -f2
 ```
 
-Show that a one-byte change gives a different checksum:
+### Use case: How do I compare two files by checksum?
+The same content gives the same numbers; only the name differs. The result is `1` when both files agree and `2` when they differ.
+
+```sh
+cksum a.txt b.txt | cut -d' ' -f1,2 | uniq | grep -c .
+```
+
+### Use case: How do I see that a one-byte change gives another checksum?
+Print the first field for each text.
 
 ```sh
 printf abc | cksum | cut -d' ' -f1; printf abd | cksum | cut -d' ' -f1
+```
+
+### Examples
+Checksum of empty input:
+
+```sh
+printf '' | cksum
 ```
 
 ### Common mistakes
 A CRC is easy to forge on purpose, so do not use `cksum` where someone may tamper with the file; use `sha256sum`. Two different files can have the same CRC, though that is rare by accident. The number is not a hash in the `md5sum` sense and it is printed in decimal.
 
 ### Portability
-Only the default POSIX algorithm is in the Common examples. GNU 9 adds `-a` to choose other algorithms; macOS has `-o` for historic algorithms instead. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only the default POSIX algorithm is in the Common examples. GNU 9 adds `-a` to choose other algorithms; macOS has `-o` for historic algorithms instead. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU cksum
