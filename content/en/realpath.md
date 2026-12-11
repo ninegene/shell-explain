@@ -6,7 +6,7 @@ summary: Print the absolute, fully resolved form of a path.
 aliases: [grealpath]
 tags: [files, paths]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/realpath-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=realpath&sektion=1
@@ -20,36 +20,46 @@ references:
 ### Background
 The `realpath` utility first appeared in FreeBSD 4.3, according to the macOS manual. Today the name covers GNU realpath, the realpath that macOS ships, and the realpath applet in BusyBox. They agree on resolving a path that exists; they differ on a path that does not exist yet.
 
-### Examples
-Print the absolute path of a file reached through `..`. The output starts with a slash, so `grep -c` counts one match:
+### Use case: How do I get the absolute path of a file?
+`realpath` resolves `..` and links. The output starts at `/`.
 
-```sh short="Print the absolute path of a file reached through .."
-realpath logs/../notes.txt | grep -c '^/'
+```sh
+realpath logs/../notes.txt
 ```
 
-Show only the final part of the resolved path:
+### Use case: How do I print only the last part of the resolved path?
+Combine it with `basename`.
 
 ```sh
 basename "$(realpath logs/../notes.txt)"
 ```
 
-Resolve a symbolic link to the file it points at:
+### Use case: How do I find the file a symbolic link points at?
+`realpath` follows the link.
 
 ```sh
 ln -s notes.txt link && basename "$(realpath link)"
 ```
 
-Resolve the current folder:
+### Use case: How do I get the full path of the current folder?
+Resolve `.`.
 
 ```sh
 cd logs && basename "$(realpath .)"
+```
+
+### Examples
+Check that the path is absolute:
+
+```sh
+realpath logs/../notes.txt | grep -c '^/'
 ```
 
 ### Common mistakes
 `realpath` gives a different answer from the text you typed whenever a link or `..` is involved, which is the point, but it can surprise you when a folder is a link into another disk. A path that does not exist is an error on macOS and is accepted by GNU, so a script that depends on either needs a check first with `test -e`. Quote the path and the command substitution if the name may contain spaces.
 
 ### Portability
-Only a path that exists is in the Common examples. GNU's `--relative-to`, `-s`, `-m` and `-e` are not on every system. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only a path that exists is in the Common examples. GNU's `--relative-to`, `-s`, `-m` and `-e` are not on every system. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU realpath

@@ -6,7 +6,7 @@ summary: Run a command and stop it if it takes too long.
 aliases: [gtimeout]
 tags: [scripts, process]
 implementations: [gnu, busybox]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/timeout-invocation.html
   - https://busybox.net/downloads/BusyBox.html
@@ -19,29 +19,39 @@ references:
 ### Background
 `timeout` is part of GNU coreutils and is also an applet in BusyBox. macOS does not ship it. They agree on the form `timeout SECONDS COMMAND`.
 
-### Examples
-Run a command that finishes in time; its output is passed through:
+### Use case: How do I stop a command that runs too long?
+`timeout` ends the command after the given seconds and fails.
 
-```sh short="Run a command that finishes in time"
-timeout 5 echo hi
-```
-
-Stop a command that runs too long; the shell shows that it did not succeed:
-
-```sh short="Stop a command that runs too long"
+```sh
 timeout 1 sleep 5 || echo stopped
 ```
 
-Use the command's own exit status when it finishes in time:
+### Use case: How do I limit a command to a number of seconds?
+A command that finishes in time passes its output through.
+
+```sh
+timeout 5 echo hi
+```
+
+### Use case: How do I keep the exit status of the command?
+If the command finishes in time its status is passed on.
 
 ```sh
 timeout 5 sh -c 'exit 3'; echo $?
 ```
 
-Send a different signal with `-s`; here the stronger `KILL`, and the shell's own message about it is hidden:
+### Use case: How do I force a command to stop?
+`-s KILL` sends the stronger signal; the shell's own message is hidden here.
 
 ```sh
 { timeout -s KILL 1 sleep 5; } 2> /dev/null || echo killed
+```
+
+### Examples
+Give up on a slow step:
+
+```sh
+timeout 1 sh -c 'sleep 3; echo late' || echo timed out
 ```
 
 ### Option: -s
@@ -51,7 +61,7 @@ Send this signal instead of `TERM` when the time is up.
 A command can ignore `TERM`, in which case it keeps running; use `-s KILL` or GNU's `-k` to follow up. `timeout` stops the command it started, but the command's children may survive. The exit status for a timeout is 124 on GNU, and may be different on other implementations, so test for "not 0" unless you know which you have. The time can have a suffix such as `m` for minutes in GNU.
 
 ### Portability
-This page has no Apple view: macOS has no `timeout`; a script there can install `gtimeout` from GNU coreutils. Only whole seconds and `-s` are in the Common examples. The Common examples were executed on GNU coreutils 9.11 and BusyBox 1.37.0 (see the development guide for the exact check).
+This page has no Apple view: macOS has no `timeout`; a script there can install `gtimeout` from GNU coreutils. Only whole seconds and `-s` are in the Common examples. The Common examples were executed on GNU coreutils 9.11 and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils; BusyBox was not run for them.
 
 ## GNU
 ### About GNU timeout

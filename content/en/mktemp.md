@@ -6,7 +6,7 @@ summary: Create a temporary file or directory with a unique name.
 aliases: [gmktemp]
 tags: [files, directories, scripts]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/mktemp-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=mktemp&sektion=1
@@ -20,25 +20,35 @@ references:
 ### Background
 A `mktemp` utility appeared in OpenBSD 2.1, and the FreeBSD one was written independently from the OpenBSD manual and first appeared in FreeBSD 2.2.7, according to the macOS manual. Today the name covers GNU mktemp, the mktemp that macOS ships, and the mktemp applet in BusyBox. They agree on a template and on `-d`; the default location and the extra options differ.
 
-### Examples
-Create a temporary file and keep its name in a variable:
+### Use case: How do I create a temporary file?
+`mktemp` prints the name of a new empty file.
 
 ```sh
 f=$(mktemp) && test -f "$f" && echo created; rm -f "$f"
 ```
 
-Create a temporary directory with `-d`:
+### Use case: How do I create a temporary folder?
+`-d` makes a folder instead.
 
 ```sh
 d=$(mktemp -d) && test -d "$d" && echo created; rmdir "$d"
 ```
 
-Choose where the file goes and how it starts, with a template that ends in six Xs:
+### Use case: How do I choose where a temporary file goes?
+A template that ends in six `X` characters names the folder and the start of the name.
 
 ```sh
 f=$(mktemp cache/item.XXXXXX) && ls cache | grep -c .
 ```
 
+### Use case: How do I remove a temporary file when the script ends?
+`trap` runs `rm` on exit, even after an error.
+
+```sh
+f=$(mktemp) && trap 'rm -f "$f"' EXIT && echo ok
+```
+
+### Examples
 Build a name from a template in the current folder:
 
 ```sh
@@ -52,7 +62,7 @@ Create a directory instead of a file.
 Do not make up a name such as `/tmp/myapp.$$`: it can be guessed, and `mktemp` exists to avoid that. A file made by `mktemp` is not removed for you, so delete it when you are done, or use `trap 'rm -f "$f"' EXIT` in a script. On macOS the template's Xs must be at the very end, or they are not replaced. `mktemp` makes the file with owner-only permissions, so another user cannot read it.
 
 ### Portability
-Only the template and `-d` are in the Common examples, and the default folder is left to the system: usually `/tmp` or the folder in `TMPDIR`, with details that differ. GNU's `-p` and `--suffix`, and BSD's `-t`, are not portable. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only the template and `-d` are in the Common examples, and the default folder is left to the system: usually `/tmp` or the folder in `TMPDIR`, with details that differ. GNU's `-p` and `--suffix`, and BSD's `-t`, are not portable. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU mktemp
