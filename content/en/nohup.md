@@ -6,7 +6,7 @@ summary: Run a command that keeps going after you log out.
 aliases: [gnohup]
 tags: [process, scripts]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/nohup-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=nohup&sektion=1
@@ -20,30 +20,34 @@ references:
 ### Background
 The macOS manual says `nohup` is expected to be POSIX.2 compatible, and gives no date. Today the name covers GNU nohup, the nohup that macOS ships, and the nohup applet in BusyBox. They agree on ignoring the hangup signal and on the `nohup.out` default.
 
-### Examples
-Run a command with `nohup`; here its output is not a terminal, so it is passed through:
+### Use case: How do I keep a command running after I log out?
+Run it in the background with `nohup`, which ignores the hangup signal. The `wait` is only here so that the example finishes; the output is discarded.
 
-```sh short="Run a command; non-terminal output is passed through"
-nohup echo hi
+```sh
+nohup sleep 1 > /dev/null 2>&1 & wait; echo started
 ```
 
-Send the output to a file of your choice and read it afterwards:
+### Use case: How do I choose where the output of nohup goes?
+Redirect it and read the file afterwards.
+
+Warning: an existing `out.log` is overwritten.
 
 ```sh
 nohup sh -c 'echo hi' > out.log 2>&1 && cat out.log
 ```
 
-Start a long command in the background so it survives the terminal closing:
+### Examples
+Run a command; non-terminal output is passed through:
 
 ```sh
-nohup sleep 1 > /dev/null 2>&1 & wait; echo started
+nohup echo hi
 ```
 
 ### Common mistakes
 `nohup` does not put the command in the background; add `&` yourself. When both output streams go to the terminal, `nohup.out` appears in the current folder, which can surprise you. A command that is already stopped by a signal other than hangup is not helped by `nohup`. For long-lived services, a process supervisor or a terminal multiplexer such as `tmux` is a better choice.
 
 ### Portability
-Only running a command and redirecting its output are in the Common examples. The message `nohup: ignoring input` and its wording differ between implementations and go to standard error. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only running a command and redirecting its output are in the Common examples. The message `nohup: ignoring input` and its wording differ between implementations and go to standard error. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU nohup

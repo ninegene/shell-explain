@@ -6,7 +6,7 @@ summary: Print the name and version of the operating system and the machine.
 aliases: [guname]
 tags: [system]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/uname-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=uname&sektion=1
@@ -20,35 +20,39 @@ references:
 ### Background
 The `uname` command appeared in PWB UNIX 1.0, and 4.4BSD was the first Berkeley release to have it, according to the macOS manual. Today the name covers GNU uname, the uname that macOS ships, and the uname applet in BusyBox. They agree on `-s`, `-r`, `-m` and `-a`.
 
+### Use case: How do I print the name of the operating system?
+`-s` is the kernel name, such as `Darwin` or `Linux`.
+
+```sh
+uname -s
+```
+
+### Use case: How do I print the kernel version?
+`-r` is the release.
+
+```sh
+uname -r
+```
+
+### Use case: How do I print the machine type?
+`-m` is the hardware name, such as `x86_64` or `arm64`.
+
+```sh
+uname -m
+```
+
+### Use case: How do I run different commands on different systems?
+Branch on the kernel name.
+
+```sh
+case "$(uname -s)" in Darwin) echo mac;; Linux) echo linux;; *) echo other;; esac
+```
+
 ### Examples
-Print the kernel name; the plain command gives the same as `-s`:
+The plain command gives the same as `-s`:
 
-```sh short="Print the kernel name; the plain command equals -s"
+```sh
 test "$(uname)" = "$(uname -s)" && echo same
-```
-
-Print the kernel name:
-
-```sh
-uname -s | grep -c .
-```
-
-Print the kernel release:
-
-```sh
-uname -r | grep -c .
-```
-
-Print the machine hardware name, such as `x86_64` or `arm64`:
-
-```sh short="Print the machine hardware name (e.g. arm64)"
-uname -m | grep -c .
-```
-
-Branch on the system in a script:
-
-```sh
-case "$(uname -s)" in Darwin) echo mac;; Linux) echo linux;; *) echo other;; esac | grep -c .
 ```
 
 ### Option: -s
@@ -67,7 +71,7 @@ Print all the fields.
 `uname -s` is not the same as the distribution: it says `Linux` for every Linux system. For the distribution, read `/etc/os-release` instead. `-a` prints a line whose fields differ between systems, so do not parse it. The machine name is `arm64` on macOS and `aarch64` on Linux for the same kind of processor.
 
 ### Portability
-Only `-s`, `-r`, `-m` and `-a` are in the Common examples, and their outputs differ by system, so the examples check only that something is printed. GNU adds `-o` for the operating system name and `-i` and `-p`, which print `unknown` on many systems. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only `-s`, `-r`, `-m` and `-a` are in the Common examples, and their outputs differ by system, so the examples check only the shape of the output. GNU adds `-o` for the operating system name and `-i` and `-p`, which print `unknown` on many systems. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU uname
