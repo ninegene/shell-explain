@@ -6,7 +6,7 @@ summary: Print the contents of compressed files to the screen.
 aliases: [gzcat]
 tags: [files, compression]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-10
+updated: 2026-12-11
 references:
   - https://www.gnu.org/software/gzip/manual/gzip.html
   - https://man.freebsd.org/cgi/man.cgi?query=gzip&sektion=1
@@ -19,30 +19,53 @@ references:
 ### Background
 Today the name covers GNU zcat (part of gzip), the zcat that macOS ships (part of its gzip, with the name `gzcat` as an alias) and the zcat applet in BusyBox. They agree on reading a compressed file from standard input and writing it to standard output.
 
-### Examples
-Read a compressed file from standard input; this form works on every implementation:
-
-```sh short="Read a compressed file from standard input"
-printf data | gzip > f.gz && zcat < f.gz
-```
-
-Pipe it into another command to look at a compressed log:
+### Use case: How do I read a compressed file?
+Redirect the file into `zcat`; this form works on every system.
 
 ```sh
-printf 'a\nb\n' | gzip > f.gz && zcat < f.gz | wc -l | tr -d ' '
+zcat < f.gz
 ```
 
-Do the same with `gunzip -c`, which names the file and works everywhere:
+### Use case: How do I count the lines of a compressed file?
+Pipe the text into `wc -l`.
 
-```sh short="Do the same with gunzip -c, which works everywhere"
-printf data | gzip > f.gz && gunzip -c f.gz
+```sh
+zcat < f.gz | wc -l | tr -d ' '
+```
+
+### Use case: How do I see the first line of a compressed file?
+`head` stops the reading early.
+
+```sh
+zcat < f.gz | head -n 1
+```
+
+### Use case: How do I search a compressed file?
+Pipe the text into `grep`; `zgrep` does the same in one step.
+
+```sh
+zcat < f.gz | grep b
+```
+
+### Use case: How do I read a compressed file on every system?
+`gunzip -c` names the file and works everywhere.
+
+```sh
+gunzip -c f.gz
+```
+
+### Examples
+Read compressed data from a pipe:
+
+```sh
+printf data | gzip | zcat
 ```
 
 ### Common mistakes
 On macOS, `zcat f.gz` fails with "can\'t stat: f.gz (f.gz.Z)", because that `zcat` looks for a `.Z` file by default; use `zcat < f.gz`, `gzcat f.gz` or `gunzip -c f.gz` instead. `zcat` reads gzip data, and on GNU also the old `.Z` format; it is not for `.zip`, `.bz2` or `.xz` files, which have their own tools. A file that is not compressed gives an error, not its own text.
 
 ### Portability
-Only the standard-input form and `gunzip -c` are in the Common examples. The file-name form `zcat f.gz` works on GNU and BusyBox but not on macOS. The Common examples were executed on GNU gzip 1.14, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+The use cases and the Common example use the standard-input form or `gunzip -c`. The file-name form `zcat f.gz` works on GNU and BusyBox but not on macOS. The Common examples were executed on GNU gzip 1.14, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU gzip and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU zcat
