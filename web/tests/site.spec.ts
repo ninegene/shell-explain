@@ -687,6 +687,22 @@ test('quiz: wrong answers retry, passing and confirming complete the lesson and 
     }
     await page.getByRole('button', { name: 'Check answers' }).click();
   };
+  // Radios and the confirm box keep their natural size (a global input rule
+  // once stretched them across the page).
+  for (const sel of ['[data-question] input', '[data-confirm]']) {
+    const box = await page.locator(sel).first().boundingBox();
+    expect(box!.width).toBeLessThan(30);
+    expect(box!.height).toBeLessThan(30);
+  }
+  // An unanswered quiz says so on the page, with no native validation bubble.
+  await page.getByRole('button', { name: 'Check answers' }).click();
+  await expect(page.locator('[data-quiz-feedback]')).toContainText(
+    'Answer every question first',
+  );
+  await expect(page.locator('[data-question].is-open')).toHaveCount(
+    guide.quiz.length,
+  );
+  await expect(status).toHaveText('Not started');
   await pick(false);
   await expect(page.locator('[data-quiz-feedback]')).toContainText('0 of');
   await expect(status).toHaveText('Not started');

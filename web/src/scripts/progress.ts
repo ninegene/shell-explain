@@ -239,6 +239,20 @@ function setupQuiz() {
     event.preventDefault();
     const responses = new FormData(form);
     const questions = $$('[data-question]', form);
+    // Say which questions are still open, instead of the browser's own bubble.
+    const open = questions.filter((_, i) => !responses.has(`answer-${i}`));
+    questions.forEach((q) => q.classList.toggle('is-open', open.includes(q)));
+    const feedback = $('[data-quiz-feedback]', form)!;
+    if (open.length) {
+      showResult(
+        feedback,
+        'retry',
+        'Answer every question first.',
+        `${open.length} left.`,
+      );
+      $<HTMLInputElement>('input', open[0])!.focus();
+      return;
+    }
     let correct = 0;
     questions.forEach((q, i) => {
       const ok = responses.get(`answer-${i}`) === 'correct';
@@ -261,7 +275,6 @@ function setupQuiz() {
           ),
         );
     });
-    const feedback = $('[data-quiz-feedback]', form)!;
     const score = `${correct} of ${questions.length} correct.`;
     if (correct === questions.length) {
       change(page.dataset.guide!, { passed: true });
