@@ -6,7 +6,7 @@ summary: Run JavaScript outside a browser.
 aliases: []
 tags: [developer, javascript, runtime]
 implementations: [upstream]
-updated: 2026-11-18
+updated: 2026-12-12
 references:
   - https://nodejs.org/docs/latest/api/cli.html
   - https://nodejs.org/docs/latest/api/
@@ -19,35 +19,60 @@ references:
 ### Background
 `node` is the command of Node.js, an open-source JavaScript runtime. Its command-line options are documented in the CLI page of the manual. The tool tested here is the long-term-support release available on the host.
 
-### Examples
-Print the value of an expression with `-p`:
-
-```sh
-node -p '2+3'
-```
-
-Run a line of code with `-e`:
+### Use case: How do I run one line of JavaScript?
+`-e` runs the code and prints what it logs.
 
 ```sh
 node -e 'console.log(1+1)'
 ```
 
-Run a program read from standard input:
+### Use case: How do I run a JavaScript file?
+Name the file.
+
+```sh
+node hello.js
+```
+
+### Use case: How do I run a program that comes from a pipe?
+`node` reads the program from standard input.
 
 ```sh
 echo 'console.log(7)' | node
 ```
 
-Pass arguments to the script; they come after the code in `process.argv`:
+### Use case: How do I pass arguments to a script?
+They come after the code in `process.argv`.
 
 ```sh
 node -e 'console.log(process.argv.slice(1).join(","))' a b
 ```
 
-Print the installed version; reviewed only, because the output changes with each release:
+### Use case: How do I read an environment variable?
+`process.env` holds them.
+
+```sh
+FOO=bar node -p 'process.env.FOO'
+```
+
+### Use case: How do I read a field of JSON from a pipe?
+Collect standard input, then parse it.
+
+```sh
+echo '{"a":1}' | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).a))'
+```
+
+### Use case: How do I check the installed version?
+The number depends on your install.
 
 ```sh
 node --version
+```
+
+### Examples
+Print the value of an expression:
+
+```sh
+node -p '2+3'
 ```
 
 ### Option: -e
@@ -63,7 +88,7 @@ Print the version.
 The code in `-e` needs shell quotes, because `(`, `)` and `$` mean things to the shell. A script that works in one Node.js version can fail in another: check `node --version`, and use the version your project asks for. `node` does not install packages; `npm` does. A script file is run from top to bottom, and the process ends when nothing more is waiting, so a forgotten open connection keeps it alive.
 
 ### Portability
-Node.js runs on macOS, Linux and Windows with the same options. Newer language features need newer versions. The first four examples were executed on the long-term-support release on the host; the version example is reviewed only. The Common examples were executed on Node.js (the long-term-support release on the host) (see the development guide for the exact check).
+Node.js runs on macOS, Linux and Windows with the same options. Newer language features need newer versions. The examples and use cases were executed on the long-term-support release on the host; the version example is reviewed only. The Common examples were executed on Node.js (the long-term-support release on the host) (see the development guide for the exact check).
 
 ## Upstream
 ### About upstream node

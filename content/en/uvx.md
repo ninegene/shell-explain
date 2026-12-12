@@ -6,7 +6,7 @@ summary: Run a Python tool once, in a temporary environment.
 aliases: []
 tags: [developer, python, packages]
 implementations: [upstream]
-updated: 2026-11-16
+updated: 2026-12-12
 references:
   - https://docs.astral.sh/uv/guides/tools/
 ---
@@ -17,23 +17,32 @@ references:
 ### Background
 `uvx` comes with `uv`, and its guide is in the uv documentation. The tool tested here is the uvx of the uv on the host.
 
-### Examples
-Print the installed version, which is the uv version; reviewed only, because the output changes with each release:
+### Use case: How do I run a tool without installing it?
+`uvx` fetches it into a cache. Reviewed only: it downloads.
 
 ```sh
-uvx --version
-```
-
-Run a tool from a package; the first run downloads it, so this is reviewed only:
-
-```sh short="Run a tool from a package"
 uvx ruff --version
 ```
 
-Run a tool from a package whose name differs from the command, with `--from`; reviewed only:
+### Use case: How do I run a tool whose package has another name?
+`--from` names the package. Reviewed only.
 
-```sh short="Run a tool from a package with another name (--from)"
+```sh
 uvx --from httpie http --version
+```
+
+### Use case: How do I run a tool at a given version?
+Add `@version` to the name. Reviewed only.
+
+```sh
+uvx ruff@0.8.0 --version
+```
+
+### Examples
+Print the version (reviewed only):
+
+```sh
+uvx --version
 ```
 
 ### Option: --from
@@ -43,7 +52,7 @@ Install the command from this package.
 A name that is not installed is downloaded from the public package index and run, so check the name before you press Enter. The tool lives in a cache, not in your project, so it is not part of your dependencies; use `uv add` for that. Each run may use a newer version unless you pin one with `name@version`.
 
 ### Portability
-The behavior is the same on every system. The examples that use the network are reviewed only: they were not run by the tests, and the ones that call a public service were checked by hand on 2026-11-10. The version example is reviewed only too, because its output changes with each release. The Common examples are reviewed only.
+The behavior is the same on every system. The examples that use the network are reviewed only: they were not run by the tests, and the ones that call a public service were checked by hand on 2026-11-10. The version example is reviewed only too, because its output changes with each release. The Common examples and the use cases are reviewed only.
 
 ## Upstream
 ### About upstream uvx
