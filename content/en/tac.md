@@ -6,7 +6,7 @@ summary: Print the lines of a file in reverse order.
 aliases: [gtac]
 tags: [text, files]
 implementations: [gnu, busybox]
-updated: 2026-12-11
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/tac-invocation.html
   - https://busybox.net/downloads/BusyBox.html
@@ -65,7 +65,7 @@ tac app.log
 `tac` reverses lines, not the characters inside them; use `rev` for that. It needs the whole input before it can print, so it does not work on endless input such as `tail -f`. A file whose last line has no newline ends up with its first and second lines run together unless you add one.
 
 ### Portability
-This page has no Apple view: macOS has no `tac`, and `tail -r file` is its equivalent, which GNU `tail` does not have. The Common examples were executed on GNU coreutils 9.11 and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils; BusyBox was not run for them.
+This page has no Apple view: macOS has no `tac`, and `tail -r file` is its equivalent, which GNU `tail` does not have. The Common example was executed on GNU coreutils 9.11 (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils; BusyBox was not run for them.
 
 ## GNU
 ### About GNU tac
@@ -76,7 +76,7 @@ Use this string instead of a newline as the end of each record.
 
 ## BusyBox
 ### About BusyBox tac
-BusyBox bundles tac as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles tac as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `tac` supports the options used in the Common examples. Others, and GNU long options, depend on the build.

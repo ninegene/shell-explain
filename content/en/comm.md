@@ -6,7 +6,7 @@ summary: Compare two sorted files and show lines unique to each or shared.
 aliases: [gcomm]
 tags: [text, files, compare]
 implementations: [gnu, apple, busybox]
-updated: 2026-12-11
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/comm-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=comm&sektion=1
@@ -70,7 +70,7 @@ Hide the third column, the lines in both files.
 Unsorted input gives wrong answers without an error, and GNU may print a warning about it. Both files must also be sorted the same way, for example with the same `LC_ALL`, so sort them with the same settings you use for `comm`. When you show all three columns, the second and third are indented with tabs, which can confuse a script; hide the columns you do not need.
 
 ### Portability
-Only the three column options are in the Common examples. GNU adds `--check-order` and `--output-delimiter`, and macOS has `-i` to ignore case. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
+Only the three column options are in the Common examples. GNU adds `--check-order` and `--output-delimiter`, and macOS has `-i` to ignore case. The Common example was executed on GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU comm
@@ -98,7 +98,7 @@ macOS `comm` has `-i` to ignore case when comparing. It has no `--check-order` o
 
 ## BusyBox
 ### About BusyBox comm
-BusyBox bundles comm as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles comm as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `comm` supports `-1`, `-2` and `-3`. GNU long options depend on the build.

@@ -6,7 +6,7 @@ summary: Cut a file into pieces.
 aliases: [gsplit]
 tags: [files, text]
 implementations: [gnu, apple, busybox]
-updated: 2026-12-11
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/split-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=split&sektion=1
@@ -69,7 +69,7 @@ Put this many bytes in each piece.
 If you leave out the prefix, the pieces are named `xaa`, `xab` and so on, in the current folder, which is easy to miss. `split` never changes the original file. The suffix has two letters by default, so a file that needs more than 676 pieces needs a longer suffix (`-a` in GNU) or it stops with an error.
 
 ### Portability
-Only `-l`, `-b` and a prefix are in the Common examples. `-d` for numeric suffixes works on GNU and macOS but was rejected by BusyBox 1.37.0. GNU adds `--filter` and `--additional-suffix`, which macOS does not have. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
+Only `-l`, `-b` and a prefix are in the Common examples. `-d` for numeric suffixes works on GNU and macOS but was rejected by BusyBox 1.37.0. GNU adds `--filter` and `--additional-suffix`, which macOS does not have. The Common example was executed on GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU split
@@ -113,7 +113,7 @@ macOS `split` has `-l`, `-b`, `-d`, `-a` and `-n`, with the same meaning as in G
 
 ## BusyBox
 ### About BusyBox split
-BusyBox bundles split as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles split as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `split` supports `-l`, `-b` and a prefix. In the 1.37.0 check it rejected `-d`, so numeric suffixes are not available; other options depend on the build.

@@ -129,7 +129,7 @@ This is the test in the system folders of macOS. It follows the BSD implementati
 
 ## BusyBox
 ### About BusyBox test
-BusyBox bundles test as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles test as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `test` supports the options used in the Common examples. Others, and GNU long options, depend on the build.

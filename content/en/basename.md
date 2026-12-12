@@ -6,7 +6,7 @@ summary: Print the file name part of a path, with or without its extension.
 aliases: [gbasename]
 tags: [files, paths]
 implementations: [gnu, apple, busybox]
-updated: 2026-12-11
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/basename-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=basename&sektion=1
@@ -66,7 +66,7 @@ basename /usr/local/bin/tool
 `basename` never looks at the file system: `basename logs/missing.log` prints `missing.log`. Quote a path with spaces, or it is split into several arguments. A suffix only matches at the very end, and a name that equals the suffix is left whole, so `basename .log .log` prints `.log`. In a shell script, `${path##*/}` does the same without starting a process, but it is not what a trailing slash gives you.
 
 ### Portability
-Only a path with an optional suffix is in the Common examples. `-a` and `-s` for several names differ between implementations and are not in POSIX. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
+Only a path with an optional suffix is in the Common examples. `-a` and `-s` for several names differ between implementations and are not in POSIX. The Common example was executed on GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU basename
@@ -94,7 +94,7 @@ macOS `basename` supports `-a` and `-s SUFFIX` with the same meaning as GNU's.
 
 ## BusyBox
 ### About BusyBox basename
-BusyBox bundles basename as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles basename as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `basename` prints a name with an optional suffix; `-a` and `-s` depend on the build.

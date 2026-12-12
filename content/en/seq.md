@@ -6,7 +6,7 @@ summary: Print a sequence of numbers.
 aliases: [gseq]
 tags: [text, numbers, scripts]
 implementations: [gnu, apple, busybox]
-updated: 2026-12-11
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/seq-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=seq&sektion=1
@@ -76,7 +76,7 @@ Pad numbers with leading zeros so they all have the same width.
 `seq 5 1` prints nothing, because counting up from 5 never reaches 1; give a negative step, as in `seq 5 -1 1`. `seq` is not in POSIX; on a system without it, `i=1; while [ "$i" -le 3 ]; do ...; i=$((i+1)); done` does the job, and `{1..3}` works in Bash but not in every shell.
 
 ### Portability
-Only counting with a step and `-w` are in the Common examples. The separator option `-s` ends its output differently on macOS and GNU (see the sections below). The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
+Only counting with a step and `-w` are in the Common examples. The separator option `-s` ends its output differently on macOS and GNU (see the sections below). The Common example was executed on GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU seq
@@ -104,7 +104,7 @@ With `-s`, macOS `seq` prints the separator after every number, including the la
 
 ## BusyBox
 ### About BusyBox seq
-BusyBox bundles seq as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles seq as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `seq` supports counting with a step and `-w`; `-s` and `-f` depend on the build.

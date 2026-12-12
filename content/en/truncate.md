@@ -6,7 +6,7 @@ summary: Set a file to an exact size, shrinking or extending it.
 aliases: [gtruncate]
 tags: [files, size]
 implementations: [gnu, apple, busybox]
-updated: 2026-12-11
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/truncate-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=truncate&sektion=1
@@ -66,7 +66,7 @@ Set the size in bytes, as in `-s 10`.
 Cutting a file with `truncate` loses the end of it for good, so check the size first. Making a file bigger fills it with zero bytes, not spaces. If the file does not exist, `truncate` creates it. Emptying a log that a program is writing to may leave a hole of zero bytes at the start when the program writes at its old position, unless it opened the file for appending.
 
 ### Portability
-Only `-s` with a plain number of bytes is in the Common examples. Sizes with suffixes such as `10K`, and relative sizes such as `+5`, differ between implementations. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
+Only `-s` with a plain number of bytes is in the Common examples. Sizes with suffixes such as `10K`, and relative sizes such as `+5`, differ between implementations. The Common example was executed on GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU truncate
@@ -88,7 +88,7 @@ macOS `truncate` accepts `-s` with a size, including a leading `+` or `-` for a 
 
 ## BusyBox
 ### About BusyBox truncate
-BusyBox bundles truncate as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles truncate as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `truncate` supports the options used in the Common examples. Others, and GNU long options, depend on the build.

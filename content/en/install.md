@@ -6,7 +6,7 @@ summary: Copy files and set their permissions, or create directories.
 aliases: [ginstall]
 tags: [files, permissions, scripts]
 implementations: [gnu, apple, busybox]
-updated: 2026-12-11
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/install-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=install&sektion=1
@@ -76,7 +76,7 @@ Create the named directories, with any missing parents, instead of copying files
 `install` replaces an existing destination. The default mode is 755 even for a plain file, so give `-m 644` for data. Owner and group options such as `-o` and `-g` usually need administrator rights. Unlike `cp -p`, `install` does not keep the original times unless you ask with `-p`.
 
 ### Portability
-Only `-m` with a file and `-d` are in the Common examples. GNU `-D` creates missing parent folders of the destination, which macOS does not do with the same option. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
+Only `-m` with a file and `-d` are in the Common examples. GNU `-D` creates missing parent folders of the destination, which macOS does not do with the same option. The Common example was executed on GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU install
@@ -101,7 +101,7 @@ On macOS, `-D` is not the GNU option that creates parent folders: the same comma
 
 ## BusyBox
 ### About BusyBox install
-BusyBox bundles install as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles install as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `install` supports the options used in the Common examples. Others, and GNU long options, depend on the build.

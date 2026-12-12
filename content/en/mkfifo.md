@@ -6,7 +6,7 @@ summary: Create a named pipe, a file that connects two programs.
 aliases: [gmkfifo]
 tags: [files, pipes, ipc]
 implementations: [gnu, apple, busybox]
-updated: 2026-12-11
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/mkfifo-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=mkfifo&sektion=1
@@ -62,7 +62,7 @@ Set the permission bits of the pipe, as in `-m 600`.
 Opening a named pipe blocks until the other side opens it, so `cat p` with no writer waits forever; run the writer in the background or in another terminal. Data in a pipe is not stored: when the last reader closes it, unread data is lost. A named pipe stays on disk until you remove it with `rm`, and an empty one looks like a file of size 0.
 
 ### Portability
-Only creating a pipe is in the Common examples. GNU adds `-Z` for a security context. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
+Only creating a pipe is in the Common examples. GNU adds `-Z` for a security context. The Common example was executed on GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU mkfifo
@@ -74,7 +74,7 @@ This is the mkfifo in the system folders of macOS. It follows the BSD implementa
 
 ## BusyBox
 ### About BusyBox mkfifo
-BusyBox bundles mkfifo as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles mkfifo as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `mkfifo` supports the options used in the Common examples. Others, and GNU long options, depend on the build.

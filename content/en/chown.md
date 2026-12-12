@@ -6,7 +6,7 @@ summary: Change the owner and group of files.
 aliases: [gchown]
 tags: [files, permissions]
 implementations: [gnu, apple, busybox]
-updated: 2026-12-11
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/chown-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=chown&sektion=1
@@ -82,7 +82,7 @@ Change the owner of folders and everything inside them.
 `chown -R` on the wrong folder can change the owner of thousands of files, and it has no undo; check the path first. Be careful with `-R` and symbolic links, because a link can lead outside the folder you meant. Giving a file to another user is a one-way move for a normal user, since only an administrator can take it back. Use `chmod` for permissions; `chown` does not change them.
 
 ### Portability
-Only owner, `OWNER:GROUP` and `-R` are in the Common examples, using your own IDs. The old `OWNER.GROUP` spelling with a dot is not portable. The examples use numeric IDs from `id`, which work everywhere. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
+Only owner, `OWNER:GROUP` and `-R` are in the Common examples, using your own IDs. The old `OWNER.GROUP` spelling with a dot is not portable. The examples use numeric IDs from `id`, which work everywhere. The Common example was executed on GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU chown
@@ -100,7 +100,7 @@ macOS `chown` is in `/usr/sbin`. It has `-R`, `-h` and `-L`, but not GNU's `--re
 
 ## BusyBox
 ### About BusyBox chown
-BusyBox bundles chown as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles chown as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `chown` supports the options used in the Common examples. Others, and GNU long options, depend on the build.

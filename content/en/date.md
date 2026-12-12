@@ -6,7 +6,7 @@ summary: Print the date and time in a chosen format.
 aliases: [gdate]
 tags: [time, system]
 implementations: [gnu, apple, busybox]
-updated: 2026-12-10
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/date-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=date&sektion=1
@@ -85,7 +85,7 @@ Use Coordinated Universal Time instead of the local time zone.
 A format without the leading `+` is read as a new time to set, not as a layout. `%Z` prints an abbreviation such as `PST`, which is ambiguous; use `%z` for a numeric offset when a script needs one. Showing or converting a time given on the command line differs between implementations, so the Common examples only print the current time.
 
 ### Portability
-The Common examples use `-u` and the `%Y %m %d %H %M %S %s %A %Z` conversions, which all three implementations accept. Reading or converting a specific time (`-d` on GNU, `-r` and `-j -f` on macOS) is different on each, and the examples are in the sections below. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them. They use only options that GNU, macOS and BusyBox document.
+The Common examples use `-u` and the `%Y %m %d %H %M %S %s %A %Z` conversions, which all three implementations accept. Reading or converting a specific time (`-d` on GNU, `-r` and `-j -f` on macOS) is different on each, and the examples are in the sections below. The Common example was executed on GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them. They use only options that GNU, macOS and BusyBox document.
 
 ## GNU
 ### About GNU date
@@ -123,7 +123,7 @@ date -u -j -f '%Y-%m-%d %H:%M:%S' '2026-11-08 12:00:00' +%s
 
 ## BusyBox
 ### About BusyBox date
-BusyBox bundles date as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles date as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox examples
 BusyBox accepts `-d @seconds` like GNU:

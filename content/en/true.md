@@ -67,7 +67,7 @@ true && true && echo both
 `true` ignores its arguments, so `true anything` still succeeds. In a script with `set -e`, a failing command stops the script unless it is followed by `|| true`. The shell also has the `:` builtin, which does the same job; use whichever your team knows. A loop `while true` needs a `break` or an `exit`, or it never ends.
 
 ### Portability
-The Common examples ran in the Bash builtin, GNU true, macOS `/usr/bin/true` and BusyBox true with the same output. GNU `true --help` and `--version` print text, and other implementations ignore them. The Common example was executed on Bash 5.2, GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
+The Common examples ran in the Bash builtin, GNU true, macOS `/usr/bin/true` with the same output; BusyBox was not run for the current example. GNU `true --help` and `--version` print text, and other implementations ignore them. The Common example was executed on Bash 5.2, GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## Bash
 ### About Bash true
@@ -83,7 +83,7 @@ This is the true in the system folders of macOS. It follows the BSD implementati
 
 ## BusyBox
 ### About BusyBox true
-BusyBox bundles true as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles true as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `true` supports the options used in the Common examples. Others, and GNU long options, depend on the build.

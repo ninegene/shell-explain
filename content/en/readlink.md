@@ -6,7 +6,7 @@ summary: Show where a symbolic link points, or resolve a path completely.
 aliases: [greadlink]
 tags: [files, links, paths]
 implementations: [gnu, apple, busybox]
-updated: 2026-12-11
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/readlink-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=readlink&sektion=1
@@ -62,7 +62,7 @@ Follow every link in the path, as far as it goes, and print the absolute path of
 Plain `readlink` shows only one step: if `a` points to `b` and `b` points to `c`, it prints `b`. Use `-f` for the final target. A file that is not a link produces no output and exit status 1, which is easy to miss in a script.
 
 ### Portability
-Only the plain form and `-f` are in the Common examples. GNU's `-e`, `-m`, `-n` and `-z` are not shared by every implementation. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
+Only the plain form and `-f` are in the Common examples. GNU's `-e`, `-m`, `-n` and `-z` are not shared by every implementation. The Common example was executed on GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU readlink
@@ -90,7 +90,7 @@ macOS `readlink` has `-f` and `-n`; it does not have GNU's `-e` and `-m`.
 
 ## BusyBox
 ### About BusyBox readlink
-BusyBox bundles readlink as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles readlink as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `readlink` supports `-f`. `-e` and `-m` depend on the build.

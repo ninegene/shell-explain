@@ -6,7 +6,7 @@ summary: Print an old-style checksum and block count of files.
 aliases: [gsum]
 tags: [files, checksum]
 implementations: [gnu, apple, busybox]
-updated: 2026-12-11
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/sum-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=sum&sektion=1
@@ -52,7 +52,7 @@ printf '' | sum | awk '{print $1}'
 A 16-bit checksum has only 65,536 values, so two different files will often match by chance; do not use `sum` to prove files are equal. The spacing of the output is not the same on all systems, so split on whitespace. The block count is rounded up, so a 3-byte file counts as 1.
 
 ### Portability
-Only the default BSD algorithm is in the Common examples. GNU also has `-s` for the System V algorithm, which gives different numbers. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
+Only the default BSD algorithm is in the Common examples. GNU also has `-s` for the System V algorithm, which gives different numbers. The Common example was executed on GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU sum
@@ -70,7 +70,7 @@ macOS `sum` prints the BSD checksum and block count, and does not have `--sysv`.
 
 ## BusyBox
 ### About BusyBox sum
-BusyBox bundles sum as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles sum as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `sum` prints the same two numbers. In the 1.37.0 check it did not print the file name after them for a single file, which GNU and macOS do.

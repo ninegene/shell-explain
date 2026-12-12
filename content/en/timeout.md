@@ -6,7 +6,7 @@ summary: Run a command and stop it if it takes too long.
 aliases: [gtimeout]
 tags: [scripts, process]
 implementations: [gnu, busybox]
-updated: 2026-12-11
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/timeout-invocation.html
   - https://busybox.net/downloads/BusyBox.html
@@ -61,7 +61,7 @@ Send this signal instead of `TERM` when the time is up.
 A command can ignore `TERM`, in which case it keeps running; use `-s KILL` or GNU's `-k` to follow up. `timeout` stops the command it started, but the command's children may survive. The exit status for a timeout is 124 on GNU, and may be different on other implementations, so test for "not 0" unless you know which you have. The time can have a suffix such as `m` for minutes in GNU.
 
 ### Portability
-This page has no Apple view: macOS has no `timeout`; a script there can install `gtimeout` from GNU coreutils. Only whole seconds and `-s` are in the Common examples. The Common examples were executed on GNU coreutils 9.11 and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils; BusyBox was not run for them.
+This page has no Apple view: macOS has no `timeout`; a script there can install `gtimeout` from GNU coreutils. Only whole seconds and `-s` are in the Common examples. The Common example was executed on GNU coreutils 9.11 (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils; BusyBox was not run for them.
 
 ## GNU
 ### About GNU timeout
@@ -79,7 +79,7 @@ Send `KILL` this long after the first signal if the command is still running.
 
 ## BusyBox
 ### About BusyBox timeout
-BusyBox bundles timeout as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles timeout as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `timeout` supports the options used in the Common examples. Others, and GNU long options, depend on the build.

@@ -76,7 +76,7 @@ Print a repeated factor as `p^e`.
 
 ## BusyBox
 ### About BusyBox factor
-BusyBox bundles factor as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles factor as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `factor` supports the options used in the Common examples. Others, and GNU long options, depend on the build.

@@ -6,7 +6,7 @@ summary: Print a CRC checksum and the byte count of files.
 aliases: [gcksum]
 tags: [files, checksum]
 implementations: [gnu, apple, busybox]
-updated: 2026-12-11
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/cksum-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=cksum&sektion=1
@@ -66,7 +66,7 @@ printf '' | cksum
 A CRC is easy to forge on purpose, so do not use `cksum` where someone may tamper with the file; use `sha256sum`. Two different files can have the same CRC, though that is rare by accident. The number is not a hash in the `md5sum` sense and it is printed in decimal.
 
 ### Portability
-Only the default POSIX algorithm is in the Common examples. GNU 9 adds `-a` to choose other algorithms; macOS has `-o` for historic algorithms instead. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
+Only the default POSIX algorithm is in the Common examples. GNU 9 adds `-a` to choose other algorithms; macOS has `-o` for historic algorithms instead. The Common example was executed on GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU cksum
@@ -91,7 +91,7 @@ macOS `cksum` has `-o 1`, `-o 2` and `-o 3` for historic algorithms, and no `-a`
 
 ## BusyBox
 ### About BusyBox cksum
-BusyBox bundles cksum as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles cksum as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `cksum` prints the CRC, the byte count and the name. Other options depend on the build.

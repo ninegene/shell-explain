@@ -6,7 +6,7 @@ summary: Convert tabs to spaces.
 aliases: [gexpand]
 tags: [text, formatting]
 implementations: [gnu, apple, busybox]
-updated: 2026-12-11
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/expand-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=expand&sektion=1
@@ -64,7 +64,7 @@ Set the distance between tab stops, in columns, as in `-t 4`.
 A tab moves to the next tab stop, not a fixed number of spaces, so `a<TAB>b` and `abcdefg<TAB>b` produce different amounts of space. `expand` reads a file and writes to standard output; it does not change the file in place. In a Makefile a tab is required, so never run `expand` on one.
 
 ### Portability
-Only `-t` with one number is in the Common examples. GNU also accepts a list of stops and `-i` to change only leading tabs, which is not in every implementation. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
+Only `-t` with one number is in the Common examples. GNU also accepts a list of stops and `-i` to change only leading tabs, which is not in every implementation. The Common example was executed on GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU expand
@@ -89,7 +89,7 @@ macOS `expand` has `-t`. It does not have GNU's `-i`.
 
 ## BusyBox
 ### About BusyBox expand
-BusyBox bundles expand as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles expand as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `expand` supports `-t`. `-i` and the list form of `-t` depend on the build.
