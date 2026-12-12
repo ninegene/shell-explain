@@ -6,7 +6,7 @@ summary: Do nothing and succeed.
 aliases: [gtrue]
 tags: [shell, scripts]
 implementations: [bash, gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html#index-true
   - https://www.gnu.org/software/coreutils/manual/html_node/true-invocation.html
@@ -21,42 +21,53 @@ references:
 ### Background
 The `true` command exists so that a shell script can say "success" without doing anything. Today the name covers the Bash builtin, GNU true, the true that macOS ships, and the true applet in BusyBox. They agree on exiting with status 0 and printing nothing.
 
-### Examples
-Show that the exit status is 0:
+### Use case: How do I get a success status?
+`true` does nothing and exits with 0.
 
 ```sh
 true; echo $?
 ```
 
-Run the second command because the first succeeded:
+### Use case: How do I run a second command only after the first succeeded?
+`&&` runs it on status 0.
 
 ```sh
 true && echo yes
 ```
 
-Keep a script going when a command may fail:
+### Use case: How do I keep a script going when a command may fail?
+`|| true` turns any failure into success.
 
 ```sh
 false || true; echo continued
 ```
 
-Use it as the condition of a loop that stops by itself:
+### Use case: How do I write a loop that stops by itself?
+`true` as the condition runs until `break`.
 
 ```sh
 n=0; while true; do n=$((n + 1)); test "$n" -ge 3 && break; done; echo "$n"
 ```
 
-Use it as an empty `then` branch, so the `if` has a body:
+### Use case: How do I write an empty branch?
+`true` gives the `then` a body.
 
 ```sh
 if true; then true; fi; echo ok
+```
+
+### Examples
+Chain two successes:
+
+```sh
+true && true && echo both
 ```
 
 ### Common mistakes
 `true` ignores its arguments, so `true anything` still succeeds. In a script with `set -e`, a failing command stops the script unless it is followed by `|| true`. The shell also has the `:` builtin, which does the same job; use whichever your team knows. A loop `while true` needs a `break` or an `exit`, or it never ends.
 
 ### Portability
-The Common examples ran in the Bash builtin, GNU true, macOS `/usr/bin/true` and BusyBox true with the same output. GNU `true --help` and `--version` print text, and other implementations ignore them. The Common examples were executed on Bash 5.2, GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+The Common examples ran in the Bash builtin, GNU true, macOS `/usr/bin/true` and BusyBox true with the same output. GNU `true --help` and `--version` print text, and other implementations ignore them. The Common example was executed on Bash 5.2, GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## Bash
 ### About Bash true

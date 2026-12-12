@@ -82,7 +82,7 @@ Reviewed and executed on 2026-11-08 (touch, ln, du, basename, dirname and tee on
 | `uname` | 4 use cases, 1 common example | system `/usr/bin/uname`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `hostname` | 3 use cases, 1 common example | system `/bin/hostname`, executed | n/a | BusyBox 1.37.0, executed; use cases not run on BusyBox | n/a |
 | `df` | 6 use cases, 1 common example (machine-dependent output checked by shape) | system `/bin/df`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
-| `yes` | 4 common, 1 GNU | system `/usr/bin/yes`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
+| `yes` | 4 use cases, 1 common example, 1 GNU | system `/usr/bin/yes`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `sleep` | 3 use cases, 1 common example, 1 GNU | system `/bin/sleep`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `expand` | 4 use cases, 1 common example, 1 GNU | system `/usr/bin/expand`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `unexpand` | 3 use cases, 1 common example, 1 GNU, 1 Apple | system `/usr/bin/unexpand`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
@@ -103,7 +103,7 @@ Reviewed and executed on 2026-11-08 (touch, ln, du, basename, dirname and tee on
 | `split` | 4 use cases, 1 common example, 2 GNU, 1 Apple | system `/usr/bin/split`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `csplit` | 3 use cases, 1 common example, 1 GNU | system `/usr/bin/csplit`, executed | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `fmt` | 4 use cases, 1 common example | system `/usr/bin/fmt`, executed | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
-| `factor` | 4 common, 1 GNU | not shipped by macOS (checked on the host) | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
+| `factor` | 4 use cases, 1 common example, 1 GNU | not shipped by macOS (checked on the host) | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `expr` | 6 use cases, 1 common example, 1 GNU | system `/bin/expr`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `nproc` | 2 common, 1 GNU (output checked by shape) | not shipped by macOS (checked on the host) | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
 | `timeout` | 4 use cases, 1 common example, 1 GNU | not shipped by macOS (checked on the host) | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
@@ -117,9 +117,9 @@ Reviewed and executed on 2026-11-08 (touch, ln, du, basename, dirname and tee on
 | `nice` | 2 use cases, 1 common example, 1 GNU | system `/usr/bin/nice`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
 | `sync` | 3 common, 1 GNU | system `/bin/sync`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
 | `sum` | 3 use cases, 1 common example | system `/usr/bin/sum`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | n/a |
-| `tsort` | 3 common | system `/usr/bin/tsort`, executed | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
-| `pr` | 3 common (layout compared with blanks collapsed) | system `/usr/bin/pr`, executed | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
-| `pathchk` | 3 common | system `/usr/bin/pathchk`, executed | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
+| `tsort` | 3 use cases, 1 common example | system `/usr/bin/tsort`, executed | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
+| `pr` | 3 use cases, 1 common example | system `/usr/bin/pr`, executed | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
+| `pathchk` | 3 use cases, 1 common example | system `/usr/bin/pathchk`, executed | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `groups` | 2 common (shape only) | system `/usr/bin/groups`, executed | coreutils 9.11 on macOS only | BusyBox 1.37.0, executed; GNU ran on macOS with Homebrew coreutils only (not installed in the Alpine guest) | n/a |
 | `logname` | 2 common (shape only) | system `/usr/bin/logname`, executed | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `tty` | 3 common, 1 GNU, 1 Apple | system `/usr/bin/tty`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | n/a |
@@ -138,9 +138,9 @@ Reviewed and executed on 2026-11-08 (touch, ln, du, basename, dirname and tee on
 | `echo` | 8 use cases, 1 common example, 2 Bash, 1 GNU, 1 Apple | system `/bin/echo`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | Bash 5.2.37 builtin, executed on macOS (use cases on Bash 5.3.0) |
 | `printf` | 9 use cases, 1 common example, 2 Bash | system `/usr/bin/printf`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | Bash 5.2.37 builtin, executed on macOS (use cases on Bash 5.3.0) |
 | `pwd` | 4 use cases, 1 common example | system `/bin/pwd`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | Bash 5.2.37 builtin, executed on macOS |
-| `true` | 5 common | system `/usr/bin/true`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | Bash 5.2.37 builtin, executed on macOS |
-| `false` | 4 common | system `/usr/bin/false`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed | Bash 5.2.37 builtin, executed on macOS |
-| `test` | 9 common | system `/bin/test`, executed | coreutils 9.11, executed in the Linux guest only (GNU `test --version` prints no banner, so it is not auto-identified) | BusyBox 1.37.0 and coreutils 9.11, executed | Bash 5.2.37 builtin, executed on macOS |
+| `true` | 5 use cases, 1 common example | system `/usr/bin/true`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | Bash 5.2.37 builtin, executed on macOS |
+| `false` | 4 use cases, 1 common example | system `/usr/bin/false`, executed | coreutils 9.11, executed | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | Bash 5.2.37 builtin, executed on macOS |
+| `test` | 9 use cases, 1 common example | system `/bin/test`, executed | coreutils 9.11, executed in the Linux guest only (GNU `test --version` prints no banner, so it is not auto-identified) | BusyBox 1.37.0 and coreutils 9.11, executed; use cases not run on BusyBox | Bash 5.2.37 builtin, executed on macOS |
 | `kill` | 7 use cases, 1 common example | system `/bin/kill`, executed | no GNU view (the coreutils builds used do not include `kill`) | BusyBox 1.37.0, executed; use cases not run on BusyBox | Bash 5.2.37 builtin, executed on macOS |
 | `arch` | 2 common (shape only) | system `/usr/bin/arch`, executed | no GNU view (not installed by the coreutils builds used) | BusyBox 1.37.0, executed | n/a |
 | `numfmt` | 7 use cases, 1 common example | not shipped by macOS (checked on the host) | coreutils 9.11, executed | no BusyBox applet (checked with `busybox --list`) | n/a |
@@ -152,9 +152,9 @@ Reviewed and executed on 2026-11-08 (touch, ln, du, basename, dirname and tee on
 | `runcon` | 3 GNU, reviewed only (needs SELinux) | not shipped by macOS (checked on the host) | not executed | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `coreutils` | 3 GNU (multi-call program) | not shipped by macOS (checked on the host) | coreutils 9.11, executed in the Linux guest only (Homebrew does not install it) | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `diff` | 6 use cases, 1 common example, 1 GNU, 1 Apple | system `/usr/bin/diff` (Apple diff, based on FreeBSD diff), executed | GNU 3.12 from a conda install managed by mise on the host, executed, and Alpine diffutils 3.12 in the guest | BusyBox 1.37.0, executed; use cases not run on BusyBox | n/a |
-| `cmp` | 4 common, 1 GNU, 1 Apple | system `/usr/bin/cmp`, executed | GNU 3.12 from a conda install managed by mise on the host, executed, and Alpine diffutils 3.12 in the guest | BusyBox 1.37.0, executed | n/a |
-| `diff3` | 2 common | system `/usr/bin/diff3`, executed | GNU 3.12 from a conda install managed by mise on the host, executed, and Alpine diffutils 3.12 in the guest (with the matching `diff` put on the path) | no BusyBox applet (checked with `busybox --list`) | n/a |
-| `sdiff` | 3 common (layout compared with blanks collapsed) | system `/usr/bin/sdiff`, executed | GNU 3.12 from a conda install managed by mise on the host, executed, and Alpine diffutils 3.12 in the guest | no BusyBox applet (checked with `busybox --list`) | n/a |
+| `cmp` | 4 use cases, 1 common example, 1 GNU, 1 Apple | system `/usr/bin/cmp`, executed | GNU 3.12 from a conda install managed by mise on the host, executed, and Alpine diffutils 3.12 in the guest | BusyBox 1.37.0, executed; use cases not run on BusyBox | n/a |
+| `diff3` | 2 use cases, 1 common example | system `/usr/bin/diff3`, executed | GNU 3.12 from a conda install managed by mise on the host, executed, and Alpine diffutils 3.12 in the guest (with the matching `diff` put on the path) | no BusyBox applet (checked with `busybox --list`) | n/a |
+| `sdiff` | 3 use cases, 1 common example | system `/usr/bin/sdiff`, executed | GNU 3.12 from a conda install managed by mise on the host, executed, and Alpine diffutils 3.12 in the guest | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `patch` | 5 use cases, 1 common example | system `/usr/bin/patch` (2.0-12u11-Apple), executed | GNU patch 2.8, executed on the host (mise conda) and in the guest (Alpine patch) | no BusyBox applet (checked with `busybox --list`) | n/a |
 | `zcat` | 5 use cases, 1 common example, 1 GNU, 1 Apple | system `/usr/bin/zcat` and `gzcat`, executed | gzip 1.14 on the host and Alpine gzip in the guest (a shell script, so not identified automatically) | BusyBox 1.37.0, executed; use cases not run on BusyBox | n/a |
 | `zgrep` | 7 use cases, 1 common example | system `/usr/bin/zgrep`, executed | GNU gzip scripts, executed in the Linux guest only (the probe does not run scripts, so the host cannot select them) | no BusyBox applet (checked with `busybox --list`) | n/a |
@@ -177,7 +177,7 @@ Reviewed and executed on 2026-11-08 (touch, ln, du, basename, dirname and tee on
 | `updatedb` | 3 GNU executed | not shipped by macOS (`/usr/libexec/locate.updatedb` is another program) | GNU findutils 4.10.0 on the host; not installed in the Linux guest | no BusyBox applet | n/a |
 | `findutils` | 2 reviewed only (package overview) | not applicable (macOS ships BSD tools) | GNU findutils 4.10.0 | not applicable | n/a |
 | `diffutils` | 2 reviewed only (package overview) | not applicable (macOS ships BSD tools) | GNU diffutils 3.12 | not applicable | n/a |
-| `cd` | 5 common, 2 Bash | n/a | n/a | n/a | Bash 5.2.37, executed on macOS; zsh/dash not covered |
+| `cd` | 5 use cases, 1 common example, 2 Bash | n/a | n/a | n/a | Bash 5.2.37, executed on macOS; zsh/dash not covered |
 
 Expected output is compared exactly, except directory-traversal order, which is compared as a set of lines, and column padding (`wc`, `uniq -c`, `cat -n`), which is compared with blanks collapsed. Examples that never end are marked reviewed only. Current-time examples (`date`) check only the shape of the output, and `stat` has no portable report format, so its per-implementation examples check the chosen fields. `cd` examples check success only, since the resulting directory is a temporary path. Checks: Go tests for the macOS/Homebrew rows and Bash (`just test`), `python3 -B scripts/linux-smoke.py` for the Linux rows, then `just check` and `just web-test`. Upstream manuals are listed in each page's references.
 

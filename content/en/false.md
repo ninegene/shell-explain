@@ -6,7 +6,7 @@ summary: Do nothing and fail.
 aliases: [gfalse]
 tags: [shell, scripts]
 implementations: [bash, gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html#index-false
   - https://www.gnu.org/software/coreutils/manual/html_node/false-invocation.html
@@ -21,36 +21,46 @@ references:
 ### Background
 The `false` command exists so that a shell script can say "failure" without doing anything. Today the name covers the Bash builtin, GNU false, the false that macOS ships, and the false applet in BusyBox. They agree on exiting with a non-zero status and printing nothing.
 
-### Examples
-Show that the exit status is 1:
+### Use case: How do I get a failure status?
+`false` does nothing and exits with 1.
 
 ```sh
 false; echo $?
 ```
 
-Run the `||` branch because the first command failed:
+### Use case: How do I run a command because another one failed?
+`||` runs it on a non-zero status.
 
 ```sh
 false || echo failed
 ```
 
-Choose the `else` branch of an `if`:
+### Use case: How do I choose the else branch?
+`false` as the condition skips the `then`.
 
 ```sh
 if false; then echo a; else echo b; fi
 ```
 
-The `&&` branch is skipped after a failure:
+### Use case: How do I see that && skips after a failure?
+The `&&` branch is not run.
 
 ```sh
 false && echo skipped; echo end
+```
+
+### Examples
+Negate a failure:
+
+```sh
+! false && echo negated
 ```
 
 ### Common mistakes
 `false` ignores its arguments. Do not treat the exact number 1 as part of its contract in a portable script: test for "not zero", as `if ! cmd` does. In a script with `set -e`, a bare `false` stops the script, which is a handy way to see whether `set -e` is on. `false` never prints anything, so a failure is silent.
 
 ### Portability
-The Common examples ran in the Bash builtin, GNU false, macOS `/usr/bin/false` and BusyBox false with the same output. The Common examples were executed on Bash 5.2, GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+The Common examples ran in the Bash builtin, GNU false, macOS `/usr/bin/false` and BusyBox false with the same output. The Common example was executed on Bash 5.2, GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## Bash
 ### About Bash false

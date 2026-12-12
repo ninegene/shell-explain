@@ -6,7 +6,7 @@ summary: Print the prime factors of numbers.
 aliases: [gfactor]
 tags: [numbers, math]
 implementations: [gnu, busybox]
-updated: 2026-11-18
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/factor-invocation.html
   - https://busybox.net/downloads/BusyBox.html
@@ -19,36 +19,46 @@ references:
 ### Background
 `factor` is part of GNU coreutils and is also an applet in BusyBox. macOS does not ship it. They agree on the output format `N: p1 p2 ...`.
 
-### Examples
-Factor a number:
+### Use case: How do I factor a number?
+The answer is the number, a colon and its prime factors.
 
 ```sh
 factor 12
 ```
 
-Factor several numbers at once:
+### Use case: How do I factor several numbers at once?
+Give them all as arguments.
 
 ```sh
 factor 12 17
 ```
 
-Read the numbers from standard input:
+### Use case: How do I factor numbers that come from a pipe?
+`factor` reads standard input when it has no arguments.
 
 ```sh
 echo 30 | factor
 ```
 
-Check whether a number is prime: a prime has exactly one factor, itself:
+### Use case: How do I check whether a number is prime?
+A prime has exactly one factor, itself, so the count of factors is 1.
 
-```sh short="Check whether a number is prime (one factor)"
+```sh
 factor 17 | awk '{print NF - 1}'
+```
+
+### Examples
+Factor a larger number:
+
+```sh
+factor 100
 ```
 
 ### Common mistakes
 A prime prints as `17: 17`, which is easy to read as a mistake. Very large numbers can take a long time, and the limit differs between implementations. `factor` accepts only non-negative whole numbers.
 
 ### Portability
-This page has no Apple view: macOS has no `factor`. The Common examples were executed on GNU coreutils 9.11 and BusyBox 1.37.0 (see the development guide for the exact check).
+This page has no Apple view: macOS has no `factor`. The Common example was executed on GNU coreutils 9.11 (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils; BusyBox was not run for them.
 
 ## GNU
 ### About GNU factor

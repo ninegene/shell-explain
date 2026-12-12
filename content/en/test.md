@@ -6,7 +6,7 @@ summary: Check files, strings and numbers, and report with the exit status.
 aliases: [gtest, "["]
 tags: [shell, scripts, conditions]
 implementations: [bash, gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html#index-test
   - https://www.gnu.org/software/coreutils/manual/html_node/test-invocation.html
@@ -21,59 +21,74 @@ references:
 ### Background
 The `test` command, also written `[`, is how shell scripts have always asked questions about files and values. Today the name covers the Bash builtin, GNU test, the test that macOS ships, and the test applet in BusyBox. They agree on the file tests `-e`, `-f`, `-d`, `-s`, `-r`, the string tests `-z`, `-n`, `=` and the number tests `-eq`, `-lt`, `-gt`.
 
-### Examples
-Check that a folder exists:
+### Use case: How do I check that a folder exists?
+`-d` is true for a folder.
 
 ```sh
 test -d logs && echo dir
 ```
 
-Check that a regular file exists:
+### Use case: How do I check that a regular file exists?
+`-f` is true for a regular file.
 
 ```sh
 test -f notes.txt && echo file
 ```
 
-Check that something does not exist:
+### Use case: How do I check that something does not exist?
+`-e` is true for anything that exists.
 
 ```sh
 test -e missing.txt || echo missing
 ```
 
-Check that a file is not empty:
+### Use case: How do I check that a file is not empty?
+`-s` is true when the size is above zero.
 
 ```sh
 test -s notes.txt && echo nonempty
 ```
 
-Check that a string is empty:
+### Use case: How do I check that a string is empty?
+`-z` is true for an empty string.
 
 ```sh
 test -z "" && echo empty
 ```
 
-Compare strings with a single equals sign:
+### Use case: How do I compare two strings?
+Use a single equals sign.
 
 ```sh
 test "a" = "a" && echo equal
 ```
 
-Compare numbers with `-lt`:
+### Use case: How do I compare two numbers?
+`-lt` means less than; `-gt`, `-eq` and the like exist too.
 
 ```sh
 test 3 -lt 5 && echo yes
 ```
 
-Negate a test with `!`:
+### Use case: How do I negate a test?
+`!` reverses the result.
 
 ```sh
 test ! -e missing.txt && echo not there
 ```
 
-Write the same test with brackets; the spaces inside them are required:
+### Use case: How do I write a test with brackets?
+The spaces inside the brackets are required.
 
-```sh short="The same test with brackets (the spaces are required)"
+```sh
 [ -n "x" ] && echo set
+```
+
+### Examples
+Check that a file can be run:
+
+```sh
+test -x /bin/sh && echo executable
 ```
 
 ### Option: -e
@@ -98,7 +113,7 @@ True if the string is not empty.
 Spaces matter: `[ -f file ]` works, and `[-f file]` is an error. Quote variables, as in `test "$a" = "$b"`, or an empty value shifts the arguments. Use `=` for strings and `-eq` for numbers: `[ 10 = 10.0 ]` is false and `[ 10 -eq 10 ]` is true. Do not use `-a` and `-o` to combine tests, because they are ambiguous; chain several `test` commands with `&&` and `||`. The Bash `[[ ... ]]` is a different, shell-only keyword and is not covered here.
 
 ### Portability
-Only the tests listed above are in the Common examples. `==` for strings, `-a` and `-o`, `-nt`, `-ot` and `-ef` are common but not in POSIX. The examples use `test`; the `[` form runs the shell builtin in the executable checks. The Common examples were executed on Bash 5.2, GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only the tests listed above are in the Common examples. `==` for strings, `-a` and `-o`, `-nt`, `-ot` and `-ef` are common but not in POSIX. The examples use `test`; the `[` form runs the shell builtin in the executable checks. The Common example was executed on Bash 5.2, GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## Bash
 ### About Bash test
