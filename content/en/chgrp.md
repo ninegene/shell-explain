@@ -6,7 +6,7 @@ summary: Change the group of files.
 aliases: [gchgrp]
 tags: [files, permissions]
 implementations: [gnu, apple, busybox]
-updated: 2026-12-11
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/chgrp-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=chgrp&sektion=1
@@ -66,7 +66,7 @@ Change the group of folders and everything inside them.
 A normal user can choose only groups they belong to; any other group is refused. `chgrp -R` can touch a very large number of files, so check the path first. Changing the group does not change the permission bits: the group may still lack the access you want, which `chmod g+rw` gives. Use `chown :group` to set the group with `chown`.
 
 ### Portability
-Only a numeric group and `-R` are in the Common examples. Group names and numbers work, but names can differ between machines. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
+Only a numeric group and `-R` are in the Common examples. Group names and numbers work, but names can differ between machines. The Common example was executed on GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU chgrp
@@ -78,7 +78,7 @@ This is the chgrp in the system folders of macOS. It follows the BSD implementat
 
 ## BusyBox
 ### About BusyBox chgrp
-BusyBox bundles chgrp as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles chgrp as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `chgrp` supports the options used in the Common examples. Others, and GNU long options, depend on the build.

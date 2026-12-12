@@ -6,7 +6,7 @@ summary: Shuffle lines into a random order, or pick random lines.
 aliases: [gshuf]
 tags: [text, random]
 implementations: [gnu, busybox]
-updated: 2026-12-11
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/shuf-invocation.html
   - https://busybox.net/downloads/BusyBox.html
@@ -58,7 +58,7 @@ shuf -i 1-3 | sort -n | paste -sd, -
 `shuf` is not a source of security-grade randomness; use a proper tool for keys. Without `-n`, every line is read into memory. Run twice, it gives different results, so a test that compares output needs `sort` or a count. `-n` larger than the number of lines just prints all of them.
 
 ### Portability
-This page has no Apple view: macOS has no `shuf`. Common substitutes there are `sort -R` (which groups equal lines together) and `jot -r`. The Common examples were executed on GNU coreutils 9.11 and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils; BusyBox was not run for them.
+This page has no Apple view: macOS has no `shuf`. Common substitutes there are `sort -R` (which groups equal lines together) and `jot -r`. The Common example was executed on GNU coreutils 9.11 (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils; BusyBox was not run for them.
 
 ## GNU
 ### About GNU shuf
@@ -85,7 +85,7 @@ Pick with replacement, so lines can repeat.
 
 ## BusyBox
 ### About BusyBox shuf
-BusyBox bundles shuf as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles shuf as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `shuf` supports the options used in the Common examples. Others, and GNU long options, depend on the build.

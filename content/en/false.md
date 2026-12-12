@@ -60,7 +60,7 @@ Negate a failure:
 `false` ignores its arguments. Do not treat the exact number 1 as part of its contract in a portable script: test for "not zero", as `if ! cmd` does. In a script with `set -e`, a bare `false` stops the script, which is a handy way to see whether `set -e` is on. `false` never prints anything, so a failure is silent.
 
 ### Portability
-The Common examples ran in the Bash builtin, GNU false, macOS `/usr/bin/false` and BusyBox false with the same output. The Common example was executed on Bash 5.2, GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
+The Common examples ran in the Bash builtin, GNU false, macOS `/usr/bin/false` with the same output; BusyBox was not run for the current example. The Common example was executed on Bash 5.2, GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## Bash
 ### About Bash false
@@ -76,7 +76,7 @@ This is the false in the system folders of macOS. It follows the BSD implementat
 
 ## BusyBox
 ### About BusyBox false
-BusyBox bundles false as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles false as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `false` supports the options used in the Common examples. Others, and GNU long options, depend on the build.

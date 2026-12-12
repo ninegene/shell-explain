@@ -6,7 +6,7 @@ summary: Compute or verify SHA-256 checksums of files.
 aliases: [gsha256sum]
 tags: [files, checksum, security]
 implementations: [gnu, apple, busybox]
-updated: 2026-12-11
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/sha2-utilities.html
   - https://man.freebsd.org/cgi/man.cgi?query=sha256sum&sektion=1
@@ -87,7 +87,7 @@ Read digests and file names from a file, and check that each file still matches.
 Hashing `echo text` and `printf text` gives different digests, because `echo` adds a newline; make sure you hash what you mean to. A digest proves a file is unchanged only if the digest itself came from a source you trust, for example over a different channel than the file. The text mode and binary mode markers (`-t` and `-b`) make no difference on Linux and macOS. Checking with `-c` needs the file names in the list to be reachable from where you run it.
 
 ### Portability
-Only the plain form and `-c` are in the Common examples; the output line `digest  file` (two spaces) is the same on all the implementations here. GNU adds `--tag`, `--quiet` and `--ignore-missing`, which are also in the macOS tools, and `--zero`. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
+Only the plain form and `-c` are in the Common examples; the output line `digest  file` (two spaces) is the same on all the implementations here. GNU adds `--tag`, `--quiet` and `--ignore-missing`, which are also in the macOS tools, and `--zero`. The Common example was executed on GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU sha256sum
@@ -108,7 +108,7 @@ On macOS the same digests are also available through `shasum -a` and the BSD-sty
 
 ## BusyBox
 ### About BusyBox sha256sum
-BusyBox bundles sha256sum as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles sha256sum as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `sha256sum` supports printing digests and `-c`. GNU long options depend on the build.

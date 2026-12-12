@@ -6,7 +6,7 @@ summary: Join lines from several files side by side, or join one file's lines in
 aliases: [gpaste]
 tags: [text, columns, files]
 implementations: [gnu, apple, busybox]
-updated: 2026-12-11
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/paste-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=paste&sektion=1
@@ -79,7 +79,7 @@ Paste one file at a time: all its lines are joined into one output line.
 `paste` does not match lines by content; it just pairs the nth line of each file, so files of different lengths leave empty columns. To join by a shared key, use `join`. The default separator is a tab, which looks like spaces on a screen but is a different character when you search or sort the output.
 
 ### Portability
-Only `-d`, `-s` and `-` for standard input are in the Common examples. Behavior with a multi-character `-d` list is the same idea on every system, but check it on yours before relying on it. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
+Only `-d`, `-s` and `-` for standard input are in the Common examples. Behavior with a multi-character `-d` list is the same idea on every system, but check it on yours before relying on it. The Common example was executed on GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU paste
@@ -97,7 +97,7 @@ macOS `paste` has `-d` and `-s` as above; GNU's `-z` is not available.
 
 ## BusyBox
 ### About BusyBox paste
-BusyBox bundles paste as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles paste as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `paste` supports `-d` and `-s`. GNU long options depend on the build.

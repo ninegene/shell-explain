@@ -81,7 +81,7 @@ macOS `yes` repeats only the first argument: `yes one two` prints `one`. Use `pr
 
 ## BusyBox
 ### About BusyBox yes
-BusyBox bundles yes as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles yes as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `yes` repeats `y` or the text you give. Pass a single quoted argument for text with spaces.

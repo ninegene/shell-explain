@@ -6,7 +6,7 @@ summary: Create, list and extract archive files.
 aliases: [gtar]
 tags: [files, compression, archive]
 implementations: [gnu, apple, busybox]
-updated: 2026-12-08
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/tar/manual/tar.html
   - https://man.freebsd.org/cgi/man.cgi?query=bsdtar&sektion=1
@@ -181,7 +181,7 @@ macOS `tar` is `bsdtar` from libarchive. It lists the same member names for the 
 
 ## BusyBox
 ### About BusyBox tar
-BusyBox bundles tar as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles tar as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `tar` supports the options in the common examples; compression flags and long options depend on the build.

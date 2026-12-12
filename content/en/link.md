@@ -6,7 +6,7 @@ summary: Make a hard link with the plain two-argument form.
 aliases: [glink]
 tags: [files, links]
 implementations: [gnu, apple, busybox]
-updated: 2026-12-11
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/link-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=link&sektion=1
@@ -52,7 +52,7 @@ link notes.txt h.txt && ls h.txt
 `link` has no `-s`, so it cannot make a symbolic link; use `ln -s`. Both arguments must be on the same file system, and the target must not exist yet. It refuses directories on most systems. If you need options, use `ln`.
 
 ### Portability
-Only the two-argument form exists, and it is the same on all three implementations. `ln` is the portable choice in scripts. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
+Only the two-argument form exists, and it is the same on all three implementations. `ln` is the portable choice in scripts. The Common example was executed on GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU link
@@ -70,7 +70,7 @@ macOS `link` takes exactly two arguments.
 
 ## BusyBox
 ### About BusyBox link
-BusyBox bundles link as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles link as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `link` takes exactly two arguments.
