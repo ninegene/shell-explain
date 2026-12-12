@@ -6,7 +6,7 @@ summary: Create and manage Linux virtual machines with Lima.
 aliases: [lima]
 tags: [virtual-machines, macos, devops]
 implementations: [upstream]
-updated: 2026-11-16
+updated: 2026-12-12
 references:
   - https://lima-vm.io/docs/
 ---
@@ -17,41 +17,48 @@ references:
 ### Background
 `limactl` is an open-source tool whose documentation is at lima-vm.io. The tool tested here is limactl 2.2.1. Creating and starting machines downloads an image and runs a virtual machine, so those commands are reviewed only.
 
-### Examples
-Print the installed version; reviewed only, because the output changes with each release:
-
-```sh
-limactl --version
-```
-
-Read the help text; reviewed only, because it changes with each release:
-
-```sh
-limactl help
-```
-
-Create and start a machine from a template; reviewed only because it downloads an image:
+### Use case: How do I create and start a machine from a template?
+Reviewed only: it downloads an image.
 
 ```sh
 limactl start template:default
 ```
 
-Run a shell inside the machine; reviewed only:
+### Use case: How do I open a shell inside the machine?
+Reviewed only.
 
 ```sh
 limactl shell default
 ```
 
-List the machines and their state; reviewed only because it depends on what exists:
+### Use case: How do I list the machines and their state?
+Reviewed only: it depends on what exists.
 
 ```sh
 limactl list
 ```
 
-Stop and delete a machine; reviewed only:
+### Use case: How do I stop and delete a machine?
+`--force` stops it first. Reviewed only.
+
+Warning: the machine and its data are deleted.
 
 ```sh
 limactl delete --force default
+```
+
+### Use case: How do I read the help text?
+Reviewed only: it changes with each release.
+
+```sh
+limactl help
+```
+
+### Examples
+Print the installed version (reviewed only):
+
+```sh
+limactl --version
 ```
 
 ### Subcommands
@@ -61,7 +68,7 @@ limactl delete --force default
 A machine uses disk space (often several GB) and memory while it runs: stop it with `limactl stop`. The first `start` downloads an operating system image and takes minutes. A mounted host folder is visible to the machine, so mount only what the work needs. `limactl list` with no machines prints a warning to standard error and no table. `limactl delete` removes the machine and its disk, including data inside it.
 
 ### Portability
-The commands are the same on every system where Lima runs; templates and defaults change with versions. The Common examples are reviewed only.
+The commands are the same on every system where Lima runs; templates and defaults change with versions. The Common examples are reviewed only. The use cases call remote services or change the computer, so they are reviewed only.
 
 ## Upstream
 ### About upstream limactl

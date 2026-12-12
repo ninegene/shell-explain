@@ -6,7 +6,7 @@ summary: Work with an AI coding assistant from the terminal.
 aliases: []
 tags: [ai, developer, assistant]
 implementations: [upstream]
-updated: 2026-11-16
+updated: 2026-12-12
 references:
   - https://github.com/openai/codex#readme
 ---
@@ -17,29 +17,34 @@ references:
 ### Background
 `codex` is the command of the Codex CLI, with its documentation in its repository. The tool tested here is codex-cli 0.164.0. The version and help examples are reviewed only too, because their text changes with each release.
 
-### Examples
-Print the installed version; reviewed only, because the output changes with each release:
+### Use case: How do I give it a task without an interactive session?
+`exec` runs the task. Reviewed only: it sends text to a service.
+
+Warning: it can change files in the current folder.
 
 ```sh
-codex --version
+codex exec "Add a unit test for the parser"
 ```
 
-Read the help text; reviewed only, because it changes with each release:
+### Use case: How do I start an interactive session in the current project?
+Reviewed only.
+
+```sh
+codex
+```
+
+### Use case: How do I read the help text?
+Reviewed only: it changes with each release.
 
 ```sh
 codex --help
 ```
 
-Give it a task and run it without an interactive session; reviewed only because it sends text to a service and can change files:
-
-```sh short="Run a task without an interactive session"
-codex exec "Add a unit test for the parser"
-```
-
-Start an interactive session in the current project; reviewed only:
+### Examples
+Print the installed version (reviewed only):
 
 ```sh
-codex
+codex --version
 ```
 
 ### Subcommands
@@ -49,7 +54,7 @@ codex
 Everything `codex` reads can leave your machine, so keep secrets out of the folder it works in. It can change files and run commands: read what it proposes before you approve, work in a version-controlled folder, and use its sandbox and approval settings to limit what it may do. Do not run it with approvals switched off in a folder that has anything you cannot lose. The answers can be wrong; test the changes. A session uses your account and may cost money or use a quota.
 
 ### Portability
-The tool changes quickly; check `codex --help` for your version. The Common examples are reviewed only.
+The tool changes quickly; check `codex --help` for your version. The Common examples are reviewed only. The use cases call remote services or change the computer, so they are reviewed only.
 
 ## Upstream
 ### About upstream codex

@@ -6,7 +6,7 @@ summary: Work with Microsoft Azure from the command line.
 aliases: []
 tags: [cloud, azure, devops]
 implementations: [upstream]
-updated: 2026-12-01
+updated: 2026-12-12
 references:
   - https://learn.microsoft.com/en-us/cli/azure/
 ---
@@ -17,53 +17,71 @@ references:
 ### Background
 `az` is the Azure CLI, documented in the Microsoft Learn reference. It is one program everywhere. The version tested here is azure-cli 2.93. No example on this page is run by the tests: the ones that call Azure need an account, and the others print information that depends on the computer. They are reviewed only.
 
-### Examples
-Log in with a browser; reviewed only, because it opens a browser and needs an account:
+### Use case: How do I sign in to Azure?
+Reviewed only: it opens a browser and needs an account.
 
 ```sh
 az login
 ```
 
-Show the account and subscription that commands will use; reviewed only, because it needs a login:
+### Use case: How do I see the account and subscription in use?
+Reviewed only: it needs a login.
 
 ```sh
 az account show
 ```
 
-List the subscriptions you can use, as a table; reviewed only, because it needs a login:
+### Use case: How do I list my subscriptions?
+Reviewed only: it needs a login.
 
 ```sh
 az account list --output table
 ```
 
-Choose the subscription that later commands use; reviewed only, because it changes your settings:
+### Use case: How do I choose the subscription later commands use?
+Reviewed only.
+
+Warning: this changes your Azure CLI settings.
 
 ```sh
 az account set --subscription "Example subscription"
 ```
 
-List the resource groups of the current subscription, as a table; reviewed only, because it calls Azure:
+### Use case: How do I list the resource groups?
+Reviewed only: it calls Azure.
 
 ```sh
 az group list --output table
 ```
 
-Create a resource group in a region; reviewed only, because it creates a real resource in your subscription:
+### Use case: How do I create a resource group?
+Reviewed only.
+
+Warning: this creates a real resource in your subscription.
 
 ```sh
 az group create --name example-rg --location westeurope
 ```
 
-Print only one value with a JMESPath query, here the names of the resource groups; reviewed only, because it calls Azure:
+### Use case: How do I print only the names of the resource groups?
+`--query` takes a JMESPath expression and `tsv` prints plain text. Reviewed only.
 
 ```sh
 az group list --query "[].name" --output tsv
 ```
 
-Read the help of a group of commands; reviewed only, because it changes with each release:
+### Use case: How do I read the help of a group of commands?
+Reviewed only: the text changes with each release.
 
 ```sh
 az group --help
+```
+
+### Examples
+Print the installed version (reviewed only):
+
+```sh
+az version
 ```
 
 ### Subcommands
@@ -73,7 +91,7 @@ az group --help
 Check the subscription before you run a command that changes something: `az account show` tells you which one it is, and a command with no `--subscription` uses the selected one. Deleting a resource group deletes everything inside it, with no undo, so read the name twice before `az group delete`. Results are JSON unless you pass `--output`, and a long list is easier to read with `--output table`. Keep secrets out of command lines, because they end up in shell history and process lists: prefer a login or a managed identity to a stored password.
 
 ### Portability
-The commands are the same on every system. Quoting follows the shell you use, so the `--query` text in the examples needs quotes in a POSIX shell. The examples were not executed by the tests; they are reviewed only, against azure-cli 2.93.
+The commands are the same on every system. Quoting follows the shell you use, so the `--query` text in the examples needs quotes in a POSIX shell. The examples were not executed by the tests; they are reviewed only, against azure-cli 2.93. The use cases call remote services or change the computer, so they are reviewed only.
 
 ## Upstream
 ### About upstream az

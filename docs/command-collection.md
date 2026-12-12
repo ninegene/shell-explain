@@ -227,20 +227,20 @@ Single-project tools are documented with an `upstream` view, so there are no GNU
 | `fzf` | 5 use cases, 1 common example | fzf 0.74.5 | |
 | `vim` | 5 use cases, 1 common example | vim on the host | |
 | `zed` | 4 reviewed only (the version, and three that open a window) | Zed 1.26.2 | |
-| `security` | 5 reviewed only | macOS system tool | none was run, because the examples touch keychains |
+| `security` | 5 use cases, 1 common example | macOS system tool | none was run, because the examples touch keychains |
 | `docker` | 1 executed (contexts), 6 reviewed only (the version, the help, and four that need a daemon) | Docker 29.9.2 (client, no daemon) | |
 | `docker-compose` | 6 use cases, 1 common example | Docker Compose v5.6.1 | |
-| `colima` | 1 executed (list), 4 reviewed only (the version, and three that start a virtual machine) | colima v0.10.3 | `limactl` is put on the example path, because colima starts it |
-| `limactl` | 6 reviewed only (including the version and the help) | limactl 2.2.1 | |
-| `aws` | 2 executed (settings), 9 reviewed only (the version, the help, and seven that call AWS or open a login) | aws-cli 2.38 | clean home folder, no credentials, never run against a real account |
+| `colima` | 4 use cases, 1 common example | colima v0.10.3 | `limactl` is put on the example path, because colima starts it |
+| `limactl` | 5 use cases, 1 common example | limactl 2.2.1 | |
+| `aws` | 10 use cases, 1 common example | aws-cli 2.38 | clean home folder, no credentials, never run against a real account |
 | `gh` | 7 use cases, 1 common example | gh 2.103.2 | clean home folder, so no login exists |
-| `pulumi` | 9 reviewed only (the version, the help, and six that plan or change infrastructure) | Pulumi v3.272.0 | `up`, `destroy` and `refresh` are never run by this project |
-| `brew` | 9 reviewed only (every one installs software or reads what is installed) | Homebrew 7.0 | |
+| `pulumi` | 8 use cases, 1 common example | Pulumi v3.272.0 | `up`, `destroy` and `refresh` are never run by this project |
+| `brew` | 9 use cases, 1 common example | Homebrew 7.0 | |
 | `pip` | 7 use cases, 1 common example | pip 26.3 (Python 3.15) | |
-| `az` | 8 reviewed only (login, account and resource group commands, and one help text) | azure-cli 2.93 | never run against a real account |
-| `gcloud` | 8 reviewed only (login, settings and project commands, and one help text) | Google Cloud SDK 594.0 | never run against a real account |
-| `claude` | 5 reviewed only (the version, the help, and three that send text to a service) | Claude Code 2.1.310 | |
-| `codex` | 4 reviewed only (including the version and the help) | codex-cli 0.164.0 | |
+| `az` | 8 use cases, 1 common example | azure-cli 2.93 | never run against a real account |
+| `gcloud` | 8 use cases, 1 common example | Google Cloud SDK 594.0 | never run against a real account |
+| `claude` | 4 use cases, 1 common example | Claude Code 2.1.310 | |
+| `codex` | 3 use cases, 1 common example | codex-cli 0.164.0 | |
 | `gawkbug` | 3 reviewed only (the version, and two that open an editor and send mail) | script of gawk 5.4.1 | |
 | `rmt` | 3 reviewed only | not installed on the test hosts | documentation only: the tool is absent from macOS and from the host |
 
