@@ -913,29 +913,34 @@ input::placeholder {
   border-top: 1px solid var(--line);
 }
 .starter-lessons a {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 2px 12px;
-  padding: 14px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 -12px;
+  padding: 16px 12px;
+  border-radius: 8px;
   text-decoration: none;
+  transition: background 0.15s;
 }
-.starter-topic {
-  grid-column: 1;
-  font-size: 12px;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  color: var(--green);
-  font-weight: 650;
+.starter-lessons a:hover,
+.starter-lessons a:focus-visible {
+  background: #f1f4ee;
 }
 .starter-title {
-  grid-column: 1;
+  font-size: 17px;
+  line-height: 1.4;
   font-weight: 600;
   color: var(--ink);
 }
 .starter-lessons a > span[aria-hidden] {
-  grid-column: 2;
-  grid-row: 1 / 3;
-  align-self: center;
+  flex: none;
+  color: var(--green);
+  font-size: 18px;
+  transition: transform 0.15s;
+}
+.starter-lessons a:hover > span[aria-hidden] {
+  transform: translateX(3px);
 }
 
 /* Progress */
@@ -1057,9 +1062,8 @@ input::placeholder {
 .quiz fieldset.is-stale .result {
   opacity: 0.5;
 }
-.result {
-  display: none;
-}
+/* An empty result takes no space but stays in the page, so screen readers
+   announce it when it fills. */
 .result[data-state] {
   display: flex;
   gap: 10px;
@@ -1107,4 +1111,67 @@ input::placeholder {
 .quiz label span {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+/* The global input rule makes fields full width; a radio or checkbox is not a field. */
+.quiz input[type='radio'],
+.confirm-lesson input[type='checkbox'] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  padding: 0;
+  margin: 3px 0 0;
+  accent-color: var(--green);
+}
+
+/* Lesson page: quiz states and the read-confirmation card */
+.quiz label:has(input:checked) {
+  background: #e8efe6;
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+.quiz label:has(input:focus-visible),
+.confirm-lesson:has(input:focus-visible) {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+.quiz fieldset[data-state='correct'] {
+  border-color: #9fcfb0;
+}
+.quiz fieldset[data-state='incorrect'] {
+  border-color: #e3a79a;
+}
+.quiz fieldset.is-open {
+  border-color: #e3c77b;
+  box-shadow: 0 0 0 2px #fdf1d6;
+}
+.quiz-intro {
+  margin: 0 0 16px;
+}
+/* A legend normally sits on the border and collides with it when it wraps;
+   floating it makes it an ordinary heading inside the card. */
+.quiz legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin: 0 0 10px;
+  line-height: 1.45;
+}
+.quiz legend + label {
+  clear: both;
+}
+.confirm-lesson {
+  margin-top: 24px;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+}
+.confirm-lesson:has(input:checked) {
+  border-color: #9fcfb0;
+  background: #f1f8f3;
+}
+.confirm-lesson strong {
+  display: block;
 }

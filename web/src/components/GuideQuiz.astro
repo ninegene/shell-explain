@@ -14,7 +14,7 @@ const fallback = guide.sections.find((s) => s.title === 'Check yourself')!;
 <div data-quiz-fallback>
   <div class="prose" set:html={fallback.html} />
 </div>
-<form class="quiz" data-quiz hidden>
+<form class="quiz" data-quiz hidden novalidate>
   {guide.quiz.map((question, index) => (
     <fieldset data-question data-why={question.why}>
       <legend>
@@ -26,7 +26,6 @@ const fallback = guide.sections.find((s) => s.title === 'Check yourself')!;
             type="radio"
             name={`answer-${index}`}
             value={option.correct ? 'correct' : `wrong-${i}`}
-            required
           />
           <span set:html={option.html} />
         </label>

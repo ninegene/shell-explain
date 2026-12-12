@@ -74,7 +74,6 @@ const firstThree = guides.slice(0, 3);
         {starters.map(({ guide, question }) => (
           <li>
             <a href={guideURL(guide.id)}>
-              <span class="starter-topic">{guide.title}</span>
               <span class="starter-title">{question}</span>
               <span aria-hidden="true">→</span>
             </a>
