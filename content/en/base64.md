@@ -6,7 +6,7 @@ summary: Encode data as text, or decode it back.
 aliases: [gbase64]
 tags: [text, encoding]
 implementations: [gnu, apple, busybox]
-updated: 2026-12-11
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/base64-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=base64&sektion=1
@@ -64,7 +64,7 @@ Decode instead of encode. Older macOS releases spell it `-D`.
 Base64 is not secret: use real encryption for secrets. `echo text | base64` encodes the newline that `echo` adds, so the result differs from `printf text | base64`. Output line wrapping differs between implementations (see below), which matters when a program expects one line. The standard alphabet uses `+` and `/`; the URL-safe form uses `-` and `_` and needs extra steps.
 
 ### Portability
-Only encoding, `-d` and short inputs are in the Common examples, which fit on one line on every implementation. GNU and BusyBox wrap long output at 76 characters and macOS does not. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
+Only encoding, `-d` and short inputs are in the Common examples, which fit on one line on every implementation. GNU and BusyBox wrap long output at 76 characters and macOS does not. The Common example was executed on GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU base64
@@ -96,7 +96,7 @@ Break encoded lines after this many characters; the default is not to break them
 
 ## BusyBox
 ### About BusyBox base64
-BusyBox bundles base64 as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles base64 as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `base64` wraps encoded lines at 76 characters by default and supports `-d`. `-w` depends on the build.

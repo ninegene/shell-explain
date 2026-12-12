@@ -6,7 +6,7 @@ summary: "Evaluate an expression: arithmetic, comparisons and text matching."
 aliases: [gexpr]
 tags: [shell, scripts, math]
 implementations: [gnu, apple, busybox]
-updated: 2026-12-11
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/expr-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=expr&sektion=1
@@ -73,7 +73,7 @@ expr 10 % 3
 Every token needs its own argument: `expr 2+3` prints `2+3`, not 5. Characters the shell treats specially, such as `*`, `<`, `>`, `(` and `|`, must be quoted. A result of 0 or an empty string gives exit status 1, which can stop a script that uses `set -e`. In a modern shell script, `$((2 + 3))` is simpler and needs no process.
 
 ### Portability
-Only arithmetic, comparison and `:` matching are in the Common examples. GNU adds `length`, `substr`, `index` and `match` keywords, which BSD `expr` may not have. In a shell script, `$(( ))` is POSIX and works the same everywhere. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
+Only arithmetic, comparison and `:` matching are in the Common examples. GNU adds `length`, `substr`, `index` and `match` keywords, which BSD `expr` may not have. In a shell script, `$(( ))` is POSIX and works the same everywhere. The Common example was executed on GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU expr
@@ -95,7 +95,7 @@ macOS `expr` follows POSIX arithmetic and `:` matching. Prefer `$(( ))` or `${#v
 
 ## BusyBox
 ### About BusyBox expr
-BusyBox bundles expr as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles expr as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `expr` supports the options used in the Common examples. Others, and GNU long options, depend on the build.

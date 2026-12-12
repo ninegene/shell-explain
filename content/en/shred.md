@@ -6,7 +6,7 @@ summary: Overwrite a file so its contents are hard to recover.
 aliases: [gshred]
 tags: [files, security]
 implementations: [gnu, busybox]
-updated: 2026-12-11
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/shred-invocation.html
   - https://busybox.net/downloads/BusyBox.html
@@ -63,7 +63,7 @@ Overwrite this many times; the default is 3.
 `shred` is not a guarantee: on journaling, copy-on-write and flash storage (such as most SSDs and APFS), old copies of the data can survive elsewhere, and backups and snapshots are not touched. For sensitive disks use full-disk encryption. `shred` destroys the data for good, so check the file name. Without `-u` the file stays, filled with garbage.
 
 ### Portability
-This page has no Apple view: macOS has no `shred`; `rm -P` overwrote files on older systems and is not a safe substitute today. Only `-u` and `-n` are in the Common examples. The Common examples were executed on GNU coreutils 9.11 and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils; BusyBox was not run for them.
+This page has no Apple view: macOS has no `shred`; `rm -P` overwrote files on older systems and is not a safe substitute today. Only `-u` and `-n` are in the Common examples. The Common example was executed on GNU coreutils 9.11 (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils; BusyBox was not run for them.
 
 ## GNU
 ### About GNU shred
@@ -74,7 +74,7 @@ Add a final overwrite with zeros.
 
 ## BusyBox
 ### About BusyBox shred
-BusyBox bundles shred as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles shred as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `shred` supports the options used in the Common examples. Others, and GNU long options, depend on the build.

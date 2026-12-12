@@ -6,7 +6,7 @@ summary: Copy bytes from an input to an output, with control over block sizes an
 aliases: [gdd]
 tags: [files, binary, disks]
 implementations: [gnu, apple, busybox]
-updated: 2026-12-11
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/dd-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=dd&sektion=1
@@ -79,7 +79,7 @@ printf abcdef | dd bs=2 skip=1 count=1 2>/dev/null
 `dd` writes where you tell it, and `of=` can be a disk: mixing up `if=` and `of=` with a device can destroy data with no warning and no undo, so check both names twice and never run an `of=/dev/...` command you do not understand. The summary on standard error is not part of the copy, but it shows up on the screen unless you hide it. `dd` has no `-` options, so `dd --help` is the way to see what GNU supports.
 
 ### Portability
-Only `if=`, `of=`, `bs=`, `count=` and `skip=` are in the Common examples. The conversions and the `status=` operand differ between implementations; the examples that use them are in the GNU and Apple sections. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
+Only `if=`, `of=`, `bs=`, `count=` and `skip=` are in the Common examples. The conversions and the `status=` operand differ between implementations; the examples that use them are in the GNU and Apple sections. The Common example was executed on GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU dd
@@ -114,7 +114,7 @@ macOS `dd` accepts `status=none` and `status=noxfer` on the release tested.
 
 ## BusyBox
 ### About BusyBox dd
-BusyBox bundles dd as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles dd as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `dd` supports `if=`, `of=`, `bs=`, `count=` and `skip=`. The conversions and `status=` depend on the build.

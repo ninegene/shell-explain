@@ -6,7 +6,7 @@ summary: Print the value of environment variables.
 aliases: [gprintenv]
 tags: [shell, environment]
 implementations: [gnu, apple, busybox]
-updated: 2026-12-11
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/printenv-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=printenv&sektion=1
@@ -59,7 +59,7 @@ FOO=x printenv FOO | wc -c | tr -d ' '
 A shell variable that was never exported is not in the environment, so `printenv NAME` fails for it even though `echo "$NAME"` works; use `export`. `printenv NAME` prints only the value, while `printenv` alone prints `NAME=value` lines. `printenv` is not in POSIX; `env` and `echo "$NAME"` are the portable choices.
 
 ### Portability
-Only printing one variable and listing all are in the Common examples. GNU has `-0` for NUL-terminated output. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
+Only printing one variable and listing all are in the Common examples. GNU has `-0` for NUL-terminated output. The Common example was executed on GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU printenv
@@ -77,7 +77,7 @@ macOS `printenv` has no `-0`.
 
 ## BusyBox
 ### About BusyBox printenv
-BusyBox bundles printenv as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles printenv as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `printenv` prints named variables or all of them. GNU options depend on the build.

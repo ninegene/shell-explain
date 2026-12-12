@@ -6,7 +6,7 @@ summary: Print the contents of compressed files to the screen.
 aliases: [gzcat]
 tags: [files, compression]
 implementations: [gnu, apple, busybox]
-updated: 2026-12-11
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/gzip/manual/gzip.html
   - https://man.freebsd.org/cgi/man.cgi?query=gzip&sektion=1
@@ -65,7 +65,7 @@ printf data | gzip | zcat
 On macOS, `zcat f.gz` fails with "can\'t stat: f.gz (f.gz.Z)", because that `zcat` looks for a `.Z` file by default; use `zcat < f.gz`, `gzcat f.gz` or `gunzip -c f.gz` instead. `zcat` reads gzip data, and on GNU also the old `.Z` format; it is not for `.zip`, `.bz2` or `.xz` files, which have their own tools. A file that is not compressed gives an error, not its own text.
 
 ### Portability
-The use cases and the Common example use the standard-input form or `gunzip -c`. The file-name form `zcat f.gz` works on GNU and BusyBox but not on macOS. The Common examples were executed on GNU gzip 1.14, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU gzip and macOS system tools; BusyBox was not run for them.
+The use cases and the Common example use the standard-input form or `gunzip -c`. The file-name form `zcat f.gz` works on GNU and BusyBox but not on macOS. The Common example was executed on GNU gzip 1.14, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU gzip and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU zcat
@@ -94,7 +94,7 @@ On macOS, name the file with `gzcat f.gz` or use standard input, as in `zcat < f
 
 ## BusyBox
 ### About BusyBox zcat
-BusyBox bundles zcat as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles zcat as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `zcat` reads a gzip file, by name or from standard input.

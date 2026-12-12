@@ -6,7 +6,7 @@ summary: Dump the bytes of a file as octal, hexadecimal, decimal or characters.
 aliases: [god]
 tags: [files, binary, debugging]
 implementations: [gnu, apple, busybox]
-updated: 2026-12-11
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/od-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=od&sektion=1
@@ -82,7 +82,7 @@ Do not print the position column.
 The spacing of `od` output is not the same on every system, so do not compare it character by character in a script; use `-An` and split on whitespace. Multi-byte formats such as `x2` depend on the byte order of the machine. `xxd` and `hexdump -C` show the same bytes next to their characters, and many people find them easier to read, but they are not on every system.
 
 ### Portability
-Only `-c`, `-t x1`, `-t d1`, `-A` and `-An` are in the Common examples, with spaces collapsed in the comparison. The type `a` for named characters and the option `-v` for repeated lines also exist on all three, with small differences. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
+Only `-c`, `-t x1`, `-t d1`, `-A` and `-An` are in the Common examples, with spaces collapsed in the comparison. The type `a` for named characters and the option `-v` for repeated lines also exist on all three, with small differences. The Common example was executed on GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU od
@@ -107,7 +107,7 @@ macOS `od` has `-j` to skip bytes and `-N` to stop after some, like GNU.
 
 ## BusyBox
 ### About BusyBox od
-BusyBox bundles od as an applet, and anything beyond the common options depends on how it was built. This page's examples ran on BusyBox 1.37.0.
+BusyBox bundles od as an applet, and anything beyond the common options depends on how it was built. BusyBox was not run for the examples on this page.
 
 ### BusyBox notes
 BusyBox `od` supports the options used in the Common examples. Others, and GNU long options, depend on the build.
