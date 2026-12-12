@@ -6,7 +6,7 @@ summary: Install and update software with the Homebrew package manager.
 aliases: []
 tags: [packages, macos, linux]
 implementations: [upstream]
-updated: 2026-12-01
+updated: 2026-12-12
 references:
   - https://docs.brew.sh/Manpage
   - https://docs.brew.sh/
@@ -18,59 +18,82 @@ references:
 ### Background
 Homebrew is a package manager for macOS and Linux, and its manual is the `brew` man page published at docs.brew.sh. It is one program everywhere. The version tested here is Homebrew 7.0. No example on this page is run by the tests, because every one of them changes the installed software on the computer or depends on what is installed there. They are reviewed only.
 
-### Examples
-Search the formulae and casks for a name; reviewed only, because the answer depends on the current package list:
+### Use case: How do I search for a package?
+Reviewed only: the answer depends on the current package list.
 
 ```sh
 brew search jq
 ```
 
-Read what a formula is, which version it has and what it needs; reviewed only, because it reads the package list:
+### Use case: How do I read what a package is and what it needs?
+Reviewed only.
 
 ```sh
 brew info jq
 ```
 
-Install a formula; reviewed only, because it downloads software and changes the computer:
+### Use case: How do I install a command-line tool?
+Reviewed only.
+
+Warning: this downloads software and changes the computer.
 
 ```sh
 brew install jq
 ```
 
-Install a macOS application with `--cask`; reviewed only, because it downloads software and changes the computer:
+### Use case: How do I install a macOS application?
+`--cask` selects applications. Reviewed only.
+
+Warning: this downloads software and changes the computer.
 
 ```sh
 brew install --cask firefox
 ```
 
-Refresh Homebrew's own list of packages, and then see what is out of date; reviewed only, because the answer depends on what is installed:
+### Use case: How do I see what is out of date?
+Refresh the package list, then list the outdated ones. Reviewed only.
 
 ```sh
 brew update && brew outdated
 ```
 
-Upgrade one formula, or every formula when you give no name; reviewed only, because it changes the installed software:
+### Use case: How do I upgrade one package or all of them?
+Give a name, or none for all. Reviewed only.
+
+Warning: this changes the installed software.
 
 ```sh
 brew upgrade jq
 ```
 
-List the files that an installed formula put on the computer; reviewed only, because the answer depends on the computer:
+### Use case: How do I list the files a package installed?
+Reviewed only.
 
 ```sh
 brew list jq
 ```
 
-Remove a formula; reviewed only, because it changes the installed software:
+### Use case: How do I remove a package?
+Reviewed only.
+
+Warning: this changes the installed software.
 
 ```sh
 brew uninstall jq
 ```
 
-Check the installation for common problems, which is the first thing to run when something is wrong; reviewed only, because the answer depends on the computer:
+### Use case: How do I check the installation for problems?
+Run it first when something is wrong. Reviewed only.
 
 ```sh
 brew doctor
+```
+
+### Examples
+Print the installed version (reviewed only):
+
+```sh
+brew --version
 ```
 
 ### Subcommands
@@ -80,7 +103,7 @@ brew doctor
 `brew update` only refreshes the list of packages; it does not install anything, and `brew upgrade` does the installing. A new version can replace one that other tools rely on, so read the list before you run `brew upgrade` with no name. Casks and formulae can share a name, so say `--cask` or `--formula` when a name is ambiguous. Do not run `brew` with `sudo`, because Homebrew refuses it and the folders it uses should belong to your own user. A tool installed by Homebrew may not be the one your shell finds first when `PATH` lists another folder earlier: `command -v NAME` shows which one runs.
 
 ### Portability
-`brew` works on macOS and on Linux, and the commands on this page are the same on both. Packages differ: casks are for macOS only, and the folder Homebrew uses depends on the system. The examples were not executed by the tests; they are reviewed only, against Homebrew 7.0.
+`brew` works on macOS and on Linux, and the commands on this page are the same on both. Packages differ: casks are for macOS only, and the folder Homebrew uses depends on the system. The examples were not executed by the tests; they are reviewed only, against Homebrew 7.0. The use cases call remote services or change the computer, so they are reviewed only.
 
 ## Upstream
 ### About upstream brew

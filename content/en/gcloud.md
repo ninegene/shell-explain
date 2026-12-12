@@ -6,7 +6,7 @@ summary: Work with Google Cloud from the command line.
 aliases: []
 tags: [cloud, gcp, devops]
 implementations: [upstream]
-updated: 2026-12-01
+updated: 2026-12-12
 references:
   - https://cloud.google.com/sdk/gcloud/reference
   - https://cloud.google.com/sdk/docs/cheatsheet
@@ -18,53 +18,69 @@ references:
 ### Background
 `gcloud` is the Google Cloud CLI, documented in the gcloud reference and its cheat sheet. It is one program everywhere. The version tested here is Google Cloud SDK 594.0. No example on this page is run by the tests: the ones that call Google Cloud need an account, and the others print information that depends on the computer. They are reviewed only.
 
-### Examples
-Log in with a browser; reviewed only, because it opens a browser and needs an account:
+### Use case: How do I sign in to Google Cloud?
+Reviewed only: it opens a browser and needs an account.
 
 ```sh
 gcloud auth login
 ```
 
-Show the account, the project and the other settings that commands will use; reviewed only, because the answer depends on the computer:
+### Use case: How do I see the account and project in use?
+Reviewed only: the answer depends on the computer.
 
 ```sh
 gcloud config list
 ```
 
-Choose the project that later commands use; reviewed only, because it changes your settings:
+### Use case: How do I choose the project later commands use?
+Reviewed only.
+
+Warning: this changes your gcloud settings.
 
 ```sh
 gcloud config set project example-project
 ```
 
-List the projects you can see, as a table; reviewed only, because it needs a login:
-
-```sh
-gcloud projects list --format="table(projectId,name)"
-```
-
-List the accounts that are logged in, and which one is active; reviewed only, because the answer depends on the computer:
-
-```sh
-gcloud auth list
-```
-
-Run one command against another project without changing the setting; reviewed only, because it calls Google Cloud:
-
-```sh
-gcloud compute instances list --project example-project
-```
-
-Print only one value, here the active project; reviewed only, because the answer depends on the computer:
+### Use case: How do I print only the active project?
+Reviewed only: the answer depends on the computer.
 
 ```sh
 gcloud config get-value project
 ```
 
-Read the help of a command; reviewed only, because it changes with each release:
+### Use case: How do I list the projects I can see?
+Reviewed only: it needs a login.
+
+```sh
+gcloud projects list --format="table(projectId,name)"
+```
+
+### Use case: How do I see which accounts are signed in?
+Reviewed only: the answer depends on the computer.
+
+```sh
+gcloud auth list
+```
+
+### Use case: How do I run one command against another project?
+`--project` overrides the setting for that command. Reviewed only.
+
+```sh
+gcloud compute instances list --project example-project
+```
+
+### Use case: How do I read the help of a command?
+Reviewed only: the text changes with each release.
 
 ```sh
 gcloud help projects list
+```
+
+### Examples
+Print the installed version (reviewed only):
+
+```sh
+gcloud version
 ```
 
 ### Subcommands
@@ -74,7 +90,7 @@ gcloud help projects list
 The active project decides where a command acts, and it is easy to forget: `gcloud config list` shows it, and `--project` overrides it for one command. A login on your own computer should use `gcloud auth login`; do not copy key files of service accounts into repositories or scripts. Deleting a project or a resource is hard to undo, so read the name twice. Most commands print a table or a list by default, and `--format` reshapes it as JSON, YAML, a table or a single value.
 
 ### Portability
-The commands are the same on every system. Quoting follows the shell you use, so a `--format` value with parentheses needs quotes in a POSIX shell. The examples were not executed by the tests; they are reviewed only, against Google Cloud SDK 594.0.
+The commands are the same on every system. Quoting follows the shell you use, so a `--format` value with parentheses needs quotes in a POSIX shell. The examples were not executed by the tests; they are reviewed only, against Google Cloud SDK 594.0. The use cases call remote services or change the computer, so they are reviewed only.
 
 ## Upstream
 ### About upstream gcloud
