@@ -6,7 +6,7 @@ summary: Show and change the settings of the terminal.
 aliases: [gstty]
 tags: [terminal, system]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/stty-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=stty&sektion=1
@@ -20,36 +20,39 @@ references:
 ### Background
 Today the name covers GNU stty, the stty that macOS ships, and the stty applet in BusyBox. The macOS manual describes it as setting options for a terminal device interface. They agree on `-a`, on turning settings on by name and off with a leading dash, and on `size`. The check ran on systems without a terminal, so the examples on this page were reviewed against the manuals but not executed.
 
-### Examples
-Show all settings of the current terminal:
-
-```sh
-stty -a
-```
-
-Print the size of the window as rows and columns:
+### Use case: How do I print the size of the window?
+Rows and columns.
 
 ```sh
 stty size
 ```
 
-Turn off echo so typed text is hidden, then turn it back on; do this only in a script that always restores it:
+### Use case: How do I hide typed text and show it again?
+Warning: if the script stops before the last command, the terminal stays with echo off; `stty sane` fixes it.
 
-```sh short="Hide typed text, then turn echo back on (restore it!)"
+```sh
 stty -echo; read -r secret; stty echo
 ```
 
-Return the terminal to reasonable defaults after something left it in a strange state:
+### Use case: How do I restore reasonable terminal settings?
+`sane` resets a terminal in a strange state.
 
-```sh short="Reset the terminal to sane defaults"
+```sh
 stty sane
+```
+
+### Examples
+Basic use:
+
+```sh
+stty -a
 ```
 
 ### Common mistakes
 If a program stops before it restores the terminal (for example after `stty -echo`), the terminal looks dead: type `stty sane` and press Ctrl+J, or `reset`, to recover. `stty` acts on its standard input, so `stty < file` fails with "not a terminal". A script that changes settings should save them with `stty -g` and restore them in a `trap`. `size` is a common extension and is not in POSIX.
 
 ### Portability
-The examples were reviewed only, because the checks ran without a terminal. `-a` prints a different layout on each system, so do not parse it. The option names follow the same pattern, but a few differ, such as `-f` on macOS and `-F` on GNU to name the device.
+The examples were reviewed only, because the checks ran without a terminal. `-a` prints a different layout on each system, so do not parse it. The option names follow the same pattern, but a few differ, such as `-f` on macOS and `-F` on GNU to name the device. The use cases were reviewed only, because they send signals or change the terminal; BusyBox was not run for them.
 
 ## GNU
 ### About GNU stty

@@ -6,7 +6,7 @@ summary: Show a short report on logged-in users, in the style of the finger comm
 aliases: [gpinky]
 tags: [users, system]
 implementations: [gnu]
-updated: 2026-11-18
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/pinky-invocation.html
   - https://manpages.ubuntu.com/manpages/resolute/man1/gnupinky.1.html
@@ -18,24 +18,25 @@ references:
 ### Background
 `pinky` is part of GNU coreutils; the GNU manual describes it as a lightweight finger. macOS does not ship it, and the BusyBox 1.37.0 build used for this page has no such applet, so this page has only a GNU view.
 
-### Examples
-Run it; the lines depend on who is logged in, so only success is shown:
+### Use case: How do I use the short form?
+`-s` leaves out the home directory and shell fields.
 
-```sh short="Run it; only success is shown"
-pinky > /dev/null && echo ok
+```sh
+pinky -s > /dev/null && echo ok
 ```
 
-Use the short form, which leaves out the home directory and shell fields:
+### Examples
+Basic use:
 
-```sh short="Use the short form (no home directory or shell fields)"
-pinky -s > /dev/null && echo ok
+```sh
+pinky > /dev/null && echo ok
 ```
 
 ### Common mistakes
 `pinky` reads the login records, so it shows nothing for sessions that are not registered there. The real name comes from the password database and may be empty. It never talks to other computers, so `pinky user@host` is not supported.
 
 ### Portability
-This page covers GNU only. On macOS, use `who` or `finger`; in a portable script, use `who`. The Common examples were executed on GNU coreutils 9.11 (see the development guide for the exact check).
+This page covers GNU only. On macOS, use `who` or `finger`; in a portable script, use `who`. The Common examples were executed on GNU coreutils 9.11 (see the development guide for the exact check). The use cases were executed on GNU coreutils.
 
 ## GNU
 ### About GNU pinky

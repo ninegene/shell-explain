@@ -6,7 +6,7 @@ summary: Send a signal to every process that has a given name.
 aliases: []
 tags: [process, system]
 implementations: [apple, busybox]
-updated: 2026-11-10
+updated: 2026-12-12
 references:
   - https://man.freebsd.org/cgi/man.cgi?query=killall&sektion=1
   - https://busybox.net/downloads/BusyBox.html
@@ -18,36 +18,43 @@ references:
 ### Background
 The macOS manual documents `killall` as sending a signal to processes by name. This page covers the killall that macOS ships and the killall applet in BusyBox. The psmisc `killall` of many Linux distributions is another program whose options differ and is not covered here. The examples on this page were reviewed against the manuals but not executed, because a name such as `sleep` would signal every process of that name on the machine, including ones that are not part of the check.
 
-### Examples
-Stop every process named `sleep` that you own, with the default `TERM`:
+### Use case: How do I name the signal to send?
+`-s` or a dash and its name.
 
-```sh short="Stop every process named sleep that you own"
-killall sleep
-```
-
-Name the signal with `-s` or a dash and its name:
+Warning: every process with that name receives the signal.
 
 ```sh
 killall -s TERM sleep
 ```
 
-Use the strongest signal when a process will not stop:
+### Use case: How do I stop a process that will not stop?
+`-9` cannot be ignored.
+
+Warning: the process cannot clean up.
 
 ```sh
 killall -9 sleep
 ```
 
-Check that a process with that name exists without stopping it, with signal 0:
+### Use case: How do I check that a process exists without stopping it?
+Signal 0 only tests.
 
-```sh short="Check that a process with that name exists (signal 0)"
+```sh
 killall -0 sleep && echo running
+```
+
+### Examples
+Basic use:
+
+```sh
+killall sleep
 ```
 
 ### Common mistakes
 `killall` signals every process with the name, including the ones you did not mean; list them with `pgrep -x name` first. On macOS, an exact name is needed, so `killall Terminal` and not `killall terminal`. Never run `killall` on a Solaris-style system, where it means "kill all processes". A process that is stopped with `-9` cannot clean up. Programs that were started by a supervisor may be restarted at once.
 
 ### Portability
-The examples were reviewed only. The options of the psmisc `killall` (`-r`, `-w`, `-y`) are not in the BSD or BusyBox ones.
+The examples were reviewed only. The options of the psmisc `killall` (`-r`, `-w`, `-y`) are not in the BSD or BusyBox ones. The use cases were reviewed only, because they send signals or change the terminal; BusyBox was not run for them.
 
 ## Apple
 ### About macOS killall

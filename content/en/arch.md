@@ -6,7 +6,7 @@ summary: Print the machine hardware name.
 aliases: []
 tags: [system]
 implementations: [apple, busybox]
-updated: 2026-11-10
+updated: 2026-12-12
 references:
   - https://man.freebsd.org/cgi/man.cgi?query=arch&sektion=1
   - https://busybox.net/downloads/BusyBox.html
@@ -18,24 +18,25 @@ references:
 ### Background
 The macOS manual describes `arch` as a tool that runs a command under a given architecture and, without arguments, prints the native one. BusyBox has an `arch` applet that prints the machine name. GNU coreutils can also provide an `arch` that prints the machine name, but it is deprecated in favor of `uname -m`, and the coreutils builds used for these checks do not install it, so this page has no GNU view.
 
-### Examples
-Print the machine type; the name depends on the machine, so only the shape is shown:
+### Use case: How do I check that arch names the machine?
+The output is not empty; `uname -m` gives the same name on macOS.
 
-```sh short="Print the machine type; only its shape is shown"
-arch | grep -c '^[a-z0-9_]*$'
+```sh
+test -n "$(arch)" && echo named
 ```
 
-Compare with `uname -m` to see that both name the machine; on macOS `arch` and `uname -m` agree on Apple silicon and Intel:
+### Examples
+Basic use:
 
-```sh short="Compare with uname -m; both name the machine"
-test -n "$(arch)" && echo named
+```sh
+arch | grep -c '^[a-z0-9_]*$'
 ```
 
 ### Common mistakes
 On macOS `arch -x86_64 command` can run under translation and then `uname -m` inside it says `x86_64`, so the answer depends on how the shell was started. The spelling of the same processor differs by system: `arm64` on macOS and `aarch64` on Linux. For a portable script, use `uname -m` and map the names you care about.
 
 ### Portability
-This page has no GNU view. The Common examples check only that a name is printed. The Common examples were executed on macOS system tools and BusyBox 1.37.0 (see the development guide for the exact check).
+This page has no GNU view. The Common examples check only that a name is printed. The Common examples were executed on macOS system tools and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on the macOS system `arch`; BusyBox was not run for them.
 
 ## Apple
 ### About macOS arch

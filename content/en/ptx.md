@@ -6,7 +6,7 @@ summary: Make a permuted index, listing each word with the text around it.
 aliases: [gptx]
 tags: [text, index]
 implementations: [gnu]
-updated: 2026-11-18
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/ptx-invocation.html
   - https://manpages.ubuntu.com/manpages/resolute/man1/gnuptx.1.html
@@ -18,17 +18,18 @@ references:
 ### Background
 `ptx` is part of GNU coreutils; the GNU manual documents it as producing a permuted index of file contents. macOS does not ship it, and the BusyBox 1.37.0 build used for this page has no such applet, so this page has only a GNU view.
 
-### Examples
-Make an index of one short line, with an output width of 40 characters; the keyword column is in the middle, and the spacing is compared with blanks collapsed:
-
-```sh short="Make an index of one short line, 40 characters wide"
-printf 'the quick fox\n' | ptx -w 40
-```
-
-Count the lines: there is one for each word in the input:
+### Use case: How do I count the lines of the index?
+There is one line for each word in the input.
 
 ```sh
 printf 'the quick fox\n' | ptx -w 40 | grep -c .
+```
+
+### Examples
+Basic use:
+
+```sh
+printf 'the quick fox\n' | ptx -w 40
 ```
 
 ### Option: -w
@@ -38,7 +39,7 @@ Set the width of the output in characters, as in `-w 40`.
 The output is made of columns padded with spaces, so it is meant to be read on a screen, not parsed. Common words such as `the` get an entry too, unless you give a list of words to ignore with `-i`. The width defaults to 72 and has to be wide enough for the context, or the context is cut. Other tools, such as `grep -n`, are simpler when you only need the places where a word is used.
 
 ### Portability
-This page covers GNU only. The Common examples were executed on GNU coreutils 9.11 (see the development guide for the exact check).
+This page covers GNU only. The Common examples were executed on GNU coreutils 9.11 (see the development guide for the exact check). The use cases were executed on GNU coreutils.
 
 ## GNU
 ### About GNU ptx

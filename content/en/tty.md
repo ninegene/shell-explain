@@ -6,7 +6,7 @@ summary: Print the name of the terminal connected to standard input.
 aliases: [gtty]
 tags: [terminal, system]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/tty-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=tty&sektion=1
@@ -20,30 +20,32 @@ references:
 ### Background
 A `tty` command appeared in Version 1 AT&T UNIX, according to the macOS manual, which also says it is POSIX.2 compatible. Today the name covers GNU tty, the tty that macOS ships, and the tty applet in BusyBox. They agree on printing the terminal name or `not a tty`, and on the exit status.
 
-### Examples
-Ask when input is not a terminal; `/dev/null` is not one, so the answer is `not a tty` and the status is 1:
-
-```sh short="Ask when input is not a terminal: status 1"
-tty < /dev/null; echo $?
-```
-
-Use the exit status in a test:
+### Use case: How do I use the exit status in a test?
+The status is non-zero when standard input is not a terminal.
 
 ```sh
 tty < /dev/null || echo not a terminal
 ```
 
-Branch on it in a script:
+### Use case: How do I branch on it in a script?
+Choose a different behavior when there is no terminal.
 
 ```sh
 if tty > /dev/null < /dev/null; then echo interactive; else echo batch; fi
+```
+
+### Examples
+Basic use:
+
+```sh
+tty < /dev/null; echo $?
 ```
 
 ### Common mistakes
 `tty` looks at standard input, not output, so `tty | cat` in a terminal still reports the terminal, while `cat file | tty` reports `not a tty`. To test standard output use `test -t 1`, and to test input in a script `test -t 0`, which needs no process. Inside a program run from cron, a container or an editor, there may be no terminal at all.
 
 ### Portability
-Only plain `tty` and its exit status are in the Common examples, run with input from `/dev/null` so the answer is the same everywhere. The silent option `-s` is described in the sections below. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Only plain `tty` and its exit status are in the Common examples, run with input from `/dev/null` so the answer is the same everywhere. The silent option `-s` is described in the sections below. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU tty

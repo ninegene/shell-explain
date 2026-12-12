@@ -6,7 +6,7 @@ summary: Print the names of users who are logged in.
 aliases: [gusers]
 tags: [users, system]
 implementations: [gnu, apple]
-updated: 2026-11-18
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/users-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=users&sektion=1
@@ -19,24 +19,25 @@ references:
 ### Background
 The `users` command appeared in 3.0BSD, according to the macOS manual. Today the name covers GNU users and the users that macOS ships. The BusyBox 1.37.0 build used for this page has no `users` applet.
 
-### Examples
-Run it; the output depends on who is logged in, so only success is shown:
+### Use case: How do I use it in a pipe when nobody is logged in?
+The pipeline succeeds even when the output is empty, because `cat` ends it with status 0.
 
-```sh short="Run it; only success is shown"
-users > /dev/null && echo ok
+```sh
+users | cat > /dev/null && echo ok
 ```
 
-Send the output to a pipe and check that the command still succeeds when nobody is logged in; the output may be empty:
+### Examples
+Basic use:
 
-```sh short="Pipe the output; it succeeds even if nobody is logged in"
-users | cat > /dev/null && echo ok
+```sh
+users > /dev/null && echo ok
 ```
 
 ### Common mistakes
 `users` reads the system login records, so a session that did not register there, such as some containers or remote tools, does not appear. A user with two terminals is listed twice. It shows names only; use `who` to see terminals and times.
 
 ### Portability
-This page has no BusyBox view: BusyBox has no `users` applet. The output depends on the system, so the Common examples check only that the command succeeds. The Common examples were executed on GNU coreutils 9.11 and macOS system tools (see the development guide for the exact check).
+This page has no BusyBox view: BusyBox has no `users` applet. The output depends on the system, so the Common examples check only that the command succeeds. The Common examples were executed on GNU coreutils 9.11 and macOS system tools (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools.
 
 ## GNU
 ### About GNU users
