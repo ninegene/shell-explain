@@ -88,7 +88,7 @@ Print the version.
 The code in `-e` needs shell quotes, because `(`, `)` and `$` mean things to the shell. A script that works in one Node.js version can fail in another: check `node --version`, and use the version your project asks for. `node` does not install packages; `npm` does. A script file is run from top to bottom, and the process ends when nothing more is waiting, so a forgotten open connection keeps it alive.
 
 ### Portability
-Node.js runs on macOS, Linux and Windows with the same options. Newer language features need newer versions. The examples and use cases were executed on the long-term-support release on the host; the version number is checked by its shape only. The Common examples were executed on Node.js (the long-term-support release on the host) (see the development guide for the exact check).
+Node.js runs on macOS, Linux and Windows with the same options. Newer language features need newer versions. The examples and use cases were executed on the long-term-support release on the host; the version example is reviewed only. The Common examples were executed on Node.js (the long-term-support release on the host) (see the development guide for the exact check).
 
 ## Upstream
 ### About upstream node

@@ -16,7 +16,7 @@ references:
 `gh` is the GitHub command-line tool. It creates and reviews pull requests, opens and comments on issues, manages repositories and releases, and can call any GitHub API endpoint with `gh api`. It uses your GitHub login (set up with `gh auth login`), so every call acts as you on GitHub. For plain git work such as commit and push, you still use `git`.
 
 ### Background
-`gh` is the official GitHub CLI, with its manual at cli.github.com. The tool tested here is gh 2.103.2. The one example that runs here reports that no login exists, in a clean home folder. The version and help examples are reviewed only, because their text changes with each release, and the ones that call GitHub are reviewed only, because they use your login.
+`gh` is the official GitHub CLI, with its manual at cli.github.com. The tool tested here is gh 2.103.2. The one example that runs here reports that no login exists, in a clean home folder. The version example is reviewed only, because their text changes with each release, and the ones that call GitHub are reviewed only, because they use your login.
 
 ### Use case: How do I check whether I am signed in?
 With no login the status is 1.
