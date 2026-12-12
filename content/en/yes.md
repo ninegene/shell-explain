@@ -59,7 +59,7 @@ yes n | head -n 2
 `yes` never ends by itself, so on its own it floods the screen until you press Ctrl+C; pipe it into something that stops, such as `head`. Answering every prompt with `y` is risky for a command that deletes or overwrites, so use it only when you have already checked what the command will do. Many programs have their own option for this, such as `-y` or `--yes`, and that is safer than a pipe.
 
 ### Portability
-Printing `y` or the given words is the same on all three implementations. The Common examples avoid long runs, because the output is unlimited. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
+Printing `y` or the given words is the same on all three implementations. The Common examples avoid long runs, because the output is unlimited. The Common example was executed on GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU yes

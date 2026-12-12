@@ -113,7 +113,7 @@ True if the string is not empty.
 Spaces matter: `[ -f file ]` works, and `[-f file]` is an error. Quote variables, as in `test "$a" = "$b"`, or an empty value shifts the arguments. Use `=` for strings and `-eq` for numbers: `[ 10 = 10.0 ]` is false and `[ 10 -eq 10 ]` is true. Do not use `-a` and `-o` to combine tests, because they are ambiguous; chain several `test` commands with `&&` and `||`. The Bash `[[ ... ]]` is a different, shell-only keyword and is not covered here.
 
 ### Portability
-Only the tests listed above are in the Common examples. `==` for strings, `-a` and `-o`, `-nt`, `-ot` and `-ef` are common but not in POSIX. The examples use `test`; the `[` form runs the shell builtin in the executable checks. The Common examples were executed on Bash 5.2, GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
+Only the tests listed above are in the Common examples. `==` for strings, `-a` and `-o`, `-nt`, `-ot` and `-ef` are common but not in POSIX. The examples use `test`; the `[` form runs the shell builtin in the executable checks. The Common example was executed on Bash 5.2, GNU coreutils 9.11, macOS system tools (see the development guide for the exact check); BusyBox was not run for it. The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## Bash
 ### About Bash test
