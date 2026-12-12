@@ -8,7 +8,7 @@ series: terminal-shell-commands
 order: 1
 level: beginner
 reading_minutes: 5
-updated: 2026-11-08
+updated: 2026-12-12
 tags: [basics, terminal, shell]
 related_commands: [cd, ls]
 related_guides: [big-picture, processes, anatomy-of-a-command]
@@ -111,10 +111,30 @@ You should see this:
 - **If I close the terminal, nothing happens.** Usually the shell ends with it, and so do the programs it started.
 
 ## Check yourself
-1. Which of the three reads the line you typed and starts the program? Answer: the shell.
-2. Is bash a terminal, a shell or a command? Answer: a shell.
-3. What does the terminal do? Answer: it shows text and passes your key presses to the shell.
-4. When you type a word that is not a command, which part says it was not found? Answer: the shell.
+1. Which of the three reads the line you typed and starts the program?
+   - [ ] The terminal.
+   - [ ] The command.
+   - [x] The shell.
+   - [ ] The keyboard.
+   Why: The shell reads your line, finds the program and starts it.
+2. Is bash a terminal, a shell or a command?
+   - [ ] A terminal.
+   - [x] A shell.
+   - [ ] A command line.
+   - [ ] A window.
+   Why: Bash is a shell that runs inside a terminal window.
+3. What does the terminal do?
+   - [x] It shows text and passes your key presses to the shell.
+   - [ ] It runs your programs.
+   - [ ] It finds the programs on `PATH`.
+   - [ ] It reads the line and splits it into words.
+   Why: The terminal only shows text and passes your typing on; the shell and the programs do the work.
+4. When you type a word that is not a command, which part says it was not found?
+   - [ ] The terminal.
+   - [ ] The keyboard.
+   - [x] The shell.
+   - [ ] The word itself.
+   Why: The shell looks for the program and reports when it cannot find one.
 
 ## Where next
 The next guide, `explain learn anatomy-of-a-command`, takes a command line apart word by word: the name, the options and the arguments.

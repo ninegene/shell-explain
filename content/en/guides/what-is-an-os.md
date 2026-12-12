@@ -8,7 +8,7 @@ series: how-a-computer-works
 order: 4
 level: beginner
 reading_minutes: 5
-updated: 2026-11-08
+updated: 2026-12-12
 tags: [basics, kernel]
 related_commands: [cat, ls]
 related_guides: [big-picture, who-is-boss, processes]
@@ -97,10 +97,30 @@ Making the folder, writing the file and reading it back were all system calls. Y
 - **Linux is a whole operating system.** Linux is the name of a kernel. The complete systems built around it are covered later in this series.
 
 ## Check yourself
-1. Name two jobs the kernel does for every program. Answer: for example, sharing out the CPU, and giving each program its own memory.
-2. What is a system call? Answer: a request a program makes to the kernel.
-3. What is a driver? Answer: the part of the kernel that knows how to work one kind of hardware.
-4. When `cat` prints a file, who reads the bytes from the disk? Answer: the kernel does, on behalf of `cat`.
+1. Which of these is a job the kernel does for every program?
+   - [ ] Drawing the desktop and windows.
+   - [x] Giving each program its own memory.
+   - [ ] Letting programs talk to the hardware directly.
+   - [ ] Starting before the firmware does.
+   Why: The kernel shares out the CPU and gives each program memory, and it keeps programs from reading each other's memory.
+2. What is a system call?
+   - [x] A request a program makes to the kernel.
+   - [ ] A phone call to the computer maker.
+   - [ ] A program that the kernel starts first.
+   - [ ] A command you type in the shell.
+   Why: A system call is a request to the kernel, such as open this file.
+3. What is a driver?
+   - [ ] A program you start from the shell.
+   - [x] The part of the kernel that knows how to work one kind of hardware.
+   - [ ] The screen where programs are drawn.
+   - [ ] A name for the whole operating system.
+   Why: Drivers are the parts of the kernel that know how to work one kind of device.
+4. When `cat` prints a file, who reads the bytes from the disk?
+   - [ ] `cat` does, straight from the disk.
+   - [ ] The terminal does.
+   - [ ] The shell does.
+   - [x] The kernel does, on behalf of `cat`.
+   Why: At no step does `cat` touch the disk itself; it asks the kernel.
 
 ## Where next
 The next guide, `explain learn processes`, looks at how the kernel keeps track of every running program.

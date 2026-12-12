@@ -8,7 +8,7 @@ series: terminal-shell-commands
 order: 2
 level: beginner
 reading_minutes: 6
-updated: 2026-11-08
+updated: 2026-12-12
 tags: [basics, commands, options]
 related_commands: [ls, sort, head]
 related_guides: [terminal-shell-command, input-output-errors, files-and-folders]
@@ -159,10 +159,30 @@ same
 - **A long option works on every system.** Long options with two dashes are not standard. A command on macOS may not accept the long option that its Linux version does.
 
 ## Check yourself
-1. In `sort -r fruit.txt`, which word is the command name? Answer: `sort`.
-2. In the same line, what is `-r`? Answer: an option.
-3. How many arguments are in `printf '%s\n' 'a b'`? Answer: two, `'%s\n'` and `'a b'`, because the quotes keep `a b` together.
-4. Who decides what an option means, the shell or the program? Answer: the program.
+1. In `sort -r fruit.txt`, which word is the command name?
+   - [ ] `-r`
+   - [ ] `fruit.txt`
+   - [x] `sort`
+   - [ ] The dash and the letter together.
+   Why: The first word is the name of the command; the words after it are options and arguments.
+2. In the same line, what is `-r`?
+   - [ ] An argument that names a file.
+   - [x] An option.
+   - [ ] A second command.
+   - [ ] A file name that starts with a dash.
+   Why: A word that starts with a dash changes how the command works, which makes it an option.
+3. How many arguments are in `printf '%s\n' 'a b'`?
+   - [ ] Three, because there are three words.
+   - [ ] One, because the quotes join everything.
+   - [ ] Four, because of the spaces.
+   - [x] Two, `'%s\n'` and `'a b'`, because the quotes keep `a b` together.
+   Why: The quotes keep `a b` as one word, so the shell passes two arguments.
+4. Who decides what an option means, the shell or the program?
+   - [ ] The shell.
+   - [x] The program.
+   - [ ] The terminal.
+   - [ ] The keyboard.
+   Why: The shell only splits the words and passes them on; the program reads the options.
 
 ## Where next
 The next guide, `explain learn files-and-folders`, looks at the most common kind of argument: a path that names a file or a folder.

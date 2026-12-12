@@ -8,7 +8,7 @@ series: terminal-shell-commands
 order: 4
 level: beginner
 reading_minutes: 6
-updated: 2026-11-08
+updated: 2026-12-12
 tags: [basics, files, text]
 related_commands: [cat, head, wc]
 related_guides: [files-and-folders, input-output-errors, big-picture]
@@ -123,10 +123,30 @@ head -c 4 /bin/sh | od -An -tx1
 - **Documents from word processors are text.** Usually they are not. They hold formatting and often other data in a binary form, even when the words inside are readable.
 
 ## Check yourself
-1. What is a byte? Answer: a number from 0 to 255. A file is a row of them.
-2. What makes a file a text file? Answer: its bytes stand for characters organized in lines, and not for something else.
-3. Why does `cat` on a program print strange symbols? Answer: the bytes were never meant to be characters, but the terminal tries to draw them as if they were.
-4. How many bytes does the word `café` take in UTF-8? Answer: five, because `é` takes two bytes.
+1. What is a byte?
+   - [ ] A letter of the alphabet.
+   - [x] A number from 0 to 255; a file is a row of them.
+   - [ ] A line of text.
+   - [ ] A program that you can run.
+   Why: A byte is a number from 0 to 255, and every file is a row of bytes.
+2. What makes a file a text file?
+   - [ ] Its name ends in `.txt`.
+   - [ ] It can be opened with a word processor.
+   - [x] Its bytes stand for characters organized in lines, and not for something else.
+   - [ ] It is smaller than a program.
+   Why: What makes a file text is what is inside it, not its name.
+3. Why does `cat` on a program print strange symbols?
+   - [x] The bytes were never meant to be characters, but the terminal tries to draw them as if they were.
+   - [ ] The program is broken.
+   - [ ] `cat` changes the file.
+   - [ ] The file is secret.
+   Why: A program is binary, so its bytes are not characters, but the terminal still tries to draw them.
+4. How many bytes does the word `café` take in UTF-8?
+   - [ ] Four, one for each letter.
+   - [ ] Eight.
+   - [x] Five, because `é` takes two bytes.
+   - [ ] Three.
+   Why: In UTF-8 plain letters take one byte, but `é` takes two, so the word takes five.
 
 ## Where next
 The next guide, `explain learn input-output-errors`, shows how programs read and write streams of these bytes.

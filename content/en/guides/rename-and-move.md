@@ -8,7 +8,7 @@ series: getting-things-done
 order: 3
 level: beginner
 reading_minutes: 7
-updated: 2026-11-09
+updated: 2026-12-12
 tags: [files, rename, safety]
 related_commands: [mv, mkdir, cp, rm, ls]
 related_guides: [files-and-folders, find-a-word, exit-codes]
@@ -173,10 +173,30 @@ keep
 - **The trailing slash is decoration.** It tells `mv` that the destination is a folder, and gives an error instead of a surprise when the folder is missing.
 
 ## Check yourself
-1. What does `mv a.txt b.txt` do when `b.txt` already exists? Answer: it replaces `b.txt` with the contents of `a.txt`, without asking.
-2. How do you move a file into a folder and keep its name? Answer: `mv file folder/`.
-3. How do you stop `mv` from overwriting by accident? Answer: test with `[ -e name ]` first, or add `-i` so it asks.
-4. Why quote `"$f"` in the loop? Answer: so a name with a space stays one word.
+1. What does `mv a.txt b.txt` do when `b.txt` already exists?
+   - [ ] It asks you before it does anything.
+   - [ ] It stops with an error and changes nothing.
+   - [x] It replaces `b.txt` with the contents of `a.txt`, without asking.
+   - [ ] It keeps both files and adds a number to the new name.
+   Why: By default `mv` does not ask, so the old `b.txt` is gone once the move is done.
+2. How do you move a file into a folder and keep its name?
+   - [ ] `cp file folder/`
+   - [x] `mv file folder/`
+   - [ ] `mv folder/ file`
+   - [ ] `mv -i file`
+   Why: When the last word is a folder, `mv` puts the file inside it under the same name.
+3. How do you stop `mv` from overwriting by accident?
+   - [ ] Add a trailing slash to the old name.
+   - [ ] Use `cp` instead, because `cp` never overwrites.
+   - [ ] Quote the name with `"$f"`.
+   - [x] Test with `[ -e name ]` first, or add `-i` so it asks.
+   Why: A check with `[ -e name ]` or the `-i` option lets you notice the clash before a file is lost.
+4. Why quote `"$f"` in the loop?
+   - [ ] So the loop sees files that do not match.
+   - [ ] So `mv` asks before it overwrites.
+   - [x] So a name with a space stays one word.
+   - [ ] So `mv` makes a copy of each file.
+   Why: Without quotes a name with a space splits into two words, and `mv` would get the wrong names.
 
 ## Where next
 You can now rename and move files with care. The last guide in this series makes a copy of a folder that you can rely on if something goes wrong.

@@ -8,7 +8,7 @@ series: why-so-many-versions
 order: 3
 level: beginner
 reading_minutes: 7
-updated: 2026-11-09
+updated: 2026-12-12
 tags: [history, portability, commands]
 related_commands: [sed, head, date, stat]
 related_guides: [family-tree, whos-who, anatomy-of-a-command]
@@ -120,10 +120,30 @@ sed --version | head -n 1
 - **A different version means a worse version.** It means a different set of choices. BusyBox leaves options out to stay small.
 
 ## Check yourself
-1. Why can one command name mean several programs? Answer: different systems keep different implementations of it, from different origins and with different goals.
-2. Does POSIX describe `sed -i`? Answer: no. Its `sed` has only `-E`, `-e`, `-f` and `-n`.
-3. What is the safe way to write a command that works everywhere? Answer: use the options in the standard's core, and make a new file instead of an in-place edit.
-4. How does `explain` choose which documentation to show? Answer: it looks at the program itself to work out which implementation it is.
+1. Why can one command name mean several programs?
+   - [ ] Because the computer picks a random program each time.
+   - [x] Because different systems keep different implementations of it, from different origins and with different goals.
+   - [ ] Because the name changes after each update.
+   - [ ] Because the standard says every name needs several programs.
+   Why: The name is shared, but the program behind it depends on the system and where it came from.
+2. Does POSIX describe `sed -i`?
+   - [ ] Yes, every `sed` must have `-i`.
+   - [ ] Yes, but only on Linux.
+   - [x] No, its `sed` has only `-E`, `-e`, `-f` and `-n`.
+   - [ ] No, because POSIX has no `sed` at all.
+   Why: The standard covers only a core, so each family added its own in-place option.
+3. What is the safe way to write a command that works everywhere?
+   - [x] Use the options in the standard's core, and make a new file instead of an in-place edit.
+   - [ ] Use every GNU option, because GNU is the real one.
+   - [ ] Use `sed -i`, because every system has it.
+   - [ ] Use the shortest options you can find.
+   Why: The standard's core is what all systems share, and `-i` is not part of it.
+4. How does `explain` choose which documentation to show?
+   - [ ] It asks you which system you use.
+   - [ ] It reads the name of your operating system.
+   - [ ] It picks the GNU manual every time.
+   - [x] It looks at the program itself to work out which implementation it is.
+   Why: The `explain` tool checks the program itself, not just the name or the system.
 
 ## Where next
 You now know why `sed` on one machine is not `sed` on another. The next two guides explain how tools reach a Linux computer through a distribution, and how to find out which ones you have.

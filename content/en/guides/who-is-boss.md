@@ -8,7 +8,7 @@ series: how-a-computer-works
 order: 3
 level: beginner
 reading_minutes: 5
-updated: 2026-11-08
+updated: 2026-12-12
 tags: [basics, boot]
 related_commands: []
 related_guides: [big-picture, computer-body, what-is-an-os]
@@ -106,10 +106,30 @@ The first command shows a name such as `Linux` or `Darwin`. The second shows a v
 - **Firmware and software are unrelated.** Firmware is software. It is just stored on the hardware itself, so it is there before anything else runs.
 
 ## Check yourself
-1. What runs first when you press the power button? Answer: the firmware.
-2. Which layer finds the kernel and loads it? Answer: the boot loader.
-3. Once the system is running, which layer decides who gets the CPU? Answer: the kernel.
-4. Is the operating system software? Answer: yes. All instructions stored as files are software.
+1. What runs first when you press the power button?
+   - [ ] The kernel.
+   - [ ] The boot loader.
+   - [x] The firmware.
+   - [ ] Your shell.
+   Why: The firmware is stored on the hardware itself, so it is the first thing that runs.
+2. Which layer finds the kernel and loads it?
+   - [ ] The firmware.
+   - [x] The boot loader.
+   - [ ] The BIOS, because it is the operating system.
+   - [ ] Your shell.
+   Why: The boot loader finds the kernel on the disk, loads it into memory and starts it.
+3. Once the system is running, which layer decides who gets the CPU?
+   - [x] The kernel.
+   - [ ] The firmware.
+   - [ ] The boot loader.
+   - [ ] Whichever program started first.
+   Why: Once it is running, the kernel is the boss of the CPU and the memory.
+4. Is the operating system software?
+   - [ ] No, only programs you install are software.
+   - [ ] No, it is firmware.
+   - [x] Yes, all instructions stored as files are software.
+   - [ ] Only the kernel is software.
+   Why: The operating system is software too, and so is every program you run.
 
 ## Where next
 The next guide, `explain learn what-is-an-os`, looks at what the kernel does all day after it takes charge.

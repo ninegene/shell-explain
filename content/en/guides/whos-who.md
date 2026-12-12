@@ -8,7 +8,7 @@ series: why-so-many-versions
 order: 2
 level: beginner
 reading_minutes: 6
-updated: 2026-11-09
+updated: 2026-12-12
 tags: [history, unix, linux]
 related_commands: [sed, cat]
 related_guides: [family-tree, same-command-many-versions, what-is-an-os]
@@ -101,10 +101,30 @@ sed --version | head -n 1
 - **GNU is only a license.** GNU is a project that set out to write a complete Unix-compatible system, and it produced many of the tools you use.
 
 ## Check yourself
-1. Is Linux a kernel or a complete system? Answer: the name Linux belongs to a kernel. A complete system also needs tools.
-2. What is Darwin? Answer: Apple's open core of macOS, with a kernel and the BSD command-line environment.
-3. Is POSIX a program or a standard? Answer: a standard.
-4. What is BusyBox? Answer: one small program that holds tiny versions of many tools.
+1. Is Linux a kernel or a complete system?
+   - [ ] A complete system with every tool included.
+   - [ ] A shell.
+   - [x] The name Linux belongs to a kernel. A complete system also needs tools.
+   - [ ] A standard written by a committee.
+   Why: The name Linux belongs to the kernel; a complete system adds tools.
+2. What is Darwin?
+   - [ ] A version of Linux.
+   - [x] Apple's open core of macOS, with a kernel and the BSD command-line environment.
+   - [ ] A small program that holds many tools.
+   - [ ] A written standard.
+   Why: Darwin is the open core of macOS, with a kernel and the BSD command-line environment.
+3. Is POSIX a program or a standard?
+   - [x] A standard.
+   - [ ] A program.
+   - [ ] A kernel.
+   - [ ] A license.
+   Why: POSIX is a written description, and systems aim to follow it.
+4. What is BusyBox?
+   - [ ] A version of Linux.
+   - [ ] A kernel for small computers.
+   - [ ] A license.
+   - [x] One small program that holds tiny versions of many tools.
+   Why: BusyBox is a single small program with tiny versions of many common Unix tools.
 
 ## Where next
 The next guide, `explain learn same-command-many-versions`, puts this to use: it shows why one command name, such as `sed`, can mean different programs with different options.

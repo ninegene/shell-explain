@@ -321,6 +321,29 @@ for (const guide of catalog.guides) {
       expect(await node.locator('pre code').allTextContents()).toEqual(
         section.code,
       );
+      if (section.title === 'Check yourself') {
+        // The web shows the quiz form: the same questions and options as the
+        // JSON, with the plain-text version kept for readers without scripts.
+        expect(
+          await node.locator('[data-question] legend').allTextContents(),
+        ).toEqual(
+          cli.guide.quiz.map(
+            (q: { prompt: string }, i: number) => `${i + 1}. ${q.prompt}`,
+          ),
+        );
+        for (const [i, q] of cli.guide.quiz.entries()) {
+          expect(
+            (
+              await node
+                .locator('[data-question]')
+                .nth(i)
+                .locator('label')
+                .allTextContents()
+            ).sort(),
+          ).toEqual(q.options.map((o: { text: string }) => o.text).sort());
+        }
+        continue;
+      }
       expect(normalizeHTML(await renderedHTML(node))).toBe(
         normalizeHTML(section.html),
       );
@@ -396,16 +419,16 @@ test('learn index, home page start section, navigation and learn-more links', as
       .getByRole('navigation', { name: 'Main navigation' })
       .getByRole('link', { name: 'Learn' }),
   ).toHaveAttribute('href', '/learn/');
-  await expect(page.locator('#start-here .series-card')).toHaveCount(
+  await expect(page.locator('.series-tiles .series-card')).toHaveCount(
     active.length,
   );
   const first = catalog.guides.find(
     (g: { series: string }) => g.series === active[0].id,
   );
   await expect(
-    page.locator('#start-here .series-card a').first(),
+    page.locator('.series-tiles .series-card a').first(),
   ).toHaveAttribute('href', `/learn/${first.id}/`);
-  await page.getByRole('link', { name: 'Browse all guides' }).click();
+  await page.getByRole('link', { name: 'All lessons' }).click();
   await expect(page).toHaveURL(/\/learn\/$/);
   // A command page lists the guides it names, and only those.
   await page.goto('/commands/ls/');
@@ -519,7 +542,7 @@ test('desktop and mobile accessibility, keyboard navigation, and overflow', asyn
       '/commands/ls/',
       '/tags/text/',
       '/about/',
-      '/install/',
+      '/cli/',
       '/learn/',
       '/learn/big-picture/',
       '/learn/glossary/',
@@ -604,6 +627,93 @@ test('static pages work without JavaScript and use no third-party resources', as
   await expect(page.locator('.prose table')).toHaveCount(1);
   expect(external).toEqual([]);
   await context.close();
+});
+
+test('home page is about lessons: progress first, no command search or list', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('h1')).toContainText('Learn the shell');
+  await expect(page.locator('.hero-terminal')).toHaveCount(0);
+  await expect(page.locator('#command-search, .command-list')).toHaveCount(0);
+  await expect(page.getByRole('searchbox')).toHaveCount(0);
+  const headings = await page.locator('main h2').allTextContents();
+  expect(headings.indexOf('Saved in this browser.')).toBeGreaterThan(
+    headings.indexOf('Start with a question'),
+  );
+  await expect(page.locator('[data-completed-count]').first()).toHaveText('0');
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Main navigation' })
+      .getByRole('link', {
+        name: 'Explain CLI',
+      }),
+  ).toHaveAttribute('href', '/cli/');
+  await expect(page.locator('a[href="/install/"]')).toHaveCount(0);
+});
+
+test('Explain CLI page: terminal example and install steps', async ({
+  page,
+}) => {
+  await page.goto('/cli/');
+  await expect(page.locator('h1')).toContainText('explain');
+  await expect(page.locator('.hero-terminal')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Homebrew' })).toBeVisible();
+  const response = await page.goto('/install/');
+  expect(response?.status()).toBe(404);
+});
+
+test('quiz: wrong answers retry, passing and confirming complete the lesson and update home', async ({
+  page,
+}) => {
+  const guide = catalog.guides.find(
+    (g: { id: string }) => g.id === 'big-picture',
+  );
+  await page.goto(`/learn/${guide.id}/`);
+  const status = page.locator('.status-chip');
+  await expect(status).toHaveText('Not started');
+  const pick = async (right: boolean) => {
+    for (const [i, q] of guide.quiz.entries()) {
+      const answer = right
+        ? q.options.find((o: { correct: boolean }) => o.correct)
+        : q.options.find((o: { correct: boolean }) => !o.correct);
+      await page
+        .locator('[data-question]')
+        .nth(i)
+        .locator('label', { hasText: answer.text })
+        .first()
+        .locator('input')
+        .check();
+    }
+    await page.getByRole('button', { name: 'Check answers' }).click();
+  };
+  await pick(false);
+  await expect(page.locator('[data-quiz-feedback]')).toContainText('0 of');
+  await expect(status).toHaveText('Not started');
+  await pick(true);
+  await expect(page.locator('[data-quiz-feedback]')).toContainText(
+    'Quiz passed',
+  );
+  await expect(status).toHaveText('In progress');
+  await page.getByLabel('I have read this guide').check();
+  await expect(status).toHaveText('Complete ✓');
+  await page.reload();
+  await expect(page.locator('.status-chip')).toHaveText('Complete ✓');
+  await page.goto('/');
+  await expect(page.locator('[data-completed-count]').first()).toHaveText('1');
+  await page.goto('/learn/');
+  await expect(page.locator(`[data-guide-status="${guide.id}"]`)).toHaveText(
+    'Complete ✓',
+  );
+});
+
+test('damaged saved progress is ignored with a warning', async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem('shell-explain.progress.v1', '{"nope":1}'),
+  );
+  await page.goto('/');
+  await expect(page.locator('[data-completed-count]').first()).toHaveText('0');
+  await expect(page.locator('[data-storage-warning]')).toBeVisible();
 });
 
 test('404 and visual review artifacts', async ({ page }) => {

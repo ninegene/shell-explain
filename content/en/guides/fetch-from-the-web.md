@@ -8,7 +8,7 @@ series: getting-things-done
 order: 5
 level: beginner
 reading_minutes: 8
-updated: 2026-11-10
+updated: 2026-12-12
 tags: [curl, http, api, network]
 related_commands: [curl, jq, cat]
 related_guides: [input-output-errors, pipes-and-redirects, exit-codes]
@@ -183,10 +183,30 @@ Not Found
 - **A limit is a bug.** Public services allow only so many requests per hour. If you see a `403` after many tries, wait before you try again.
 
 ## Check yourself
-1. What are the two parts of a response that matter most? Answer: the status code and the body.
-2. What does the status code `404` mean? Answer: the thing you asked for was not found.
-3. Why does `curl` exit with status 0 on a `404`? Answer: the conversation worked and the service answered, so curl counts it as a success. Ask for the status with `-w '%{http_code}\n'`.
-4. How do you keep an answer in a file? Answer: `curl -s -o answer.json URL`, or redirect with `>`.
+1. What are the two parts of a response that matter most?
+   - [ ] The progress meter and the error message.
+   - [ ] The web address and the API key.
+   - [x] The status code and the body.
+   - [ ] The exit status and the file name.
+   Why: The status code tells you how the request went, and the body holds the answer itself.
+2. What does the status code `404` mean?
+   - [ ] The request worked and the body is empty.
+   - [ ] You sent too many requests and must wait.
+   - [ ] The network is slow and the answer is still coming.
+   - [x] The thing you asked for was not found.
+   Why: `404` is the service's way of saying it has nothing at the address you asked for.
+3. Why does `curl` exit with status 0 on a `404`?
+   - [ ] Curl does not read the status code at all.
+   - [x] The conversation worked and the service answered, so curl counts it as a success.
+   - [ ] The `-s` option turns every error into a success.
+   - [ ] A `404` is always a success for the service.
+   Why: Curl exits with 0 whenever the service answers, so ask for the status with `-w '%{http_code}\n'`.
+4. How do you keep an answer in a file?
+   - [ ] Add `-s` and the answer is saved by itself.
+   - [ ] Run `curl -w answer.json URL`.
+   - [x] Run `curl -s -o answer.json URL`, or redirect with `>`.
+   - [ ] Pipe it to `jq` and the file appears.
+   Why: The `-o` option writes the body to the file you name, and `>` does the same through the shell.
 
 ## Where next
 This ends the goal-first guides: you can find a word, count and sort, tidy files, make a backup and ask a web service, and each one uses ideas from the earlier series.

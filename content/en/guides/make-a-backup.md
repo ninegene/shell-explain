@@ -8,7 +8,7 @@ series: getting-things-done
 order: 4
 level: beginner
 reading_minutes: 7
-updated: 2026-11-09
+updated: 2026-12-12
 tags: [backup, archive, files]
 related_commands: [cp, tar, gzip, mkdir]
 related_guides: [files-and-folders, rename-and-move, exit-codes]
@@ -149,10 +149,30 @@ backup matches
 - **The archive's name decides its type.** The name `.tgz` is only a habit. The `-z` option is what compresses.
 
 ## Check yourself
-1. What is the difference between `cp -R` and `tar -cf`? Answer: `cp -R` makes a second folder, and `tar -cf` packs the folder into one archive file.
-2. How do you see what is in an archive without unpacking it? Answer: `tar -tf name.tar`.
-3. How do you check that a restored copy matches the original? Answer: `diff -r original restored`, which prints nothing when they match.
-4. Why restore into a new folder? Answer: so the test cannot damage the original.
+1. What is the difference between `cp -R` and `tar -cf`?
+   - [ ] `cp -R` compresses the folder, and `tar -cf` does not.
+   - [ ] `cp -R` packs the folder into one archive file, and `tar -cf` makes a second folder.
+   - [x] `cp -R` makes a second folder, and `tar -cf` packs the folder into one archive file.
+   - [ ] There is no difference, because both make the same archive.
+   Why: `cp -R` gives you another folder, while `tar -cf` gathers the folder into a single archive file.
+2. How do you see what is in an archive without unpacking it?
+   - [ ] `tar -xf name.tar`
+   - [ ] `cp -R name.tar`
+   - [x] `tar -tf name.tar`
+   - [ ] `diff -r name.tar`
+   Why: The `-t` option lists the contents of the archive and leaves the files packed.
+3. How do you check that a restored copy matches the original?
+   - [ ] Check that the command finished without an error.
+   - [ ] Look at the file name, because `.tgz` means it is good.
+   - [ ] Copy the restored folder onto the original.
+   - [x] Run `diff -r original restored`, which prints nothing when they match.
+   Why: Finishing a command does not prove the backup is good, so compare the two folders with `diff -r`.
+4. Why restore into a new folder?
+   - [ ] Because `tar` cannot restore into an existing folder.
+   - [ ] Because the new folder makes the archive smaller.
+   - [x] So the test cannot damage the original.
+   - [ ] Because a copy on the same disk is safer.
+   Why: A new, empty folder keeps your test away from the files you want to protect.
 
 ## Where next
 The next guide, `explain learn fetch-from-the-web`, asks a web service a question with `curl`. Until then you can find a word, build a report, tidy files and make a backup you have checked, and each one uses the ideas from the earlier series.

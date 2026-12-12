@@ -138,7 +138,7 @@ test(
       ],
       ['zero', 'Examples described in prose.\n'],
     ]) {
-      const summary = `Homepage ${label} block regression marker.`;
+      const summary = `CLI page ${label} block regression marker.`;
       await writeFile(
         source,
         original
@@ -146,24 +146,24 @@ test(
           .replace('### Option: -n', '### Line numbers')
           .replace(
             '## GNU',
-            '## GNU\n### Option: -n\nVariant-only homepage regression marker.\n',
+            '## GNU\n### Option: -n\nVariant-only CLI page regression marker.\n',
           )
           .replace('Find lines of text that match a pattern.', summary),
       );
       await until(async () => {
-        const response = await page('/');
+        const response = await page('/cli/');
         const html = await response.text();
         return (
           response.ok &&
           html.includes(summary) &&
-          !html.includes('Variant-only homepage regression marker.') &&
+          !html.includes('Variant-only CLI page regression marker.') &&
           (label === 'zero' || html.includes('one-block-marker'))
         );
       });
     }
     await writeFile(source, original);
     await until(async () =>
-      (await (await page('/')).text()).includes(
+      (await (await page('/cli/')).text()).includes(
         'Find lines of text that match a pattern.',
       ),
     );
@@ -195,14 +195,14 @@ test(
     }
     await rm(source);
     await until(async () => (await page('/commands/grep/')).status === 404);
-    // The homepage falls back to the first command alphabetically.
+    // The CLI page falls back to the first command alphabetically.
     // Only command pages count; guides and the glossary live in subdirectories.
     const fallback = (await readdir(path.join(fixture, 'content/en')))
       .filter((name) => name.endsWith('.md'))
       .map((name) => name.replace(/\.md$/, ''))
       .sort((a, b) => a.localeCompare(b))[0];
     await until(async () => {
-      const response = await page('/');
+      const response = await page('/cli/');
       return (
         response.ok && (await response.text()).includes(`explain ${fallback}`)
       );

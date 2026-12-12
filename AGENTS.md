@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Command-reference project; the repository has been public since 2026-11-17 and release binaries, a curl installer and install docs (README, website /install/) exist; the first release is v0.1.0. Repository name: shell-explain. Executable name: explain. Static Astro website: shell-explain.ninegene.com. Read README.md and relevant docs before work.
+Command-reference project; the repository has been public since 2026-11-17 and release binaries, a curl installer and install docs (README, website /cli/) exist; the first release is v0.1.0. Repository name: shell-explain. Executable name: explain. Static Astro website: shell-explain.ninegene.com. Read README.md and relevant docs before work.
 
 ## Current state
 

@@ -8,7 +8,7 @@ series: how-a-computer-works
 order: 2
 level: beginner
 reading_minutes: 5
-updated: 2026-11-08
+updated: 2026-12-12
 tags: [basics, hardware]
 related_commands: [ls]
 related_guides: [big-picture, who-is-boss]
@@ -96,10 +96,30 @@ The first command asks about a whole disk, and the second about one folder. Both
 - **The disk is slow because it is old.** It is slower by design: it trades speed for keeping things safely when the power is off.
 
 ## Check yourself
-1. Which part forgets everything when the power goes off? Answer: the memory, because it is volatile.
-2. Where does a program wait before you run it? Answer: on the disk.
-3. Which part carries out the steps of a program? Answer: the CPU.
-4. Why is your unsaved work lost in a power cut? Answer: it was only in memory, and the disk never received it.
+1. Which part forgets everything when the power goes off?
+   - [ ] The disk.
+   - [ ] The CPU keeps it for later.
+   - [x] The memory.
+   - [ ] The solid-state drive.
+   Why: Memory is volatile, so it loses everything when the power goes off.
+2. Where does a program wait before you run it?
+   - [ ] In the CPU.
+   - [x] On the disk.
+   - [ ] In memory.
+   - [ ] On the screen.
+   Why: A program waits on the disk until you run it, and then it is copied into memory.
+3. Which part carries out the steps of a program?
+   - [ ] The memory.
+   - [ ] The disk.
+   - [ ] The operating system.
+   - [x] The CPU.
+   Why: The CPU carries out instructions, one tiny step at a time.
+4. Why is your unsaved work lost in a power cut?
+   - [ ] The disk is slow because it is old.
+   - [x] It was only in memory, and the disk never received it.
+   - [ ] Closing a window saves it, but the power cut erased it.
+   - [ ] The CPU does not keep files.
+   Why: Work only reaches the disk when you save it, and memory forgets everything when the power goes off.
 
 ## Where next
 The next guide, `explain learn who-is-boss`, shows what wakes these three parts up when you press the power button, and who is in charge once they are running.

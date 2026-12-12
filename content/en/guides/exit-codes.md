@@ -8,7 +8,7 @@ series: terminal-shell-commands
 order: 7
 level: beginner
 reading_minutes: 5
-updated: 2026-11-08
+updated: 2026-12-12
 tags: [basics, exit-status, shell]
 related_commands: [grep]
 related_guides: [pipes-and-redirects, processes, input-output-errors]
@@ -135,10 +135,30 @@ You should see this:
 - **`$?` remembers everything.** It holds only the status of the most recent command, so read it straight away.
 
 ## Check yourself
-1. What does an exit status of zero mean? Answer: the command succeeded.
-2. What does `||` do? Answer: it runs the next command only if the one before did not succeed.
-3. Where do you read the status of the last command? Answer: in `$?`, for example with `echo $?`.
-4. What status does the shell give when it cannot find a command? Answer: 127.
+1. What does an exit status of zero mean?
+   - [ ] The command failed.
+   - [ ] The command printed nothing.
+   - [x] The command succeeded.
+   - [ ] The command was stopped by a signal.
+   Why: Zero is the shell's code for success; any other number means something did not go as planned.
+2. What does `||` do?
+   - [ ] It always runs the next command.
+   - [ ] It runs the next command only if the one before succeeded.
+   - [x] It runs the next command only if the one before did not succeed.
+   - [ ] It sends the output of one command to the next.
+   Why: `||` is the opposite of `&&`: the next command runs only when the one before did not succeed.
+3. Where do you read the status of the last command?
+   - [ ] In the output of the command.
+   - [x] In `$?`, for example with `echo $?`.
+   - [ ] In `PATH`.
+   - [ ] In the file `status.txt`.
+   Why: The shell keeps the status as a separate number, and `$?` holds the status of the most recent command.
+4. What status does the shell give when it cannot find a command?
+   - [ ] 0
+   - [ ] 1
+   - [x] 127
+   - [ ] It gives no status.
+   Why: The shell uses 127 for command not found, which is a non-zero number because it counts as a failure.
 
 ## Where next
 You now know how commands read input, write output, report errors, and say whether they worked. The next guide, `explain learn path-and-environment`, explains how the shell finds a command by name, which is where the status 127 comes from.

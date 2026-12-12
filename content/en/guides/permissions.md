@@ -8,7 +8,7 @@ series: terminal-shell-commands
 order: 9
 level: beginner
 reading_minutes: 6
-updated: 2026-11-08
+updated: 2026-12-12
 tags: [basics, permissions, files]
 related_commands: [ls, chmod, stat]
 related_guides: [files-and-folders, processes, exit-codes]
@@ -137,10 +137,30 @@ d
 - **Permission denied means the file is missing.** It means the file is there, but your class does not have the setting that the action needs.
 
 ## Check yourself
-1. What do the ten characters at the start of an `ls -l` line show? Answer: the type of the item, and then the owner's, the group's and others' read, write and execute settings.
-2. What does `-rw-r--r--` allow? Answer: the owner may read and write, and the group and others may only read.
-3. What does the number 6 stand for in a mode such as 600? Answer: read plus write, because 4 plus 2 is 6.
-4. Why does `./hello.sh` fail before `chmod +x`? Answer: the file has no execute setting, so the system refuses to run it.
+1. What do the ten characters at the start of an `ls -l` line show?
+   - [ ] The size and the date of the file.
+   - [x] The type of the item, and then the owner's, the group's and others' settings.
+   - [ ] The name of the owner and the group.
+   - [ ] The number of links to the file.
+   Why: The first character is the type, and the other nine are read, write and execute settings for owner, group and others.
+2. What does `-rw-r--r--` allow?
+   - [ ] Everybody may read, write and run it.
+   - [ ] Only the owner may read it.
+   - [ ] The owner may read, write and run it.
+   - [x] The owner may read and write, and the group and others may only read.
+   Why: The first set belongs to the owner (read and write), and the next two sets (group and others) allow only reading.
+3. What does the number 6 stand for in a mode such as 600?
+   - [x] Read plus write, because 4 plus 2 is 6.
+   - [ ] Read plus execute.
+   - [ ] Write plus execute.
+   - [ ] Read, write and execute.
+   Why: Read is 4 and write is 2, so 6 means read plus write.
+4. Why does `./hello.sh` fail before `chmod +x`?
+   - [ ] The file is missing.
+   - [x] The file has no execute setting, so the system refuses to run it.
+   - [ ] The file is binary.
+   - [ ] `./` is not allowed.
+   Why: Without the execute setting the system refuses to run the file, and `chmod +x` turns it on.
 
 ## Where next
 You have now met the main ideas of using a shell: the terminal and the shell, commands and options, paths, streams, pipes, exit status, text and binary files, PATH and permissions. The next series, starting with `explain learn family-tree`, looks at where these tools came from and why the same command differs between systems.

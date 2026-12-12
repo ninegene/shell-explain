@@ -1,106 +1,195 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Catalog from '../components/Catalog.astro';
 import { commands } from '../lib/catalog';
-import { activeSeries, glossaryURL, guideURL, guidesIn } from '../lib/guides';
+import { seriesIcon } from '../lib/icons';
+import {
+  activeSeries,
+  findGuide,
+  glossaryURL,
+  guideURL,
+  guides,
+  guidesIn,
+} from '../lib/guides';
+
 const entries = await commands();
-const featured = entries.find((entry) => entry.id === 'grep') ?? entries[0];
-const examples = featured.data.sections.find(
-  (section) =>
-    section.implementation === 'common' && section.title === 'Examples',
-)!.code;
-const example = (examples[1] ?? examples[0])?.trim();
-const explanation =
-  featured.data.sections.find(
-    (section) =>
-      section.implementation === 'common' && section.options.includes('-n'),
-  ) ??
-  featured.data.sections.find(
-    (section) =>
-      section.implementation === 'common' && section.title === 'Overview',
-  )!;
+// Lessons phrased as the questions a beginner asks.
+const starters = [
+  [
+    'terminal-shell-command',
+    'What is the difference between a terminal and a shell?',
+  ],
+  ['pipes-and-redirects', 'How do I feed one command into another?'],
+  ['permissions', 'Why do I get "Permission denied"?'],
+  [
+    'same-command-many-versions',
+    'Why does the same command act differently on a Mac and on Linux?',
+  ],
+].flatMap(([id, question]) => {
+  const guide = findGuide(id);
+  return guide ? [{ guide, question }] : [];
+});
+// What the progress script needs, without the guide text.
+const progressData = {
+  guides: guides.map((g) => ({
+    id: g.id,
+    title: g.title,
+    series: g.series,
+    summary: g.summary,
+    minutes: g.reading_minutes,
+  })),
+  series: activeSeries().map((s) => ({ id: s.id, title: s.title })),
+};
+const firstThree = guides.slice(0, 3);
 ---
 
-<Layout title="Know what you type">
+<Layout title="Learn the shell, then know every command">
   <section class="hero">
     <div>
-      <div class="eyebrow">LESS GUESSING. MORE UNDERSTANDING.</div>
+      <div class="eyebrow">SHELL LESSONS · COMMAND REFERENCE · CLI</div>
       <h1>
-        Know what you're
+        Learn the shell.
         <br />
-        about to <em>type.</em>
+        Then know <em>every command.</em>
       </h1>
       <p class="lede">
-        Small, practical explanations for shell commands.
-        <br />
-        Useful examples. Clear options. The right implementation.
+        {guides.length} short lessons, each with a quiz, take you from "what is
+        a terminal?" to confident commands. Look up any of {entries.length}{' '}
+        commands on the web, or offline with the <code>explain</code> CLI.
       </p>
-      <a class="text-link" href="#reference">
-        Explore the reference <span aria-hidden="true">↓</span>
-      </a>{' '}
-      <a class="text-link" href="/install/">
-        Install the CLI
-      </a>
-    </div>
-    <div class="hero-terminal" aria-label="Example of the local explain CLI">
-      <div class="terminal-bar">
-        <span></span>
-        <span></span>
-        <span></span>
-        <small>YOUR TERMINAL, EXPLAINED</small>
-      </div>
-      <div class="terminal-content">
-        <p>
-          <span>$</span> explain {featured.id}
-        </p>
-        <h2>{featured.data.summary}</h2>
-        <p class="terminal-muted">One command, step by step.</p>
-        {example && <code>{example}</code>}
-        <div class="terminal-rule"></div>
-        <div class="terminal-muted" set:html={explanation.html} />
-        <p class="terminal-caption">ONE MARKDOWN SOURCE · WEB + CLI</p>
-      </div>
-    </div>
-  </section>
-  {activeSeries().length > 0 && (
-    <section id="start-here" class="catalog-section start-here">
-      <div class="eyebrow">NEW TO THE TERMINAL? START HERE</div>
-      <h2 class="start-heading">Learn the ideas behind the commands.</h2>
-      <p class="lede">
-        Plain-language guides with pictures and tables: what a terminal and a
-        shell are, how a command becomes a result, and why one tool has many
-        versions.
+      <p class="hero-actions">
+        <a class="button" href="#path">
+          Start learning <span aria-hidden="true">↓</span>
+        </a>
+        <a class="text-link" href="/commands/">
+          Command reference <span aria-hidden="true">→</span>
+        </a>
+        <a class="text-link" href="/cli/">
+          Explain CLI <span aria-hidden="true">→</span>
+        </a>
       </p>
-      <ul class="series-cards">
-        {activeSeries().map((s) => {
-          const first = guidesIn(s.id)[0];
-          return (
-            <li class="command-card series-card">
-              <h3>
-                <a href={guideURL(first.id)}>{s.title}</a>
-              </h3>
-              <p>{s.promise}</p>
-              <small>
-                {guidesIn(s.id).length}{' '}
-                {guidesIn(s.id).length === 1 ? 'guide' : 'guides'}, starting
-                with {first.title}
-              </small>
-            </li>
-          );
-        })}
+    </div>
+    <section class="starter-lessons" aria-labelledby="starter-title">
+      <h2 id="starter-title">Start with a question</h2>
+      <ul>
+        {starters.map(({ guide, question }) => (
+          <li>
+            <a href={guideURL(guide.id)}>
+              <span class="starter-topic">{guide.title}</span>
+              <span class="starter-title">{question}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
       </ul>
-      <p class="start-links">
-        <a class="text-link" href="/learn/">
-          Browse all guides <span aria-hidden="true">→</span>
-        </a>
-        <a class="text-link" href={glossaryURL()}>
-          Words you will see <span aria-hidden="true">→</span>
-        </a>
-      </p>
     </section>
-  )}
-  <section id="reference" class="catalog-section">
-    <div class="eyebrow">START WITH A USE CASE</div>
-    <Catalog />
+  </section>
+  <script
+    type="application/json"
+    id="progress-data"
+    set:html={JSON.stringify(progressData)}
+  />
+  <section
+    class="catalog-section progress-section"
+    aria-labelledby="progress-title"
+  >
+    <div class="eyebrow">YOUR PROGRESS</div>
+    <h2 id="progress-title" class="start-heading">
+      Saved in this browser.
+    </h2>
+    <div class="progress-card">
+      <p>
+        <strong>
+          <span data-completed-count>0</span> of {guides.length}
+        </strong>{' '}
+        lessons complete<span data-in-progress-note></span>
+      </p>
+      <div class="progress-track" aria-hidden="true">
+        <div data-progress-bar></div>
+      </div>
+      <p class="progress-help">
+        A lesson is complete when you pass its quiz and tick "I have read this
+        guide". No account needed.
+      </p>
+    </div>
+    <div class="progress-more" data-progress-more hidden>
+      <a class="button" data-continue hidden></a>
+      <details class="completed-skills">
+        <summary>
+          Completed lessons (<span data-completed-count>0</span>)
+        </summary>
+        <ul data-completed-list></ul>
+      </details>
+    </div>
+    <p class="storage-warning" data-storage-warning hidden>
+      Your browser is blocking storage, so progress is kept only until you leave
+      this page.
+    </p>
+  </section>
+  <section id="path" class="catalog-section">
+    <div class="eyebrow">RECOMMENDED LEARNING PATH</div>
+    <h2 class="start-heading">Your next lessons.</h2>
+    <ul class="series-cards path-list" data-path-list>
+      {firstThree.map((g) => (
+        <li class="command-card path-card">
+          <h3>
+            <a href={guideURL(g.id)}>{g.title}</a>
+          </h3>
+          <p>{g.summary}</p>
+          <small>About {g.reading_minutes} minutes · Not started</small>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <section id="series" class="catalog-section">
+    <div class="eyebrow">BROWSE BY SERIES</div>
+    <h2 class="start-heading">Pick the part you need.</h2>
+    <ul class="series-cards series-tiles">
+      {activeSeries().map((s, i) => (
+        <li class={`command-card series-card tile-${i % 4}`}>
+          <span class="series-icon" set:html={seriesIcon(s.id)} />
+          <h3>
+            <a href={guideURL(guidesIn(s.id)[0].id)}>{s.title}</a>
+          </h3>
+          <p>{s.promise}</p>
+          <small>
+            {guidesIn(s.id).length} lessons ·{' '}
+            <span data-series-progress={s.id}>
+              0 of {guidesIn(s.id).length} complete
+            </span>
+          </small>
+        </li>
+      ))}
+    </ul>
+    <p class="start-links">
+      <a class="text-link" href="/learn/">
+        All lessons <span aria-hidden="true">→</span>
+      </a>
+      <a class="text-link" href={glossaryURL()}>
+        Words you will see <span aria-hidden="true">→</span>
+      </a>
+    </p>
+  </section>
+  <section class="catalog-section">
+    <div class="eyebrow">WHEN YOU KNOW WHAT YOU NEED</div>
+    <ul class="series-cards">
+      <li class="command-card">
+        <h3>
+          <a href="/commands/">Command reference</a>
+        </h3>
+        <p>
+          Search {entries.length} commands by what you want to do, with working
+          examples and the right version for your system.
+        </p>
+      </li>
+      <li class="command-card">
+        <h3>
+          <a href="/cli/">Explain CLI</a>
+        </h3>
+        <p>
+          The same lessons and references in your terminal, offline, in one
+          file. Install it and run <code>explain grep</code>.
+        </p>
+      </li>
+    </ul>
   </section>
 </Layout>

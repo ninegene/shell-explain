@@ -8,7 +8,7 @@ series: terminal-shell-commands
 order: 6
 level: beginner
 reading_minutes: 6
-updated: 2026-11-08
+updated: 2026-12-12
 tags: [basics, pipes, redirection]
 related_commands: [cat, grep, sort, head]
 related_guides: [input-output-errors, processes, exit-codes]
@@ -159,10 +159,30 @@ both.txt has the error message
 - **The order of `2>&1` does not matter.** It does. Redirections are applied from left to right, so `> both.txt 2>&1` sends both streams to the file, but `2>&1 > both.txt` sends errors to the screen.
 
 ## Check yourself
-1. What is the difference between `>` and `>>`? Answer: `>` replaces the file, and `>>` adds to the end.
-2. What does a pipe connect? Answer: the standard output of one command to the standard input of the next.
-3. How do you save only the error messages of a command in a file? Answer: use `2>` and the file name.
-4. In `printf ... | sort | head`, which command's output reaches the screen? Answer: the last one, `head`.
+1. What is the difference between `>` and `>>`?
+   - [ ] `>` adds to the end, and `>>` replaces the file.
+   - [ ] They are the same.
+   - [x] `>` replaces the file, and `>>` adds to the end.
+   - [ ] `>` is for errors, and `>>` is for output.
+   Why: `>` replaces the file, and `>>` adds to the end of it.
+2. What does a pipe connect?
+   - [ ] A file to a folder.
+   - [x] The standard output of one command to the standard input of the next.
+   - [ ] The standard error of one command to a file.
+   - [ ] A command to its exit status.
+   Why: A pipe sends the output text of one command into the next command as its input.
+3. How do you save only the error messages of a command in a file?
+   - [x] Use `2>` and the file name.
+   - [ ] Use `>` and the file name.
+   - [ ] Use `|` and the file name.
+   - [ ] Use `>>` and the file name.
+   Why: `2>` redirects standard error, the stream numbered 2, to the file.
+4. In `printf ... | sort | head`, which command's output reaches the screen?
+   - [ ] `printf`
+   - [ ] `sort`
+   - [ ] All three.
+   - [x] The last one, `head`.
+   Why: The first two commands send their output into the pipe, so only `head` writes to the screen.
 
 ## Where next
 The next guide, `explain learn exit-codes`, shows how a command tells the shell whether it worked, which lets you chain commands with `&&` and `||`.
