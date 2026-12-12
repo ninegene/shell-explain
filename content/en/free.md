@@ -6,7 +6,7 @@ summary: Show how much memory is free and used.
 aliases: []
 tags: [system, memory]
 implementations: [procps, busybox]
-updated: 2026-11-18
+updated: 2026-12-12
 references:
   - https://gitlab.com/procps-ng/procps
   - https://busybox.net/downloads/BusyBox.html
@@ -19,23 +19,25 @@ references:
 ### Background
 `free` is a Linux command and comes from procps-ng, with a version in BusyBox. macOS does not ship it: there, `vm_stat` and the `top` heading show memory. The two versions agree on the `Mem:` row and a `total used free` heading.
 
-### Examples
-Print the memory table and check that it has a `Mem:` row:
-
-```sh
-free | grep -c '^Mem'
-```
-
-Print the heading line and check for the `total` column:
+### Use case: How do I print the heading and look for the total column?
+The first line names the columns.
 
 ```sh
 free | head -n 1 | grep -c total
 ```
 
-Show the sizes in megabytes with `-m`:
+### Use case: How do I show the sizes in megabytes?
+`-m` uses megabytes.
 
 ```sh
 free -m | grep -c '^Mem'
+```
+
+### Examples
+Basic use:
+
+```sh
+free | grep -c '^Mem'
 ```
 
 ### Option: -m
@@ -48,7 +50,7 @@ Show sizes in kilobytes, the default.
 A low `free` number is not a problem by itself: Linux uses spare memory as cache, so look at `available`. The units differ: older versions print kilobytes, and `-h` (human readable) is in procps but not in every BusyBox build. Containers may show the memory of the host, not the limit of the container. Swap is shown on its own `Swap:` row.
 
 ### Portability
-This page has no Apple view: macOS has no `free`. The numbers differ on every machine, so the Common examples check only the shape. The Common examples were executed on procps-ng and BusyBox 1.37.0 (see the development guide for the exact check).
+This page has no Apple view: macOS has no `free`. The numbers differ on every machine, so the Common examples check only the shape. The Common examples were executed on procps-ng and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were not run on this host, because macOS has no `free`; they are variations of the Common example. BusyBox was not run for them.
 
 ## BusyBox
 ### About BusyBox free

@@ -6,7 +6,7 @@ summary: Set up the colors that ls uses for file types.
 aliases: [gdircolors]
 tags: [terminal, files, configuration]
 implementations: [gnu]
-updated: 2026-11-18
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/dircolors-invocation.html
   - https://manpages.ubuntu.com/manpages/resolute/man1/gnudircolors.1.html
@@ -18,23 +18,25 @@ references:
 ### Background
 `dircolors` is part of GNU coreutils; the GNU manual documents the `LS_COLORS` variable it sets. macOS does not ship it and its `ls` uses the `LSCOLORS` variable in a different format, and the BusyBox 1.37.0 build used for this page has no such applet, so this page has only a GNU view.
 
-### Examples
-Print the commands for a Bourne-style shell with `-b`; the first line sets the variable:
-
-```sh short="Print shell commands that set LS_COLORS (-b)"
-dircolors -b | grep -c '^LS_COLORS='
-```
-
-Print them for a C shell with `-c`:
+### Use case: How do I print the commands for a C shell?
+`-c` prints `setenv` lines.
 
 ```sh
 dircolors -c | grep -c '^setenv LS_COLORS'
 ```
 
-Print the built-in table; the lines that start with `DIR` set the directory color:
+### Use case: How do I print the built-in color table?
+Lines that start with `DIR` set the directory color.
 
-```sh short="Print the built-in table (DIR sets directory color)"
+```sh
 dircolors -p | grep -c '^DIR'
+```
+
+### Examples
+Basic use:
+
+```sh
+dircolors -b | grep -c '^LS_COLORS='
 ```
 
 ### Option: -b
@@ -50,7 +52,7 @@ Print the built-in configuration table.
 `dircolors` only prints text; the colors change when you run its output, for example with `eval`. macOS `ls` ignores `LS_COLORS`: use `ls -G` and `LSCOLORS` there, or GNU `gls --color`. A bad entry in your own table is ignored in silence, so test a change by running `ls --color`.
 
 ### Portability
-This page covers GNU only. The two variables, `LS_COLORS` for GNU and `LSCOLORS` for BSD, have different formats and are not interchangeable. The Common examples were executed on GNU coreutils 9.11 (see the development guide for the exact check).
+This page covers GNU only. The two variables, `LS_COLORS` for GNU and `LSCOLORS` for BSD, have different formats and are not interchangeable. The Common examples were executed on GNU coreutils 9.11 (see the development guide for the exact check). The use cases were executed on GNU coreutils.
 
 ## GNU
 ### About GNU dircolors

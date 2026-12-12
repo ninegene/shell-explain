@@ -6,7 +6,7 @@ summary: Write cached data to disk.
 aliases: [gsync]
 tags: [files, system]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/sync-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=sync&sektion=1
@@ -20,30 +20,32 @@ references:
 ### Background
 Today the name covers GNU sync, the sync that macOS ships, and the sync applet in BusyBox. The macOS manual has no separate page for `sync`, so no date is given. They agree on flushing all pending writes when run with no arguments.
 
-### Examples
-Flush all pending writes; there is no output when it works:
-
-```sh short="Flush all pending writes; no output when it works"
-sync && echo done
-```
-
-Flush after writing a file, before copying it away:
+### Use case: How do I flush after writing a file?
+Do it before copying the file away.
 
 ```sh
 printf data > f.txt && sync && cat f.txt
 ```
 
-Use it before a command that might crash the machine:
+### Use case: How do I flush before a risky command?
+The data is on disk even if the machine crashes next.
 
 ```sh
 sync; echo flushed
+```
+
+### Examples
+Basic use:
+
+```sh
+sync && echo done
 ```
 
 ### Common mistakes
 `sync` makes the data safe on the disk, but does not unmount a drive; use the system's eject or unmount command before removing it. It does not report errors in a useful way. On a busy system it can take a while. The file-system sync that real programs use is `fsync` on a file, not a command.
 
 ### Portability
-Plain `sync` is the same on all three. GNU adds `-d`, `-f` and file names to sync only part of the data, which macOS and BusyBox do not have in the same form. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Plain `sync` is the same on all three. GNU adds `-d`, `-f` and file names to sync only part of the data, which macOS and BusyBox do not have in the same form. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU sync

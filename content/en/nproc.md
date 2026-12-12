@@ -6,7 +6,7 @@ summary: Print the number of processing units available.
 aliases: [gnproc]
 tags: [system]
 implementations: [gnu, busybox]
-updated: 2026-11-18
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/nproc-invocation.html
   - https://busybox.net/downloads/BusyBox.html
@@ -19,24 +19,25 @@ references:
 ### Background
 `nproc` is part of GNU coreutils and is also an applet in BusyBox. macOS does not ship it; there, `sysctl -n hw.ncpu` gives the processor count. They agree on printing the number.
 
-### Examples
-Print the number of processors; the exact number depends on the machine, so the example only checks that a number is printed:
+### Use case: How do I use the processor count for a parallel build?
+Keep it in a variable, for example for `make -j`.
 
-```sh short="Print the processor count (number shape checked)"
-nproc | grep -c '^[0-9][0-9]*$'
+```sh
+jobs=$(nproc); test "$jobs" -ge 1 && echo ok
 ```
 
-Use it to choose a number of jobs, for example for `make -j`:
+### Examples
+Basic use:
 
-```sh short="Pick a job count, e.g. for make -j"
-jobs=$(nproc); test "$jobs" -ge 1 && echo ok
+```sh
+nproc | grep -c '^[0-9][0-9]*$'
 ```
 
 ### Common mistakes
 `nproc` honors limits such as the `OMP_NUM_THREADS` variable in GNU, so it may print less than the machine has; `nproc --all` ignores them. Using every processor for a build can make the machine unresponsive, so leave one or two free. On macOS, `nproc` is not available and a script needs `sysctl -n hw.ncpu` there.
 
 ### Portability
-This page has no Apple view: macOS has no `nproc`. A portable script can try `nproc`, then `getconf _NPROCESSORS_ONLN`, then `sysctl -n hw.ncpu`. The Common examples were executed on GNU coreutils 9.11 and BusyBox 1.37.0 (see the development guide for the exact check).
+This page has no Apple view: macOS has no `nproc`. A portable script can try `nproc`, then `getconf _NPROCESSORS_ONLN`, then `sysctl -n hw.ncpu`. The Common examples were executed on GNU coreutils 9.11 and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils; BusyBox was not run for them.
 
 ## GNU
 ### About GNU nproc
