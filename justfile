@@ -48,10 +48,14 @@
     npm --prefix web run build
     printf '\n%s\n%s\n' 'Built: web/dist/' 'Local output only; nothing was published.'
 
-# Start the local Astro development server in the foreground.
+# Start the local Astro development server.
 @web-dev:
-    printf '\n%s\n%s\n' 'Starting local Astro development (validates/exports content first)...' 'Astro prints the local URL below. Press Ctrl+C to stop.'
-    npm --prefix web run dev -- --ignore-lock
+    printf '\n%s\n%s\n' 'Starting local Astro development (validates/exports content first)...' 'Astro prints the local URL below. Use just web-dev-stop to stop.'
+    npm --prefix web run dev
+
+# Stop the local Astro development server.
+@web-dev-stop:
+    npm run dev:stop --prefix web
 
 # Test live Markdown updates, then CLI/site parity, usability, and accessibility.
 @web-test:

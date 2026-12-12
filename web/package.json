@@ -12,6 +12,7 @@
     "format:check": "prettier --check .",
     "predev": "npm run content",
     "dev": "astro dev --host 127.0.0.1",
+    "dev:stop": "astro dev stop",
     "prebuild": "npm run content",
     "build": "astro build",
     "precheck": "npm run content",
