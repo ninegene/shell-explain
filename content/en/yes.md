@@ -6,7 +6,7 @@ summary: Repeat a line of text forever, until the reader stops.
 aliases: [gyes]
 tags: [text, pipes, scripts]
 implementations: [gnu, apple, busybox]
-updated: 2026-11-18
+updated: 2026-12-12
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/yes-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=yes&sektion=1
@@ -20,36 +20,46 @@ references:
 ### Background
 The `yes` command appeared in Version 7 AT&T UNIX, according to the macOS manual. Today the name covers GNU yes, the yes that macOS ships, and the yes applet in BusyBox. They agree on repeating a line without end and on repeating a single word given as an argument.
 
-### Examples
-Print three lines of `y`; `head` stops the endless output after three lines:
+### Use case: How do I print a line over and over?
+`yes` repeats `y`; `head` stops it.
 
-```sh short="Print three lines of y; head stops the endless output"
+```sh
 yes | head -n 3
 ```
 
-Repeat a word instead of `y`:
+### Use case: How do I repeat a word instead of y?
+Give the word as an argument.
 
 ```sh
 yes ok | head -n 2
 ```
 
-Make 1000 lines of the same text and count them:
+### Use case: How do I make 1000 identical lines?
+Count them to check.
 
 ```sh
 yes data | head -n 1000 | grep -c data
 ```
 
-Answer a confirmation prompt automatically, with a program that asks twice:
+### Use case: How do I answer a confirmation prompt automatically?
+Pipe `yes` into a program that asks questions; here one that asks twice.
 
-```sh short="Answer a confirmation prompt automatically (asks twice)"
+```sh
 yes | (read a; read b; echo "$a$b")
+```
+
+### Examples
+Repeat a different answer:
+
+```sh
+yes n | head -n 2
 ```
 
 ### Common mistakes
 `yes` never ends by itself, so on its own it floods the screen until you press Ctrl+C; pipe it into something that stops, such as `head`. Answering every prompt with `y` is risky for a command that deletes or overwrites, so use it only when you have already checked what the command will do. Many programs have their own option for this, such as `-y` or `--yes`, and that is safer than a pipe.
 
 ### Portability
-Printing `y` or the given words is the same on all three implementations. The Common examples avoid long runs, because the output is unlimited. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check).
+Printing `y` or the given words is the same on all three implementations. The Common examples avoid long runs, because the output is unlimited. The Common examples were executed on GNU coreutils 9.11, macOS system tools, and BusyBox 1.37.0 (see the development guide for the exact check). The use cases were executed on GNU coreutils and macOS system tools; BusyBox was not run for them.
 
 ## GNU
 ### About GNU yes
