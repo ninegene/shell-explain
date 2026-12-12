@@ -198,15 +198,15 @@ Single-project tools are documented with an `upstream` view, so there are no GNU
 | `shellcheck` | 4 use cases, 1 common example | ShellCheck 0.11.0 | |
 | `shfmt` | 5 use cases, 1 common example | shfmt v3.14.1 | `-l` exits with status 1 when it lists a file, in this version |
 | `prettier` | 4 use cases, 1 common example | Prettier 3.9.10 | runs on the host's Node.js |
-| `node` | 4 executed, 1 reviewed only (the version) | Node.js long-term-support release on the host | |
+| `node` | 7 use cases, 1 common example | Node.js long-term-support release on the host | |
 | `npm` | 2 executed, 4 reviewed only (the version, and three that download packages) | the npm that comes with that Node.js | |
-| `npx` | 3 reviewed only (the version, and two that download packages) | the npx that comes with that Node.js | |
+| `npx` | 3 use cases, 1 common example | the npx that comes with that Node.js | |
 | `python3` | 3 executed, 2 reviewed only (the version, and one that listens on a port) | Python 3 on the host | |
-| `uv` | 2 executed, 3 reviewed only (the version, and two that may download) | uv on the host | |
-| `uvx` | 3 reviewed only (the version, and two that download tools) | uvx of that uv | |
+| `uv` | 6 use cases, 1 common example | uv on the host | |
+| `uvx` | 3 use cases, 1 common example | uvx of that uv | |
 | `go` | 4 executed, 1 reviewed only (the version) | Go 1.27.3 | no network: each example builds in a temporary module |
-| `just` | 4 executed | just on the host | |
-| `bash` | 6 executed | GNU Bash 5.2.37 | macOS ships Bash 3.2, which the page warns about but the examples do not run on |
+| `just` | 8 use cases, 1 common example | just on the host | |
+| `bash` | 8 use cases, 1 common example | GNU Bash 5.2.37 | macOS ships Bash 3.2, which the page warns about but the examples do not run on |
 | `zip` | 10 use cases, 1 example, all executed | Info-ZIP Zip 3.0 (macOS build) | |
 | `unzip` | 11 use cases, 1 example, all executed | UnZip 6.00 (macOS build) | |
 | `lsof` | 3 executed (2 use cases, 1 example), 5 reviewed only (use cases that depend on what is running) | lsof 4.91 (macOS build) | |
@@ -215,9 +215,9 @@ Single-project tools are documented with an `upstream` view, so there are no GNU
 | `actionlint` | 2 use cases, 1 common example | actionlint 1.7.12 | |
 | `markdownlint-cli2` | 3 use cases, 1 common example | markdownlint-cli2 0.24.0 | runs on the host's Node.js |
 | `gitleaks` | 2 use cases, 1 common example | gitleaks 8.30.1 | the made-up token is written in two pieces; gitleaks ignores well-known example keys |
-| `lefthook` | 3 executed | lefthook 2.2.2 | |
-| `mise` | 2 executed, 3 reviewed only (the version, and two that install tools) | mise 2026.10.19 | |
-| `zoxide` | 2 executed, 1 reviewed only (the setup code) | zoxide 0.10.0 | |
+| `lefthook` | 3 use cases, 1 common example | lefthook 2.2.2 | |
+| `mise` | 5 use cases, 1 common example | mise 2026.10.19 | |
+| `zoxide` | 4 use cases, 1 common example | zoxide 0.10.0 | |
 | `starship` | 2 reviewed only (the version and the setup code) | starship 1.27.0 | |
 | `ssh` | 3 executed (settings printed with `-G`, no connection), 5 reviewed only (the version, and four that connect) | OpenSSH of the macOS host | |
 | `scp` | 1 executed (local copy), 13 use cases reviewed only (they connect) | OpenSSH of the macOS host | |
@@ -229,14 +229,14 @@ Single-project tools are documented with an `upstream` view, so there are no GNU
 | `zed` | 4 reviewed only (the version, and three that open a window) | Zed 1.26.2 | |
 | `security` | 5 reviewed only | macOS system tool | none was run, because the examples touch keychains |
 | `docker` | 1 executed (contexts), 6 reviewed only (the version, the help, and four that need a daemon) | Docker 29.9.2 (client, no daemon) | |
-| `docker-compose` | 3 executed (compose-file checks), 3 reviewed only (the version, and two that start containers) | Docker Compose v5.6.1 | |
+| `docker-compose` | 6 use cases, 1 common example | Docker Compose v5.6.1 | |
 | `colima` | 1 executed (list), 4 reviewed only (the version, and three that start a virtual machine) | colima v0.10.3 | `limactl` is put on the example path, because colima starts it |
 | `limactl` | 6 reviewed only (including the version and the help) | limactl 2.2.1 | |
 | `aws` | 2 executed (settings), 9 reviewed only (the version, the help, and seven that call AWS or open a login) | aws-cli 2.38 | clean home folder, no credentials, never run against a real account |
-| `gh` | 1 executed (login state), 10 reviewed only (the version, two help texts, and seven that call GitHub as the user) | gh 2.103.2 | clean home folder, so no login exists |
+| `gh` | 7 use cases, 1 common example | gh 2.103.2 | clean home folder, so no login exists |
 | `pulumi` | 9 reviewed only (the version, the help, and six that plan or change infrastructure) | Pulumi v3.272.0 | `up`, `destroy` and `refresh` are never run by this project |
 | `brew` | 9 reviewed only (every one installs software or reads what is installed) | Homebrew 7.0 | |
-| `pip` | 9 reviewed only (every one installs software or reads the environment) | pip 26.3 (Python 3.15) | |
+| `pip` | 7 use cases, 1 common example | pip 26.3 (Python 3.15) | |
 | `az` | 8 reviewed only (login, account and resource group commands, and one help text) | azure-cli 2.93 | never run against a real account |
 | `gcloud` | 8 reviewed only (login, settings and project commands, and one help text) | Google Cloud SDK 594.0 | never run against a real account |
 | `claude` | 5 reviewed only (the version, the help, and three that send text to a service) | Claude Code 2.1.310 | |
