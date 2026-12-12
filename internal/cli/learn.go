@@ -119,7 +119,11 @@ func runLearn(c *catalog.Catalog, op options, out, errOut io.Writer, cfg Config)
 	}
 	for _, s := range shown.Sections {
 		writeHeading(out, color, s.Title)
-		fmt.Fprintln(out, catalog.Plain(s.Markdown, width))
+		md := s.Markdown
+		if s.Title == "Check yourself" {
+			md = catalog.QuizMarkdown(g.Quiz)
+		}
+		fmt.Fprintln(out, catalog.Plain(md, width))
 	}
 	if op.section != "" {
 		return 0

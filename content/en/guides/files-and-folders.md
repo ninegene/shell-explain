@@ -8,7 +8,7 @@ series: terminal-shell-commands
 order: 3
 level: beginner
 reading_minutes: 6
-updated: 2026-11-08
+updated: 2026-12-12
 tags: [basics, files, paths]
 related_commands: [cd, ls, mkdir]
 related_guides: [terminal-shell-command, anatomy-of-a-command, processes]
@@ -138,10 +138,30 @@ You should see this:
 - **`..` means up two levels.** It means up one level, to the parent. Use `../..` for two.
 
 ## Check yourself
-1. What does a path that starts with `/` mean? Answer: it is an absolute path, so it starts at the root.
-2. What do `.` and `..` mean? Answer: `.` is the current folder, and `..` is its parent.
-3. Which command prints the current folder? Answer: `pwd`.
-4. Why does a relative path give different results in different folders? Answer: it starts from the current folder, so moving the current folder changes where it points.
+1. What does a path that starts with `/` mean?
+   - [ ] It is a relative path that starts at the current folder.
+   - [ ] It is a path that starts at your home folder.
+   - [x] It is an absolute path, so it starts at the root.
+   - [ ] It is a wrong path.
+   Why: A path that starts with a slash is absolute and starts at the root, so it names the same place from anywhere.
+2. What do `.` and `..` mean?
+   - [ ] `.` is the parent folder, and `..` is the current folder.
+   - [x] `.` is the current folder, and `..` is its parent.
+   - [ ] `.` is the root, and `..` is your home folder.
+   - [ ] `..` means up two levels.
+   Why: A single dot is the current folder, and two dots are one level up, the parent.
+3. Which command prints the current folder?
+   - [ ] `ls`
+   - [ ] `cd`
+   - [x] `pwd`
+   - [ ] `mkdir`
+   Why: `pwd` prints where the shell is working; `ls` only lists what is in a folder.
+4. Why does a relative path give different results in different folders?
+   - [ ] Because the disk changes its files.
+   - [x] Because it starts from the current folder, so moving the current folder changes where it points.
+   - [ ] Because `cd` changes the files.
+   - [ ] Because it always starts at the root.
+   Why: A relative path begins at the current folder, so the same path can name two different files.
 
 ## Where next
 You now know the commands, the options and the paths. The next guide, `explain learn text-and-binary`, looks at what is inside a file. Later guides cover how the shell finds a program by name and who may use a file.

@@ -8,7 +8,7 @@ series: terminal-shell-commands
 order: 5
 level: beginner
 reading_minutes: 8
-updated: 2026-11-08
+updated: 2026-12-12
 tags: [basics, streams, input-output]
 related_commands: [cat, grep, sort]
 related_guides: [what-is-an-os, processes, pipes-and-redirects]
@@ -189,12 +189,36 @@ The first count is the two real lines. The second count includes the error messa
 - **Output is only what I see on the screen.** The screen is the default place. The output can also go to a file or into another program.
 
 ## Check yourself
-1. Which stream do a program's normal results go to? Answer: standard output.
-2. Which stream do error messages go to? Answer: standard error.
-3. Where does standard input come from by default? Answer: your keyboard.
-4. Who decides where the three streams are attached? Answer: the program that starts the other one, such as the shell.
-5. Name two problems that would appear if errors and results shared one stream. Answer: for example, error messages end up inside saved files, and the next program in a pipeline reads them as data. Errors could also go unseen when the output is hidden.
-6. In `cat a.txt b.txt | sort`, does an error message from `cat` go through the pipe? Answer: no. The pipe carries only standard output, and the error goes to your screen.
+1. Which stream do a program's normal results go to?
+   - [ ] Standard input.
+   - [ ] Standard error.
+   - [x] Standard output.
+   - [ ] The keyboard.
+   Why: Normal results go to standard output, which reaches the screen by default.
+2. Which stream do error messages go to?
+   - [x] Standard error.
+   - [ ] Standard output.
+   - [ ] Standard input.
+   - [ ] They are saved in the exit status.
+   Why: Standard error is a separate stream for error messages, so they do not mix with the results.
+3. Where does standard input come from by default?
+   - [ ] A file in the current folder.
+   - [ ] The screen.
+   - [ ] The previous command's error messages.
+   - [x] Your keyboard.
+   Why: The keyboard is only the default; input can also come from a file or another program.
+4. Who decides where the three streams are attached?
+   - [ ] The program itself, always.
+   - [x] The program that starts the other one, such as the shell.
+   - [ ] The terminal window.
+   - [ ] The disk.
+   Why: The shell, or whichever program starts another one, connects the streams before the program runs.
+5. In `cat a.txt b.txt | sort`, does an error message from `cat` go through the pipe?
+   - [ ] Yes, the pipe carries both streams.
+   - [ ] Yes, but only at the end.
+   - [x] No, the pipe carries only standard output, and the error goes to your screen.
+   - [ ] No, because errors are deleted.
+   Why: A pipe carries only standard output, so an error from `cat` still reaches your screen.
 
 ## Where next
 The next guide, `explain learn pipes-and-redirects`, shows how to point these streams at files and at other programs.

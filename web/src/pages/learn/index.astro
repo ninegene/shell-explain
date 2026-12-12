@@ -43,7 +43,10 @@ import {
                   <a href={guideURL(g.id)}>{g.title}</a>
                 </h3>
                 <p>{g.summary}</p>
-                <small>About {g.reading_minutes} minutes</small>
+                <small>
+                  About {g.reading_minutes} minutes ·{' '}
+                  <span data-guide-status={g.id}>Not started</span>
+                </small>
               </div>
             </li>
           ))}

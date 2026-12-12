@@ -1,6 +1,6 @@
 # Learning guides: teaching the shell from the ground up
 
-Status: the planned guide series and glossary are implemented for the CLI and website, including all five Series 4 guides through `fetch-from-the-web`. The email guide was dropped. The guide and glossary format, parser, export, `explain learn` and `explain glossary` commands, website pages, home-page entry points, and command-page links are implemented. Tests run `Try it` commands on the host and, when the optional Linux smoke check is run, in the Linux guest. This document preserves the design and decisions behind the series; see [stage 4](roadmap.md) for completion status.
+Status: every guide ends in a multiple-choice quiz (see the Quiz paragraph in the [content format](content-format.md)), and the website tracks lesson progress in the browser. The planned guide series and glossary are implemented for the CLI and website, including all five Series 4 guides through `fetch-from-the-web`. The email guide was dropped. The guide and glossary format, parser, export, `explain learn` and `explain glossary` commands, website pages, home-page entry points, and command-page links are implemented. Tests run `Try it` commands on the host and, when the optional Linux smoke check is run, in the Linux guest. This document preserves the design and decisions behind the series; see [stage 4](roadmap.md) for completion status.
 
 ## Why this exists
 

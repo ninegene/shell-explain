@@ -47,7 +47,7 @@ mise use -g github:ninegene/shell-explain
 curl -fsSL https://github.com/ninegene/shell-explain/releases/latest/download/install.sh | sh
 ```
 
-The install script verifies the SHA-256 checksum, installs into `~/.local/bin`, never uses sudo and refuses to replace an existing `explain` without `--force`; add `--dry-run` to preview. Then run `explain --version` and `explain grep`. Each [release](https://github.com/ninegene/shell-explain/releases) also has the archives, `checksums.txt` and a build provenance attestation (`gh attestation verify`). The same steps are on the [website](https://shell-explain.ninegene.com/install/); packaging details are in [Distribution](docs/distribution.md).
+The install script verifies the SHA-256 checksum, installs into `~/.local/bin`, never uses sudo and refuses to replace an existing `explain` without `--force`; add `--dry-run` to preview. Then run `explain --version` and `explain grep`. Each [release](https://github.com/ninegene/shell-explain/releases) also has the archives, `checksums.txt` and a build provenance attestation (`gh attestation verify`). The same steps are on the [website](https://shell-explain.ninegene.com/cli/); packaging details are in [Distribution](docs/distribution.md).
 
 ## Local quick start
 

@@ -100,6 +100,18 @@ The `id` matches the filename. `series` is one of the registered series in `cata
 
 **Guide sections.** A guide has exactly these level-two sections, in this order: Goal, The idea in plain words, A picture, Another way to see it, Walk through it, Try it, Common confusions, Check yourself, Where next. Level-three headings are allowed inside a section; level one and levels four to six are not.
 
+**Quiz.** The `Check yourself` section is a multiple-choice quiz, not free text. It holds 3 to 5 numbered questions, counted 1, 2, 3 and so on. Each question is followed by 3 or 4 indented options written as task-list items, exactly one marked `[x]`, and then one `Why:` line, indented the same way, that explains the right answer in a sentence:
+
+```text
+1. What does an exit status of zero mean?
+   - [x] The command succeeded.
+   - [ ] The command failed.
+   - [ ] The command printed nothing.
+   Why: Zero is the shell's code for success.
+```
+
+Questions, options and `Why:` lines allow plain text and `inline code` only, and a question cannot repeat an option. Write the wrong options from the guide's `Common confusions`, so a wrong pick teaches something, and vary which position is correct. The Go parser exports the questions as `quiz` next to the guide; the website builds the quiz form from it, shuffles the options in the browser and keeps the plain question-and-answer list for readers without scripts. The CLI prints each question with its right answer and the `Why:` sentence and does not show the wrong options. Progress (quiz passed and guide confirmed) is stored only in the reader's browser.
+
 **Markdown additions for guides.** Everything the command subset allows, plus:
 
 - Pipe tables, with at most four columns. A table must render within 78 columns, because the CLI prints it as aligned text without wrapping cells.

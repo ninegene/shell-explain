@@ -8,7 +8,7 @@ series: getting-things-done
 order: 2
 level: beginner
 reading_minutes: 7
-updated: 2026-11-09
+updated: 2026-12-12
 tags: [report, sorting, counting]
 related_commands: [sort, uniq, wc, awk, head]
 related_guides: [pipes-and-redirects, find-a-word, input-output-errors]
@@ -167,10 +167,30 @@ pear
 - **A report needs a script.** These are one-line pipelines, and you can retype them when you need them.
 
 ## Check yourself
-1. Why does `uniq` need `sort` before it? Answer: it compares only neighbouring lines, so equal lines must be next to each other.
-2. What does `sort -rn` do? Answer: it sorts by number, biggest first.
-3. How do you get only the top three of a ranked report? Answer: add `| head -n 3`.
-4. Why add `sort` after the `awk` loop? Answer: the order of the loop is not specified, so the lines could come out in any order.
+1. Why does `uniq` need `sort` before it?
+   - [ ] It removes every repeated line in the file, so it needs sorted input to start.
+   - [x] It compares only neighbouring lines, so equal lines must sit next to each other.
+   - [ ] It can only read lines that are numbers.
+   - [ ] It counts words, and `sort` makes the words shorter.
+   Why: `uniq` looks only at the line next to it, so `sort` first brings equal lines together.
+2. What does `sort -rn` do?
+   - [ ] It sorts as text, smallest first.
+   - [ ] It removes repeated lines and counts them.
+   - [ ] It sorts by number, smallest first.
+   - [x] It sorts by number, biggest first.
+   Why: `-n` compares as numbers and `-r` reverses the order, so the biggest number comes first.
+3. How do you get only the top three of a ranked report?
+   - [ ] Add `| wc -l` at the end.
+   - [ ] Add `| uniq -c` at the end.
+   - [x] Add `| head -n 3` at the end.
+   - [ ] Add `| sort -n` at the end.
+   Why: `head -n 3` keeps only the first three lines, which are the top of a ranked report.
+4. Why add `sort` after the `awk` loop?
+   - [ ] The loop prints each line twice, and `sort` removes the extra lines.
+   - [ ] The loop prints in a fixed order, and `sort` makes it faster.
+   - [x] The order of the loop is not specified, so the lines could come out in any order.
+   - [ ] The loop prints only numbers, and `sort` adds the words back.
+   Why: The `awk` loop does not promise any order, so `sort` makes the report come out the same every time.
 
 ## Where next
 You can now turn a list into a ranked count. The next guide moves and renames files, which is where one careless command can lose something.

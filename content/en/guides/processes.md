@@ -8,7 +8,7 @@ series: how-a-computer-works
 order: 5
 level: beginner
 reading_minutes: 5
-updated: 2026-11-08
+updated: 2026-12-12
 tags: [basics, processes]
 related_commands: []
 related_guides: [big-picture, who-is-boss, what-is-an-os, terminal-shell-command]
@@ -109,10 +109,30 @@ sleep 1
 - **A child process shares memory with its parent.** It starts as a copy, but they run in separate memory, so a change in one does not change the other.
 
 ## Check yourself
-1. What is the difference between a program and a process? Answer: a program is a file on the disk, and a process is a program that is running.
-2. What does the PID tell you? Answer: which running process it is, as a number the kernel gives out.
-3. How does the shell start `ls`? Answer: it asks the kernel for a copy of itself, and the copy asks to be replaced by `ls`.
-4. Which process has the number 1? Answer: the first process the kernel starts.
+1. What is the difference between a program and a process?
+   - [ ] They are the same thing.
+   - [ ] A program is a running process.
+   - [ ] A process is a file on the disk.
+   - [x] A program is a file on the disk, and a process is a program that is running.
+   Why: A program is a file that is asleep, and a process is that program awake and running.
+2. What does the PID tell you?
+   - [ ] Which program file is on the disk, for ever.
+   - [x] Which running process it is, as a number the kernel gives out.
+   - [ ] How much memory the process shares with its parent.
+   - [ ] Which terminal window it came from.
+   Why: The kernel gives every process a PID, and a new run gets a new number.
+3. How does the shell start `ls`?
+   - [ ] It runs `ls` inside its own memory.
+   - [x] It asks the kernel for a copy of itself, and the copy asks to be replaced by `ls`.
+   - [ ] It asks the terminal to start `ls`.
+   - [ ] It shares its memory with a child that already runs `ls`.
+   Why: The child starts as a copy of the shell and then asks the kernel to replace it with `ls`.
+4. Which process has the number 1?
+   - [ ] Your shell.
+   - [x] The first process the kernel starts.
+   - [ ] The terminal window.
+   - [ ] The `ps` program.
+   Why: The first process, with PID 1, is started by the kernel, and every other process descends from it.
 
 ## Where next
 You now have the whole bottom half of the picture: the hardware, how it starts, what the kernel does, and what a process is. The next series takes apart the terminal, the shell and the commands you type into them. Start with `explain learn terminal-shell-command`, which tells the terminal, the shell and a command apart.

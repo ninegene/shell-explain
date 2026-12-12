@@ -1,0 +1,53 @@
+---
+import type { Guide } from '../lib/guides';
+interface Props {
+  guide: Guide;
+}
+const { guide } = Astro.props;
+const fallback = guide.sections.find((s) => s.title === 'Check yourself')!;
+---
+
+<p class="quiz-intro">
+  Answer every question to pass. Wrong answers get a fresh order, so read the
+  explanation and try again.
+</p>
+<div data-quiz-fallback>
+  <div class="prose" set:html={fallback.html} />
+</div>
+<form class="quiz" data-quiz hidden>
+  {guide.quiz.map((question, index) => (
+    <fieldset data-question data-why={question.why}>
+      <legend>
+        {index + 1}. <Fragment set:html={question.prompt_html} />
+      </legend>
+      {question.options.map((option, i) => (
+        <label>
+          <input
+            type="radio"
+            name={`answer-${index}`}
+            value={option.correct ? 'correct' : `wrong-${i}`}
+            required
+          />
+          <span set:html={option.html} />
+        </label>
+      ))}
+      <div class="result" data-question-feedback aria-live="polite" />
+    </fieldset>
+  ))}
+  <button type="submit" class="button">
+    Check answers
+  </button>
+  <div class="result result-total" data-quiz-feedback aria-live="polite" />
+</form>
+<label class="confirm-lesson">
+  <input type="checkbox" data-confirm />
+  <span>
+    <strong>I have read this guide</strong>
+    <small>Pass the quiz and tick this box to complete the lesson.</small>
+  </span>
+</label>
+<div class="result result-total" data-completion-message aria-live="polite" />
+<p class="storage-warning" data-storage-warning hidden>
+  Your browser is blocking storage, so progress is kept only until you leave
+  this page.
+</p>

@@ -8,7 +8,7 @@ series: why-so-many-versions
 order: 5
 level: beginner
 reading_minutes: 6
-updated: 2026-11-09
+updated: 2026-12-12
 tags: [portability, detection, commands]
 related_commands: [sed, awk, ls]
 related_guides: [same-command-many-versions, distributions, path-and-environment]
@@ -127,10 +127,30 @@ awk --version 2>&1 | head -n 1
 - **One check is enough.** Two agreeing checks are far stronger than one.
 
 ## Check yourself
-1. Which command shows the path that a name leads to? Answer: `command -v`, or `type`.
-2. What does a link to `busybox` tell you? Answer: that the command is BusyBox's version of it.
-3. Why is a failed `--version` still useful? Answer: it shows the program does not know the GNU flag, which is a clue about its family.
-4. Which tool picks the right documentation for the program you have? Answer: `explain`, which looks at the program itself.
+1. Which command shows the path that a name leads to?
+   - [x] `command -v`, or `type`.
+   - [ ] `ls -l`
+   - [ ] `explain --version`
+   - [ ] `echo PATH`
+   Why: The command `command -v` is in the standard, and `type` shows even more than where a file lives.
+2. What does a link to `busybox` tell you?
+   - [ ] That the tool is broken.
+   - [ ] That the command is GNU's version of it.
+   - [x] That the command is BusyBox's version of it.
+   - [ ] That the computer is a Mac.
+   Why: A link to `busybox` means the command is BusyBox's version of it.
+3. Why is a failed `--version` still useful?
+   - [ ] It proves the tool is broken.
+   - [x] It shows the program does not know the GNU flag, which is a clue about its family.
+   - [ ] It means the tool is not installed.
+   - [ ] It means you typed the name wrong.
+   Why: Not every implementation has the flag, so the missing flag is part of the answer.
+4. Which tool picks the right documentation for the program you have?
+   - [ ] `which`
+   - [ ] The operating system.
+   - [x] `explain`, which looks at the program itself.
+   - [ ] The version number alone.
+   Why: The `explain` tool looks at the program itself to choose the right documentation.
 
 ## Where next
 You can now find out which tool answers when you type a command, and why its options may differ from a page you read online. This ends the series on why there are so many versions.

@@ -8,7 +8,7 @@ series: why-so-many-versions
 order: 4
 level: beginner
 reading_minutes: 7
-updated: 2026-11-09
+updated: 2026-12-12
 tags: [linux, distributions, packages]
 related_commands: [sed, awk]
 related_guides: [whos-who, same-command-many-versions, path-and-environment, which-tool-do-i-have]
@@ -124,10 +124,30 @@ done
 - **A distribution is a program.** It is a bundle of many programs, plus the choices and the people who keep them up to date.
 
 ## Check yourself
-1. What does a distribution add to the Linux kernel? Answer: the commands and shell, the libraries, an installer, a package manager and a collection of packages.
-2. What does a package manager do? Answer: it finds a package, fetches it, checks the other packages it needs and puts its files in place.
-3. Why can two Linux computers have a different `sed`? Answer: each distribution picks its own tools, such as GNU or BusyBox.
-4. Which file lets a Linux system say what distribution it is? Answer: `/etc/os-release`.
+1. What does a distribution add to the Linux kernel?
+   - [ ] Only a new name for the kernel.
+   - [x] The commands and shell, the libraries, an installer, a package manager and packages.
+   - [ ] Only a desktop wallpaper.
+   - [ ] A second kernel to run beside it.
+   Why: A distribution is the complete system built around the kernel, with the commands, libraries, installer and packages.
+2. What does a package manager do?
+   - [x] It finds a package, fetches it, checks what else it needs and puts its files in place.
+   - [ ] It runs every program on the computer.
+   - [ ] It replaces the kernel when you update.
+   - [ ] It only works on Linux and never on a Mac.
+   Why: A package manager fetches a package, checks the other packages it needs and puts its files in place.
+3. Why can two Linux computers have a different `sed`?
+   - [ ] Because one of them has a broken kernel.
+   - [ ] Because `sed` changes each time you type it.
+   - [x] Because each distribution picks its own tools, such as GNU or BusyBox.
+   - [ ] Because the shell hides the real `sed`.
+   Why: Linux computers share a kernel but not necessarily the commands, so each distribution picks its own tools.
+4. Which file lets a Linux system say what distribution it is?
+   - [ ] `/etc/passwd`
+   - [ ] `/etc/hosts`
+   - [ ] `/bin/linux`
+   - [x] `/etc/os-release`
+   Why: The file `/etc/os-release` is where a Linux system says which distribution it is.
 
 ## Where next
 You now know that a distribution is a bundle of choices, and that this is one reason the same command differs from machine to machine. The last guide in this series puts it to work: how to find out which tool you really have, in about a minute.

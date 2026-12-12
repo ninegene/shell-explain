@@ -94,6 +94,8 @@ type GuideMetadata struct {
 type Guide struct {
 	GuideMetadata
 	Sections []Section `json:"sections"`
+	// Quiz is the parsed "Check yourself" section.
+	Quiz []QuizQuestion `json:"quiz"`
 }
 
 // GlossaryTerm is one short definition.
@@ -223,6 +225,23 @@ func ParseGuide(data []byte) (*Guide, error) {
 	for i, s := range sections {
 		if s.title != GuideSections[i] {
 			return nil, fmt.Errorf("section %d is %q, want %q", i+1, s.title, GuideSections[i])
+		}
+		if s.title == "Check yourself" {
+			quiz, err := ParseQuiz(s.markdown)
+			if err != nil {
+				return nil, fmt.Errorf("section %q: %w", s.title, err)
+			}
+			g.Quiz = quiz
+			g.Sections = append(g.Sections, Section{
+				ID:             fmt.Sprintf("%s-%02d", g.ID, i+1),
+				Implementation: "common",
+				Title:          s.title,
+				Options:        []string{},
+				Markdown:       s.markdown,
+				HTML:           quizFallbackHTML(quiz),
+				Code:           []string{},
+			})
+			continue
 		}
 		html, code, err := RenderGuideHTML(s.markdown)
 		if err != nil {

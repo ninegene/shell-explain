@@ -8,7 +8,7 @@ series: terminal-shell-commands
 order: 8
 level: beginner
 reading_minutes: 6
-updated: 2026-11-08
+updated: 2026-12-12
 tags: [basics, path, environment]
 related_commands: [ls, cd]
 related_guides: [terminal-shell-command, processes, exit-codes]
@@ -157,10 +157,30 @@ You should see this:
 - **A name with a slash is searched for in PATH.** It is not. `./script` names its place directly, so the shell does not search.
 
 ## Check yourself
-1. What does PATH hold? Answer: a list of folders, separated by colons, in which the shell looks for programs.
-2. What does the shell do when it finds the name in the first folder? Answer: it runs that one and stops looking.
-3. What exit status does the shell set when it cannot find a command? Answer: 127.
-4. Why might `grep` be installed but still give command not found? Answer: its folder is not on PATH.
+1. What does PATH hold?
+   - [ ] A list of programs.
+   - [ ] The folder where you are now.
+   - [x] A list of folders, separated by colons, in which the shell looks for programs.
+   - [ ] The status of the last command.
+   Why: PATH holds folder names, and the programs are files inside those folders.
+2. What does the shell do when it finds the name in the first folder?
+   - [ ] It keeps looking and runs the last match.
+   - [x] It runs that one and stops looking.
+   - [ ] It asks you which one to run.
+   - [ ] It runs every match.
+   Why: The shell takes the first match, so an earlier folder wins when two have the same name.
+3. What exit status does the shell set when it cannot find a command?
+   - [x] 127
+   - [ ] 0
+   - [ ] 1
+   - [ ] It sets none.
+   Why: The shell uses 127 for command not found.
+4. Why might `grep` be installed but still give command not found?
+   - [x] Its folder is not on PATH.
+   - [ ] The file is empty.
+   - [ ] The status is zero.
+   - [ ] `grep` only works with a slash.
+   Why: The shell searches only the folders on PATH, so a program in another folder is not found by name.
 
 ## Where next
 The last guide in this series, `explain learn permissions`, looks at who may read, write and run a file, which also explains the other common error, permission denied.

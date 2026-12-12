@@ -8,7 +8,7 @@ series: getting-things-done
 order: 1
 level: beginner
 reading_minutes: 6
-updated: 2026-11-09
+updated: 2026-12-12
 tags: [search, text, files]
 related_commands: [grep, find, sort]
 related_guides: [pipes-and-redirects, exit-codes, files-and-folders]
@@ -159,10 +159,30 @@ not found
 - **The output order is fixed.** It is not. Add `| sort` when the order matters.
 
 ## Check yourself
-1. Which command prints the lines of one file that contain a word? Answer: `grep word file`.
-2. How do you search every file under a folder? Answer: `grep -r word folder`, or `find` with `-exec grep`.
-3. What does exit status 1 from `grep` mean? Answer: no line matched. It is not an error.
-4. Why quote `'*.txt'` in the `find` command? Answer: so the shell does not expand it, and `find` receives the pattern itself.
+1. Which command prints the lines of one file that contain a word?
+   - [ ] `find word file`
+   - [x] `grep word file`
+   - [ ] `grep -r word`
+   - [ ] `ls word file`
+   Why: `grep` prints the lines of a file that match the pattern you give it.
+2. How do you search every file under a folder?
+   - [ ] `grep word folder`, with no option.
+   - [ ] `grep -i word folder`
+   - [ ] `grep -F word folder`
+   - [x] `grep -r word folder`, or `find` with `-exec grep`.
+   Why: The `-r` option makes `grep` read every file under the folder, and `find` with `-exec` does the same job.
+3. What does exit status 1 from `grep` mean?
+   - [ ] Something broke, so it is an error.
+   - [x] No line matched, and it is not an error.
+   - [ ] The pattern had a capital letter.
+   - [ ] It found exactly one line.
+   Why: Status 1 means nothing matched, while a number above 1 means a real error.
+4. Why quote `'*.txt'` in the `find` command?
+   - [ ] So `find` searches inside the text of the files.
+   - [ ] So `find` ignores capital letters.
+   - [ ] So the dot matches any character.
+   - [x] So the shell does not expand it, and `find` receives the pattern itself.
+   Why: Without quotes the shell would change the pattern before `find` sees it.
 
 ## Where next
 You can now find a word wherever it hides. The next guide takes a list of things, counts them and sorts them into a small report.

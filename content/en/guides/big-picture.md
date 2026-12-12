@@ -8,7 +8,7 @@ series: how-a-computer-works
 order: 1
 level: beginner
 reading_minutes: 5
-updated: 2026-11-08
+updated: 2026-12-12
 tags: [basics, overview]
 related_commands: [ls, cat]
 related_guides: [computer-body, who-is-boss, what-is-an-os, processes]
@@ -111,10 +111,30 @@ pwd
 - **Bash is a terminal.** Bash is a shell. It runs inside a terminal window.
 
 ## Check yourself
-1. Which layer reads the line you typed and starts the program? Answer: the shell.
-2. Which layer decides which program gets the CPU and memory? Answer: the operating system, through its kernel.
-3. Where do the names of your files come from when you run `ls`? Answer: the program asks the kernel, and the kernel reads them from the disk.
-4. Is the terminal the thing that does the work of your command? Answer: no. It shows text and passes your keys on.
+1. Which layer reads the line you typed and starts the program?
+   - [ ] The terminal.
+   - [x] The shell.
+   - [ ] The keyboard.
+   - [ ] The hardware.
+   Why: The shell reads your line, finds the program and starts it.
+2. Which layer decides which program gets the CPU and memory?
+   - [ ] The shell.
+   - [ ] The terminal.
+   - [x] The operating system, through its kernel.
+   - [ ] The program that asks first.
+   Why: The kernel shares out the CPU, memory and disk among all running programs.
+3. Where do the names of your files come from when you run `ls`?
+   - [x] The program asks the kernel, and the kernel reads them from the disk.
+   - [ ] The terminal keeps a list of them.
+   - [ ] The shell stores them in `PATH`.
+   - [ ] The keyboard sends them with your keys.
+   Why: A program never touches the disk itself; it asks the kernel, which reads the disk.
+4. Is the terminal the thing that does the work of your command?
+   - [ ] Yes, it runs the program.
+   - [x] No, it shows text and passes your keys on.
+   - [ ] Yes, but only for `ls`.
+   - [ ] No, the keyboard does the work.
+   Why: The terminal only draws text and passes keys on; the shell and the program do the work.
 
 ## Where next
 The next guides zoom in on each layer. Start with `explain learn computer-body` for the parts of the computer. Then read about starting up (`who-is-boss`), what an operating system does (`what-is-an-os`) and processes (`processes`). The next series, starting with `explain learn terminal-shell-command`, covers how the terminal, the shell and a command differ.

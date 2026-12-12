@@ -8,7 +8,7 @@ series: why-so-many-versions
 order: 1
 level: beginner
 reading_minutes: 7
-updated: 2026-11-09
+updated: 2026-12-12
 tags: [history, unix, linux]
 related_commands: [sed, ls]
 related_guides: [permissions, whos-who, same-command-many-versions]
@@ -114,10 +114,30 @@ You should see this:
 - **History does not matter when I only type commands.** It does, because each family wrote its own versions of the tools, and they differ in the details. The next guides explain how.
 
 ## Check yourself
-1. Which two dialects did Unix split into after Version 7? Answer: BSD and System V.
-2. Who announced the GNU Project, and in which year? Answer: Richard Stallman, in 1983.
-3. What is Linux, in one word? Answer: a kernel.
-4. Which system is FreeBSD based on? Answer: the 4.4BSD-Lite release from Berkeley.
+1. Which two dialects did Unix split into after Version 7?
+   - [ ] GNU and Linux.
+   - [x] BSD and System V.
+   - [ ] POSIX and Darwin.
+   - [ ] BusyBox and macOS.
+   Why: After Version 7, Unix split into two main dialects, BSD and System V.
+2. Who announced the GNU Project, and in which year?
+   - [ ] Linus Torvalds, in 1983.
+   - [ ] Richard Stallman, in 1999.
+   - [ ] The Berkeley team, in 1983.
+   - [x] Richard Stallman, in 1983.
+   Why: Richard Stallman announced the GNU Project in 1983.
+3. What is Linux, in one word?
+   - [x] A kernel.
+   - [ ] A shell.
+   - [ ] A standard.
+   - [ ] A toolset.
+   Why: Linux is a kernel; GNU is the project that produced a large set of tools.
+4. Which system is FreeBSD based on?
+   - [ ] The Linux kernel.
+   - [ ] Apple's Darwin.
+   - [x] The 4.4BSD-Lite release from Berkeley.
+   - [ ] The GNU Project.
+   Why: FreeBSD is based on the 4.4BSD-Lite release from Berkeley.
 
 ## Where next
 The next guide, `explain learn whos-who`, sorts out the names from this story: which ones are kernels, which are complete systems, which are collections of tools, and which are standards.
