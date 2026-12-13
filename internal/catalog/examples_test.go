@@ -24,6 +24,10 @@ func TestAuthoredExamples(t *testing.T) {
 		t.Fatal(err)
 	}
 	implementations := []string{"bash", "apple", "gnu", "busybox", "mawk", "procps", "upstream"}
+	// Each example runs in its own folder with its own HOME, so the Go build
+	// cache would start empty every time and rebuild the standard library
+	// (about 2 s per example). The go examples share one cache instead.
+	goCache := t.TempDir()
 	for _, impl := range implementations {
 		for _, entry := range c.Entries {
 			selected, err := entry.Select(impl, "")
@@ -31,6 +35,11 @@ func TestAuthoredExamples(t *testing.T) {
 				continue
 			}
 			t.Run(entry.ID+"/"+impl, func(t *testing.T) {
+				// The examples are independent: each has its own folder and
+				// HOME, and the examples that signal processes name only ones
+				// they started themselves (see examplecheck). Many of them wait
+				// (sleep, timeout), so running pages side by side hides that.
+				t.Parallel()
 				shell := "/bin/sh"
 				executable := ""
 				if impl == "bash" {
@@ -73,6 +82,9 @@ func TestAuthoredExamples(t *testing.T) {
 							cmd := exec.Command(shell, "-c", script)
 							cmd.Dir = dir
 							cmd.Env = []string{"PATH=" + toolPath, "HOME=" + dir, "OLDPWD=" + dir, "LC_ALL=C"}
+							if entry.ID == "go" {
+								cmd.Env = append(cmd.Env, "GOCACHE="+goCache)
+							}
 							output, err := cmd.CombinedOutput()
 							if err != nil {
 								t.Fatalf("%s: %v: %s", code, err, output)
