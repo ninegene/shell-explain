@@ -735,10 +735,7 @@ test('Explain CLI page: showcase sections, copy buttons and overflow', async ({
   for (const line of [
     demos.tui.help_line,
     demos.tui.reference_help_line,
-    demos.tui.screens
-      .find((s: { id: string }) => s.id === 'typing')
-      .text.split('\n')
-      .at(-1),
+    demos.tui.typing_help_line,
   ]) {
     await expect(
       page.locator('pre[data-output]').filter({ hasText: line }).first(),

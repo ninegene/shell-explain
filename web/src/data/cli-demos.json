@@ -81,15 +81,11 @@
     "start_prompt": "press / or ? to search the examples",
     "help_line": "↑/↓ choose · / ? search · tab full reference · y copy · esc clear/quit",
     "reference_help_line": "y copy this example · ↑/↓ move · / ? search · n/N next/prev · space page · backspace/esc back",
+    "typing_help_line": "type to narrow the list · ↑/↓ choose · enter keep · esc cancel · tab full reference",
     "screens": [
       {
-        "id": "typing",
-        "keys": "/replace text in a file",
-        "text": "/replace text in a file\nExamples 1/7\n  # How do I replace text in a file?\n▶ sed 's/old/new/g' notes.txt\n\n  # How do I replace text in a file without opening the editor?\n  vim -es -u NONE -c '%s/a/b/' -c 'wq' f && cat f\n\n  # How do I replace a word in text?\n  echo 'hello world' | sd world there\n\n  # How do I replace a file without being asked?\n  mv -f notes.txt app.log && head -n 1 app.log\n\n  # How do I replace files that already exist?\n  unzip -qo pack.zip notes.txt && cat notes.txt\n\n\n\ntype to narrow the list · ↑/↓ choose · enter keep · esc cancel · tab full reference"
-      },
-      {
         "id": "results",
-        "keys": "\r",
+        "keys": "browse replace text in a file",
         "text": "search: replace text in a file\nExamples 1/7\n  # How do I replace text in a file?\n▶ sed 's/old/new/g' notes.txt\n\n  # How do I replace text in a file without opening the editor?\n  vim -es -u NONE -c '%s/a/b/' -c 'wq' f && cat f\n\n  # How do I replace a word in text?\n  echo 'hello world' | sd world there\n\n  # How do I replace a file without being asked?\n  mv -f notes.txt app.log && head -n 1 app.log\n\n  # How do I replace files that already exist?\n  unzip -qo pack.zip notes.txt && cat notes.txt\n\n\n\n↑/↓ choose · / ? search · tab full reference · y copy · esc clear/quit"
       }
     ]

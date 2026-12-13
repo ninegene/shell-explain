@@ -190,7 +190,7 @@ const explanation =
       tabindex="0"
       role="group"
       aria-label="Key help line of the browser, while typing a search"
-    >{tui.screens.find((s) => s.id === 'typing')!.text.split('\n').at(-1)}</pre>
+    >{tui.typing_help_line}</pre>
     <p>In the full reference, it shows:</p>
     <pre
       class="cli-output"
@@ -200,8 +200,9 @@ const explanation =
       aria-label="Key help line of the full reference"
     >{tui.reference_help_line}</pre>
     <p>
-      Here is the screen after typing the search and pressing
-      <kbd>Enter</kbd>, as a text capture of a {tui.cols}-column, {tui.rows}
+      Here is the screen after searching for
+      <q>{tui.search}</q> and pressing <kbd>Enter</kbd>, as a text capture of a{' '}
+      {tui.cols}-column, {tui.rows}
       -line terminal. The <code>▶</code> marks the selected example. The order
       of results may change as the collection grows.
     </p>

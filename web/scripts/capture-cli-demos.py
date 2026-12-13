@@ -65,13 +65,7 @@ DEMOS = [
 COLS, ROWS = 100, 20
 SEARCH = "replace text in a file"
 # The start screen lists examples in an order that may change, so only its
-# prompt line and key help line are kept. Keys sent to `explain browse` in order; each step is captured after the
-# screen settles. "\t" is tab and "\r" is enter.
-SCREENS = [
-    {"id": "typing", "keys": "/" + SEARCH},
-    {"id": "results", "keys": "\r"},
-    {"id": "reference", "keys": "\t"},
-]
+# prompt line and key help line are kept.
 
 
 def clean_env(color):
@@ -201,14 +195,17 @@ def render_screen(data, cols, rows):
     return "\n".join(lines)
 
 
-def capture_tui():
+def session(args, steps):
+    """Run `explain browse ARGS` in a pseudo-terminal, send each step's keys and
+    return the screen text after each step settles."""
     home = tempfile.mkdtemp(prefix="explain-capture-")
     pid, fd = pty.fork()
     if pid == 0:
+        # Size the terminal before the program starts, so it never draws at another size.
+        fcntl.ioctl(0, termios.TIOCSWINSZ, struct.pack("HHHH", ROWS, COLS, 0, 0))
         env = clean_env(False)
         env.update(HOME=home, XDG_CONFIG_HOME=home + "/config")
-        os.execve(str(BINARY), [str(BINARY), "browse"], env)
-    fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", ROWS, COLS, 0, 0))
+        os.execve(str(BINARY), [str(BINARY), "browse", *args], env)
     raw = b""
 
     def settle(first=0.5, quiet=0.8, limit=10.0):
@@ -228,21 +225,14 @@ def capture_tui():
             elif time.time() - last > quiet and time.time() - start > first:
                 return
 
+    texts = []
     try:
-        screens = []
-        settle(first=1.0)
-        start = render_screen(raw, COLS, ROWS).split("\n")
-        for step in SCREENS:
-            for key in step["keys"]:
+        for keys in steps:
+            for key in keys:
                 os.write(fd, key.encode())
                 time.sleep(0.02)
-            settle()
-            text = render_screen(raw, COLS, ROWS)
-            if step["id"] == "reference":
-                # Scrolled reference text is not modelled faithfully; keep its key help only.
-                reference_help = text.split("\n")[-1]
-                continue
-            screens.append({"id": step["id"], "keys": step["keys"], "text": text})
+            settle(first=1.0 if not texts else 0.5)
+            texts.append(render_screen(raw, COLS, ROWS))
         os.write(fd, b"\x1b\x1b\x1b")
         settle()
     finally:
@@ -252,7 +242,21 @@ def capture_tui():
             pass
         os.waitpid(pid, 0)
         os.close(fd)
-    return screens, start[0], start[-1], reference_help
+    return texts
+
+
+def capture_tui():
+    # The search is started from the command line (`explain browse WORDS`), so the
+    # results are one full first frame, not the result of replaying typing.
+    results, reference = session(SEARCH.split(), ["", "\t"])
+    start, typing = session([], ["", "/"])
+    return (
+        [{"id": "results", "keys": "browse " + SEARCH, "text": results}],
+        start.split("\n")[0],
+        start.split("\n")[-1],
+        reference.split("\n")[-1],
+        typing.split("\n")[-1],
+    )
 
 
 def stable_capture():
@@ -268,9 +272,9 @@ def stable_capture():
 
 
 def tui_block():
-    screens, prompt, help_line, reference_help = stable_capture()
+    screens, prompt, help_line, reference_help, typing_help = stable_capture()
     return {"cols": COLS, "rows": ROWS, "search": SEARCH, "start_prompt": prompt,
-            "help_line": help_line, "reference_help_line": reference_help, "screens": screens}
+            "help_line": help_line, "reference_help_line": reference_help, "typing_help_line": typing_help, "screens": screens}
 
 
 def build():
