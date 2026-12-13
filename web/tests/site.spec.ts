@@ -59,10 +59,10 @@ test('search, aliases, tags, implementation filter, and empty state', async ({
   expect(errors).toEqual([]);
 });
 
-test('command list defaults to popularity order, then alphabetical', async ({
+test('?order=popularity gives popularity order, then alphabetical', async ({
   page,
 }) => {
-  await page.goto('/commands/');
+  await page.goto('/commands/?order=popularity');
   const shown = await page
     .locator('[data-entry] h2 a')
     .evaluateAll((links) => links.map((a) => a.textContent));
@@ -82,6 +82,89 @@ test('command list defaults to popularity order, then alphabetical', async ({
   expect(tier(shown[shown.length - 1]!)).toBe(5);
   expect(shown.indexOf('git')).toBeLessThan(shown.indexOf('awk'));
   expect(shown.indexOf('awk')).toBeLessThan(shown.indexOf('chroot'));
+});
+
+test('default command order is shuffled, favours popular commands and can be fixed', async ({
+  page,
+  browser,
+}) => {
+  const ids = (p: typeof page) =>
+    p
+      .locator('[data-entry] h2 a')
+      .evaluateAll((links) => links.map((a) => a.textContent));
+  const tier = (id: string) =>
+    catalog.entries.find((e: { id: string }) => e.id === id).popularity;
+  const fixed = [...catalog.entries]
+    .sort(
+      (
+        a: { popularity: number; id: string },
+        b: { popularity: number; id: string },
+      ) => a.popularity - b.popularity || (a.id < b.id ? -1 : 1),
+    )
+    .map((e: { id: string }) => e.id);
+
+  // A seed makes the browser shuffle repeatable.
+  await page.goto('/commands/?seed=1');
+  const one = await ids(page);
+  await page.goto('/commands/?seed=1');
+  expect(await ids(page)).toEqual(one);
+  await page.goto('/commands/?seed=2');
+  const two = await ids(page);
+  expect(two).not.toEqual(one);
+  // Same cards, different order, not the fixed one.
+  expect([...one].sort()).toEqual([...fixed].sort());
+  expect(one).not.toEqual(fixed);
+  // Popular commands tend to come first: the first 20 are far more popular
+  // than the list on average, for these fixed seeds.
+  const mean = (list: string[]) =>
+    list.reduce((sum, id) => sum + tier(id), 0) / list.length;
+  expect(mean(one.slice(0, 20) as string[])).toBeLessThan(mean(fixed) - 0.8);
+  expect(mean(two.slice(0, 20) as string[])).toBeLessThan(mean(fixed) - 0.8);
+  // Without a seed, views differ from each other.
+  const orders = new Set<string>();
+  for (let i = 0; i < 3; i++) {
+    await page.goto('/commands/');
+    orders.add((await ids(page)).join(' '));
+  }
+  expect(orders.size).toBeGreaterThan(1);
+
+  // The toggle switches to the fixed order and back, keeping the search.
+  await page.goto('/commands/?seed=1&q=files');
+  await page.getByRole('link', { name: 'Sort by popularity' }).click();
+  await expect(page).toHaveURL(/order=popularity/);
+  await expect(page).toHaveURL(/q=files/);
+  await expect(page.locator('[data-order-text]')).toHaveText(
+    'Sorted by popularity, then name.',
+  );
+  await page.getByRole('link', { name: 'Shuffle' }).click();
+  await expect(page).not.toHaveURL(/order=popularity/);
+
+  // Tag pages shuffle too, and ?order=popularity is the fixed order there.
+  await page.goto('/tags/logs/?order=popularity');
+  const tagFixed = await ids(page);
+  expect(tagFixed).toEqual(fixed.filter((id) => tagFixed.includes(id)));
+
+  // Without JavaScript the list is the fixed order and nothing is hidden.
+  const plain = await browser.newContext({ javaScriptEnabled: false });
+  const noJs = await plain.newPage();
+  await noJs.goto(new URL('/commands/', page.url()).href);
+  expect(await ids(noJs)).toEqual(fixed);
+  await expect(noJs.locator('[data-entry]').first()).toBeVisible();
+  await plain.close();
+});
+
+test('shuffling the command list does not move the page', async ({ page }) => {
+  await page.goto('/commands/', { waitUntil: 'commit' });
+  // The grid is never painted in the wrong order: it is hidden (but keeps its
+  // space) until the shuffle has run, and always visible once the page is loaded.
+  await page.waitForLoadState('load');
+  await expect(page.locator('html.shuffle-pending')).toHaveCount(0);
+  await expect(page.locator('.command-grid')).toBeVisible();
+  const box = await page.locator('.command-grid').boundingBox();
+  await page.goto('/commands/?order=popularity');
+  const fixedBox = await page.locator('.command-grid').boundingBox();
+  expect(box?.y).toBe(fixedBox?.y);
+  expect(box?.height).toBe(fixedBox?.height);
 });
 
 test('search also finds guides and glossary words', async ({ page }) => {

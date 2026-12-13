@@ -4,9 +4,12 @@ import { revision } from '../lib/catalog';
 interface Props {
   title: string;
   description?: string;
+  // Lists commands in a shuffled order: loads public/shuffle-order.js.
+  shuffle?: boolean;
 }
 const {
   title,
+  shuffle = false,
   description = 'Practical, implementation-aware shell command explanations. One Markdown source, on the web and offline in your terminal.',
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -22,6 +25,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <title>{title} · Shell Explain</title>
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {shuffle && <script is:inline src="/shuffle-order.js" />}
   </head>
   <body>
     <a class="skip" href="#main">

@@ -73,6 +73,8 @@ def clean_env(color):
         "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
         "EXPLAIN_NO_PAGER": "1",
         "EXPLAIN_NO_UPDATE_CHECK": "1",  # no network and no update hint in the captured screens
+        # The default order of lists is random; the captured search screen depends on it.
+        "EXPLAIN_ORDER": "popularity",
         "TERM": "xterm-256color",
     }
     if not color:

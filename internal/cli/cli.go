@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"slices"
@@ -34,6 +35,7 @@ Flags (may appear before or after COMMAND):
   --option=-n                                  Show a documented option
   --details                                    Show full explanations, options and references
   --format text|json                           Output format (default text)
+  --order random|popularity                    Order of list, search and browse (default random)
   --width N                                    Prose width; compact descriptions capped at 100
   --section NAME                               Show one section of a guide (learn only)
   --no-pager                                   Print without a pager (or set EXPLAIN_NO_PAGER=1)
@@ -46,6 +48,8 @@ Implementations: ` + implementationList + `.
 On a terminal, text output longer than one screen goes through a pager ($PAGER, or less).
 Text output shows example usages by default. --option selects an option directly.
 JSON always includes the full selected reference, independently of --details.
+Lists start in a random order that favours popular commands, different each run. --order=popularity
+(or EXPLAIN_ORDER=popularity) gives the fixed order: tier 1 first, then by name. JSON is always fixed.
 explain update-check is the only command that uses the network, and only when you run it. The
 browser looks for a newer release at most once a day, in the background; turn that off with
 EXPLAIN_NO_UPDATE_CHECK=1 or "update_check = false" in the config file. explain never upgrades itself.
@@ -72,13 +76,20 @@ type Config struct {
 	// says how this binary was installed, so the right upgrade command is shown.
 	Update  update.Checker
 	Install update.Install
+	// RandomOrder makes list, search and browse start in a popularity-weighted
+	// random order (see catalog.ShuffleByPopularity) unless --order=popularity
+	// says otherwise. The zero value keeps the fixed order, which tests and
+	// library callers rely on. Seed fixes the shuffle; zero picks a new one
+	// each run.
+	RandomOrder bool
+	Seed        uint64
 }
 type options struct {
-	implementation, platform, option, format, color, section string
-	width, limit                                             int
-	widthSet, limitSet                                       bool
-	noProbe, help, version, details, noPager                 bool
-	args                                                     []string
+	implementation, platform, option, format, color, section, order string
+	width, limit                                                    int
+	widthSet, limitSet                                              bool
+	noProbe, help, version, details, noPager                        bool
+	args                                                            []string
 	// heading, when set, styles headings instead of the default bold.
 	heading func(string) string
 }
@@ -111,6 +122,7 @@ func Run(ctx context.Context, c *catalog.Catalog, args []string, out, errOut io.
 	}
 	switch op.args[0] {
 	case "browse":
+		applyOrder(c, op, cfg)
 		return runBrowse(op, out, errOut, cfg)
 	case "update-check":
 		return runUpdateCheck(ctx, op, out, errOut, cfg)
@@ -119,6 +131,7 @@ func Run(ctx context.Context, c *catalog.Catalog, args []string, out, errOut io.
 	case "glossary":
 		return runGlossary(c, op, out, errOut, cfg)
 	case "list", "search":
+		applyOrder(c, op, cfg)
 		if op.implementation != "" || op.platform != "" || op.option != "" || op.details {
 			return failure(out, errOut, op.format, fmt.Errorf("selection flags apply to command lookup only"))
 		}
@@ -341,6 +354,29 @@ func encode(w io.Writer, v any) int {
 	}
 	return 0
 }
+
+// applyOrder puts the catalog into the default order of list, search and
+// browse. JSON output is always the fixed order (tier, then name) so scripts
+// get the same answer every time; --order=popularity asks for it explicitly.
+func applyOrder(c *catalog.Catalog, op options, cfg Config) {
+	random := cfg.RandomOrder
+	if op.order != "" {
+		random = op.order == "random"
+	}
+	if !random || op.format == "json" {
+		return
+	}
+	c.ShuffleByPopularity(ShuffleSeed(cfg.Seed))
+}
+
+// ShuffleSeed returns the seed for a shuffle: seed, or a new random one when
+// it is zero.
+func ShuffleSeed(seed uint64) uint64 {
+	if seed == 0 {
+		return rand.Uint64() | 1
+	}
+	return seed
+}
 func failure(out, errOut io.Writer, format string, err error) int {
 	if format == "json" {
 		_ = encode(out, map[string]any{"schema_version": catalog.SchemaVersion, "error": map[string]string{"code": "invalid_request", "message": err.Error()}})
@@ -404,6 +440,8 @@ func parse(args []string, width int) (options, error) {
 			o.format = val
 		case "--color":
 			o.color = val
+		case "--order":
+			o.order = val
 		case "--width":
 			n, err := strconv.Atoi(val)
 			if err != nil || n < 0 || n > 1000 {
@@ -422,6 +460,9 @@ func parse(args []string, width int) (options, error) {
 	}
 	if o.format != "text" && o.format != "json" {
 		return o, fmt.Errorf("format must be text or json")
+	}
+	if o.order != "" && o.order != "random" && o.order != "popularity" {
+		return o, fmt.Errorf("order must be random or popularity")
 	}
 	if o.color != "auto" && o.color != "always" && o.color != "never" {
 		return o, fmt.Errorf("color must be auto, always, or never")
