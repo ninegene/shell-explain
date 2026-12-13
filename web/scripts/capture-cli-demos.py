@@ -72,6 +72,7 @@ def clean_env(color):
     env = {
         "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
         "EXPLAIN_NO_PAGER": "1",
+        "EXPLAIN_NO_UPDATE_CHECK": "1",  # no network and no update hint in the captured screens
         "TERM": "xterm-256color",
     }
     if not color:
