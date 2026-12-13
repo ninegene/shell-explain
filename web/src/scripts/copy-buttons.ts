@@ -12,7 +12,7 @@ function describeDiagram(pre: HTMLPreElement) {
 
 for (const pre of document.querySelectorAll<HTMLPreElement>('.prose pre')) {
   const code = pre.querySelector('code');
-  if (!code) continue;
+  if (!code || pre.hasAttribute('data-output')) continue; // output is not for copying
   if (code.classList.contains('language-diagram')) {
     describeDiagram(pre);
     continue; // a picture is not something to copy

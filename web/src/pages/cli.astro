@@ -1,7 +1,13 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { commands } from '../lib/catalog';
+import { glossary, guides } from '../lib/guides';
+import { ansiToHtml, demo, tui } from '../lib/cli-demos';
 const entries = await commands();
+const termCount = glossary.terms.length;
+const screen = (id: string) => tui.screens.find((s) => s.id === id)!.text;
+// Example output: a command to copy, then the real output it printed.
+const shown = (id: string) => demo(id);
 const featured = entries.find((entry) => entry.id === 'grep') ?? entries[0];
 const examples = featured.data.sections.find(
   (section) =>
@@ -36,9 +42,14 @@ const explanation =
         with no network. Type <code>explain</code> and the command you are
         unsure about.
       </p>
-      <a class="text-link" href="#install">
-        Install it <span aria-hidden="true">↓</span>
-      </a>
+      <div class="hero-actions">
+        <a class="button" href="#install">
+          Install explain
+        </a>
+        <a class="text-link" href="#see-it">
+          See real output <span aria-hidden="true">↓</span>
+        </a>
+      </div>
     </div>
     <div class="hero-terminal" aria-label="Example of the local explain CLI">
       <div class="terminal-bar">
@@ -61,6 +72,56 @@ const explanation =
     </div>
   </section>
   <article class="about prose">
+    <h2 id="why">Why use it</h2>
+    <ul>
+      <li>
+        <strong>Examples first.</strong> The default answer is a short list of
+        commented examples for the command, not a manual page. Add
+        <code>--details</code> for the overview, options, common mistakes and
+        references.
+      </li>
+      <li>
+        <strong>Offline.</strong> All {entries.length} command pages,{' '}
+        {guides.length} beginner guides and {termCount} glossary terms are built
+        into the binary. Looking something up needs no network.
+      </li>
+      <li>
+        <strong>It does not run your examples.</strong> The examples are text.
+        To pick the right page it may ask the command named for its own version;
+        <code>--no-probe</code> turns that off, and the terminal browser never
+        does it.
+      </li>
+      <li>
+        <strong>Aware of differences between versions.</strong> Pages cover GNU,
+        Apple/BSD and BusyBox implementations where they differ, say which one
+        is shown, and let you choose one with
+        <code>--implementation</code>.
+      </li>
+      <li>
+        <strong>The same reviewed content as this website.</strong> The CLI and
+        the site are built from the same Markdown files, so they do not
+        disagree.
+      </li>
+      <li>
+        <strong>Built-in lessons and glossary.</strong>
+        <code>explain learn</code> and <code>explain glossary</code> explain the
+        words and ideas behind the commands.
+      </li>
+      <li>
+        <strong>One file, three install routes.</strong> One binary with the
+        content inside, installed with Homebrew, mise or a checksummed install
+        script.
+      </li>
+    </ul>
+    <p>
+      Pages say that their examples are not certified for every installed
+      version of a tool, so check an example on a copy of your data first.
+    </p>
+    <p>
+      <a class="button" href="#install">
+        Install explain
+      </a>
+    </p>
     <h2>What it does</h2>
     <ul>
       <li>
@@ -76,6 +137,251 @@ const explanation =
         list.
       </li>
     </ul>
+
+    <h2 id="browse">How to search and browse</h2>
+    <p>
+      Run <code>explain</code> in a terminal with no arguments. The first time
+      it shows its usage and asks whether to keep showing it; answer
+      <code>n</code> and later runs open the browser directly. To skip that, run
+      <code>explain browse</code>.
+    </p>
+    <pre tabindex="0"><code class="language-sh">explain browse</code></pre>
+    <ol>
+      <li>
+        Press <kbd>/</kbd> (or <kbd>?</kbd>) and type what you want to do, for
+        example <q>{tui.search}</q>. The list narrows as you type.
+      </li>
+      <li>
+        Press <kbd>Enter</kbd> to keep the search.
+      </li>
+      <li>
+        Choose an example with <kbd>↑</kbd>/<kbd>↓</kbd> (or <kbd>j</kbd>/
+        <kbd>k</kbd>).
+      </li>
+      <li>
+        Press <kbd>Tab</kbd> to open the full reference of that example's
+        command, with its line selected. <kbd>Backspace</kbd>, <kbd>Esc</kbd> or
+        <kbd>Tab</kbd> goes back.
+      </li>
+      <li>
+        Press <kbd>y</kbd> to copy the example. Nothing is run; paste it where
+        you want it.
+      </li>
+      <li>
+        Press <kbd>Esc</kbd> to clear the search, and <kbd>Esc</kbd> again to
+        quit.
+      </li>
+    </ol>
+    <p>
+      The key help the browser shows at the bottom of the screen, captured from
+      the program:
+    </p>
+    <pre
+      class="cli-output"
+      data-output
+      tabindex="0"
+      role="group"
+      aria-label="Key help line of the browser, before searching"
+    >{tui.help_line}</pre>
+    <p>While you type a search, it shows:</p>
+    <pre
+      class="cli-output"
+      data-output
+      tabindex="0"
+      role="group"
+      aria-label="Key help line of the browser, while typing a search"
+    >{tui.screens.find((s) => s.id === 'typing')!.text.split('\n').at(-1)}</pre>
+    <p>In the full reference, it shows:</p>
+    <pre
+      class="cli-output"
+      data-output
+      tabindex="0"
+      role="group"
+      aria-label="Key help line of the full reference"
+    >{tui.reference_help_line}</pre>
+    <p>
+      Here is the screen after typing the search and pressing
+      <kbd>Enter</kbd>, as a text capture of a {tui.cols}-column, {tui.rows}
+      -line terminal. The <code>▶</code> marks the selected example. The order
+      of results may change as the collection grows.
+    </p>
+    <pre
+      class="cli-output cli-screen"
+      data-output
+      tabindex="0"
+      role="group"
+      aria-label="Text capture of the browser showing search results"
+    >{screen('results')}</pre>
+    <h3>When there is no terminal</h3>
+    <p>
+      Bare <code>explain</code> opens the browser only when both standard input
+      and standard output are terminals. In a pipe or a script it prints the
+      usage instead, and <code>explain browse</code> stops with an error and
+      exit status {shown('browse-no-terminal').status}. Use
+      <code>explain search</code> there.
+    </p>
+    <pre tabindex="0"><code class="language-sh">{shown('usage-piped').command}</code></pre>
+    <pre
+      class="cli-output"
+      data-output
+      tabindex="0"
+      role="group"
+      aria-label="Output of explain piped to head"
+    >{shown('usage-piped').output}</pre>
+    <pre tabindex="0"><code class="language-sh">{shown('browse-no-terminal').command}</code></pre>
+    <pre
+      class="cli-output"
+      data-output
+      tabindex="0"
+      role="group"
+      aria-label="Output of explain browse without a terminal"
+    >{shown('browse-no-terminal').output}</pre>
+
+    <h2 id="help">Help and usage</h2>
+    <p>
+      <code>explain --help</code> always prints the usage, even when the browser
+      would open. It lists the subcommands, every flag and the implementation
+      names.
+    </p>
+    <pre tabindex="0"><code class="language-sh">{shown('help').command}</code></pre>
+    <pre
+      class="cli-output"
+      data-output
+      tabindex="0"
+      role="group"
+      aria-label="Output of explain --help"
+    >{shown('help').output}</pre>
+
+    <h2 id="see-it">Real output</h2>
+    <p>
+      Everything below was printed by the real <code>explain</code> binary, not
+      written by hand. It was captured with <code>--no-probe</code> so it does
+      not depend on the machine that captured it; on your machine the{' '}
+      <q>showing</q> line names the implementation explain detects. The commands
+      are only run through <code>explain</code>; the examples it prints are
+      never run.
+    </p>
+    <h3>Examples for a command</h3>
+    <p>
+      Type the command you are unsure about. Examples come first, each with the
+      question it answers, and warnings are stated before a risky example. The
+      output ends with links to this website and the upstream manuals. On a
+      terminal it is in color; the text says the same without it.
+    </p>
+    <pre tabindex="0"><code class="language-sh">{shown('examples').command}</code></pre>
+    <pre
+      class="cli-output"
+      data-output
+      tabindex="0"
+      role="group"
+      aria-label="Output of explain xargs, in color on a terminal"
+      set:html={ansiToHtml(shown('examples').output)}
+    />
+    <h3>The same option in GNU, Apple and BusyBox</h3>
+    <p>
+      <code>--option=-i</code> shows one option directly. Here{' '}
+      <code>sed -i</code> differs between three implementations, and{' '}
+      <code>explain</code> says which one it is showing.
+    </p>
+    <pre tabindex="0"><code class="language-sh">{shown('option-gnu').command}</code></pre>
+    <pre
+      class="cli-output"
+      data-output
+      tabindex="0"
+      role="group"
+      aria-label="Output for GNU sed -i"
+      set:html={ansiToHtml(shown('option-gnu').output)}
+    />
+    <pre tabindex="0"><code class="language-sh">{shown('option-apple').command}</code></pre>
+    <pre
+      class="cli-output"
+      data-output
+      tabindex="0"
+      role="group"
+      aria-label="Output for Apple sed -i"
+      set:html={ansiToHtml(shown('option-apple').output)}
+    />
+    <pre tabindex="0"><code class="language-sh">{shown('option-busybox').command}</code></pre>
+    <pre
+      class="cli-output"
+      data-output
+      tabindex="0"
+      role="group"
+      aria-label="Output for BusyBox sed -i"
+      set:html={ansiToHtml(shown('option-busybox').output)}
+    />
+    <h3>Full reference and the implementation shown</h3>
+    <p>
+      <code>--details</code> adds the full reference. The first lines say which
+      documentation is shown and why; an explicit choice is labelled as one, not
+      as a detection result.
+    </p>
+    <pre tabindex="0"><code class="language-sh">{shown('details').command}</code></pre>
+    <pre
+      class="cli-output"
+      data-output
+      tabindex="0"
+      role="group"
+      aria-label="First lines of explain sed with details"
+      set:html={ansiToHtml(shown('details').output)}
+    />
+    <h3>Narrow terminals</h3>
+    <p>
+      <code>--width</code> sets the width of prose; commands are never wrapped
+      or changed.
+    </p>
+    <pre tabindex="0"><code class="language-sh">{shown('width').command}</code></pre>
+    <pre
+      class="cli-output"
+      data-output
+      tabindex="0"
+      role="group"
+      aria-label="Output for sed -i at width 40"
+      set:html={ansiToHtml(shown('width').output)}
+    />
+    <h3>JSON for scripts</h3>
+    <p>
+      <code>--format json</code> prints the full selected reference as JSON. The
+      command below keeps only the line with the summary.
+    </p>
+    <pre tabindex="0"><code class="language-sh">{shown('json').command}</code></pre>
+    <pre
+      class="cli-output"
+      data-output
+      tabindex="0"
+      role="group"
+      aria-label="The summary line of the JSON output"
+      set:html={ansiToHtml(shown('json').output)}
+    />
+    <h3>Lessons and the glossary</h3>
+    <p>Beginner guides and short definitions are part of the same binary.</p>
+    <pre tabindex="0"><code class="language-sh">{shown('learn').command}</code></pre>
+    <pre
+      class="cli-output"
+      data-output
+      tabindex="0"
+      role="group"
+      aria-label="First lines of the guide list"
+      set:html={ansiToHtml(shown('learn').output)}
+    />
+    <pre tabindex="0"><code class="language-sh">{shown('glossary').command}</code></pre>
+    <pre
+      class="cli-output"
+      data-output
+      tabindex="0"
+      role="group"
+      aria-label="Output of explain glossary pipe"
+      set:html={ansiToHtml(shown('glossary').output)}
+    />
+    <div class="cta-band">
+      <p>
+        <strong>Ready to try it?</strong> It takes one command to install.
+      </p>
+      <a class="button" href="#install">
+        Install explain
+      </a>
+    </div>
+
     <h2 id="install">Install</h2>
     <p>
       The <code>explain</code> command is a single offline binary with every
@@ -113,8 +419,8 @@ const explanation =
 gh attestation verify explain_0.1.0_darwin_arm64.tar.gz --repo ninegene/shell-explain
 tar -xzf explain_0.1.0_darwin_arm64.tar.gz explain</code></pre>
     <h2>Check it works</h2>
-    <pre tabindex="0"><code>explain --version
-explain grep</code></pre>
+    <pre tabindex="0"><code>explain --version</code></pre>
+    <pre tabindex="0"><code>explain grep</code></pre>
     <p>
       To uninstall, remove the <code>explain</code> file, or use
       <code>brew uninstall</code> or <code>mise uninstall</code> for those
@@ -124,5 +430,9 @@ explain grep</code></pre>
       </a>
       shows how to build from source.
     </p>
+    <p class="copy-status" role="status" aria-live="polite"></p>
   </article>
 </Layout>
+<script>
+  import '../scripts/copy-buttons';
+</script>

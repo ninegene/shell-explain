@@ -42,6 +42,11 @@
     go test ./...
     printf '\n%s\n' 'Go tests passed. Host-tool checks may skip unavailable implementations.'
 
+# Regenerate the captured CLI output shown on the website's /cli/ page (run just build first).
+@cli-demos:
+    python3 web/scripts/capture-cli-demos.py
+    printf '\n%s\n' 'Review the diff of web/src/data/cli-demos.json and commit it with the change.'
+
 # Validate content and build the static website in web/dist.
 @web-build:
     printf '\n%s\n' 'Building the static Astro website from shared Markdown...'

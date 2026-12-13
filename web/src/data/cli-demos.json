@@ -1,0 +1,98 @@
+{
+  "generated_by": "web/scripts/capture-cli-demos.py (run `just cli-demos`); do not edit by hand",
+  "binary": "explain dev (schema 1, content 874a5e516bfd6b468e1e170e2d7d56efee55b65a4288ee156e38db3e756ea962)",
+  "demos": [
+    {
+      "id": "help",
+      "command": "explain --help",
+      "status": 0,
+      "output": "explain — practical, offline command help\n\nUsage:\n  explain COMMAND [flags]\n  explain list [--format json]\n  explain search WORDS [--limit N] [--format json]   Commands, guides, words and examples\n  explain browse [WORDS]                       Interactive browser (also: explain with no arguments)\n  explain learn [GUIDE] [--section NAME]       Beginner guides; GUIDE is a name or number\n  explain glossary [WORD]                      Short definitions of words you will see\n\nFlags (may appear before or after COMMAND):\n  --implementation ID                          Select documentation (see below)\n  --platform macos|linux|bash                   Target platform, not detection\n  --option=-n                                  Show a documented option\n  --details                                    Show full explanations, options and references\n  --format text|json                           Output format (default text)\n  --width N                                    Prose width; compact descriptions capped at 100\n  --section NAME                               Show one section of a guide (learn only)\n  --no-pager                                   Print without a pager (or set EXPLAIN_NO_PAGER=1)\n  --color auto|always|never                     Heading color (default auto)\n  --no-probe                                   Disable native --version probes\n  --help                                      Show this help\n  --version                                   Show binary and content versions\n\nImplementations: common, gnu, apple, busybox, mawk, procps, bash, zsh, upstream.\nOn a terminal, text output longer than one screen goes through a pager ($PAGER, or less).\nText output shows example usages by default. --option selects an option directly.\nJSON always includes the full selected reference, independently of --details.\nExamples are never executed. PATH detection cannot see parent-shell aliases/functions.\n"
+    },
+    {
+      "id": "examples",
+      "command": "explain xargs",
+      "status": 0,
+      "output": "\u001b[1mxargs — Build and run commands from standard input.\u001b[0m\n\u001b[2mshowing common (unknown)\u001b[0m\n\n\u001b[32m# How do I run a command on every line of input?\u001b[0m\n\u001b[1mprintf\u001b[0m \u001b[35m'a\\nb\\n'\u001b[0m \u001b[2m|\u001b[0m \u001b[1mxargs\u001b[0m echo\n\n\u001b[32m# How do I join input lines into one line?\u001b[0m\n\u001b[1mprintf\u001b[0m \u001b[35m'a\\nb\\nc\\n'\u001b[0m \u001b[2m|\u001b[0m \u001b[1mxargs\u001b[0m\n\n\u001b[32m# How do I read the items from a file?\u001b[0m\n\u001b[1mxargs\u001b[0m echo \u001b[2m<\u001b[0m notes.txt\n\n\u001b[32m# How do I limit the arguments per call?\u001b[0m\n\u001b[1mprintf\u001b[0m \u001b[35m'a\\nb\\nc\\n'\u001b[0m \u001b[2m|\u001b[0m \u001b[1mxargs\u001b[0m \u001b[34m-n\u001b[0m 2 echo\n\n\u001b[32m# How do I run the command once for each item?\u001b[0m\n\u001b[1mprintf\u001b[0m \u001b[35m'one\\ntwo\\n'\u001b[0m \u001b[2m|\u001b[0m \u001b[1mxargs\u001b[0m \u001b[34m-I\u001b[0m {} echo item-{}\n\n\u001b[32m# How do I handle file names with spaces?\u001b[0m\n\u001b[1mprintf\u001b[0m \u001b[35m'a b\\0c\\0'\u001b[0m \u001b[2m|\u001b[0m \u001b[1mxargs\u001b[0m \u001b[34m-0\u001b[0m \u001b[34m-n\u001b[0m 1 echo\n\n\u001b[32m# How do I search the files that find lists?\u001b[0m\n\u001b[1mfind\u001b[0m . \u001b[34m-name\u001b[0m \u001b[35m'*.log'\u001b[0m \u001b[34m-print0\u001b[0m \u001b[2m|\u001b[0m \u001b[1mxargs\u001b[0m \u001b[34m-0\u001b[0m grep \u001b[34m-l\u001b[0m ERROR\n\n\u001b[32m# How do I copy a list of files into a folder?\u001b[0m\n\u001b[32m# Warning: cp replaces a file of the same name in cache/ without asking.\u001b[0m\n\u001b[1mprintf\u001b[0m \u001b[35m'app.log\\nnotes.txt\\n'\u001b[0m \u001b[2m|\u001b[0m \u001b[1mxargs\u001b[0m \u001b[34m-I\u001b[0m {} cp {} cache/ \u001b[2m&&\u001b[0m \u001b[1mls\u001b[0m cache\n\n\u001b[32m# How do I delete the files that find lists?\u001b[0m\n\u001b[32m# Warning: this deletes every listed file for good, so run the find alone first to see the list.\u001b[0m\n\u001b[1mfind\u001b[0m logs \u001b[34m-name\u001b[0m \u001b[35m'*.log'\u001b[0m \u001b[34m-print0\u001b[0m \u001b[2m|\u001b[0m \u001b[1mxargs\u001b[0m \u001b[34m-0\u001b[0m rm \u001b[2m&&\u001b[0m \u001b[1mls\u001b[0m logs\n\n\u001b[32m# How do I do nothing when the input is empty?\u001b[0m\n\u001b[1mprintf\u001b[0m \u001b[35m''\u001b[0m \u001b[2m|\u001b[0m \u001b[1mxargs\u001b[0m \u001b[34m-r\u001b[0m echo ran; echo finished\n\n\u001b[1mprintf\u001b[0m \u001b[35m'app.log\\nnotes.txt\\n'\u001b[0m \u001b[2m|\u001b[0m \u001b[1mxargs\u001b[0m wc \u001b[34m-l\u001b[0m  \u001b[32m# Run wc on the files named on standard input\u001b[0m\n\n\u001b[2mMore: \u001b[0m \u001b[4;34mhttps://shell-explain.ninegene.com/commands/xargs/\u001b[0m\n\u001b[2mDocs: \u001b[0m \u001b[4;34mhttps://www.gnu.org/software/findutils/manual/html_node/xargs-options.html\u001b[0m\n\u001b[2m      \u001b[0m \u001b[4;34mhttps://man.freebsd.org/cgi/man.cgi?query=xargs&sektion=1\u001b[0m\n\u001b[2m      \u001b[0m \u001b[4;34mhttps://busybox.net/downloads/BusyBox.html\u001b[0m\n\u001b[2m      \u001b[0m \u001b[4;34mhttps://manpages.ubuntu.com/manpages/resolute/man1/xargs.1.html\u001b[0m\n\u001b[2mFull: \u001b[0m \u001b[2mexplain xargs --details\u001b[0m\n"
+    },
+    {
+      "id": "option-gnu",
+      "command": "explain sed --implementation gnu --option=-i",
+      "status": 0,
+      "output": "sed — gnu (explicit)\n\nOptions\n-i, --in-place  Write changes back to the file. GNU accepts -i without a backup suffix, but use a\n                backup while learning. An existing backup path can be overwritten; practice in a\n                temporary directory.\n"
+    },
+    {
+      "id": "option-apple",
+      "command": "explain sed --implementation apple --option=-i",
+      "status": 0,
+      "output": "sed — apple (explicit)\n\nOptions\n-i  Apple sed expects an argument for the backup suffix. The empty argument in -i '' means no\n    backup; it is not the same syntax as GNU's usual suffix-free form. Use a backup until you have\n    verified the edit.\n"
+    },
+    {
+      "id": "option-busybox",
+      "command": "explain sed --implementation busybox --option=-i",
+      "status": 0,
+      "output": "sed — busybox (explicit)\n\nOptions\n-i  Edit in place with an optional attached backup suffix. BusyBox features depend on the build;\n    check its local help before relying on an extension.\n"
+    },
+    {
+      "id": "width",
+      "command": "explain sed --implementation gnu --option=-i --width 40",
+      "status": 0,
+      "output": "sed — gnu (explicit)\n\nOptions\n-i, --in-place\n  Write changes back to the file. GNU\n  accepts -i without a backup suffix,\n  but use a backup while learning. An\n  existing backup path can be\n  overwritten; practice in a temporary\n  directory.\n"
+    },
+    {
+      "id": "json",
+      "command": "explain sed --implementation gnu --option=-i --format json | grep -m 1 '\"summary\"'",
+      "status": 0,
+      "output": "    \"summary\": \"Transform text one line at a time using editing rules.\",\n"
+    },
+    {
+      "id": "details",
+      "command": "explain sed --implementation gnu --details | head -n 4",
+      "status": 0,
+      "output": "sed — Transform text one line at a time using editing rules.\n\nDocumentation: gnu (explicit)\nSelection: Explicit implementation override; not a detection result\n"
+    },
+    {
+      "id": "glossary",
+      "command": "explain glossary pipe",
+      "status": 0,
+      "output": "Pipe\nA one-way channel that connects the standard output of one command to the\nstandard input of the next. In the shell it is written with the | symbol.\n\nLearn more:\n  explain learn pipes-and-redirects  (Snapping Commands Together)\n"
+    },
+    {
+      "id": "learn",
+      "command": "explain learn | head -n 6",
+      "status": 0,
+      "output": "How a Computer Works, Just Enough\nWhat happens between your keyboard and the screen.\n   1  From Keypress to Screen                                5 min  explain learn big-picture\n   2  The Computer's Body: CPU, Memory, Disk                 5 min  explain learn computer-body\n   3  Firmware, Kernel, Programs: Who Is the Boss?           5 min  explain learn who-is-boss\n   4  What an Operating System Really Does                   5 min  explain learn what-is-an-os\n"
+    },
+    {
+      "id": "usage-piped",
+      "command": "explain | head -n 4",
+      "status": 0,
+      "output": "explain — practical, offline command help\n\nUsage:\n  explain COMMAND [flags]\n"
+    },
+    {
+      "id": "browse-no-terminal",
+      "command": "explain browse < /dev/null",
+      "status": 2,
+      "output": "explain: browse needs a terminal; use explain search\n"
+    }
+  ],
+  "tui": {
+    "cols": 100,
+    "rows": 20,
+    "search": "replace text in a file",
+    "start_prompt": "press / or ? to search the examples",
+    "help_line": "↑/↓ choose · / ? search · tab full reference · y copy · esc clear/quit",
+    "reference_help_line": "y copy this example · ↑/↓ move · / ? search · n/N next/prev · space page · backspace/esc back",
+    "screens": [
+      {
+        "id": "typing",
+        "keys": "/replace text in a file",
+        "text": "/replace text in a file\nExamples 1/7\n  # How do I replace text in a file?\n▶ sed 's/old/new/g' notes.txt\n\n  # How do I replace text in a file without opening the editor?\n  vim -es -u NONE -c '%s/a/b/' -c 'wq' f && cat f\n\n  # How do I replace a word in text?\n  echo 'hello world' | sd world there\n\n  # How do I replace a file without being asked?\n  mv -f notes.txt app.log && head -n 1 app.log\n\n  # How do I replace files that already exist?\n  unzip -qo pack.zip notes.txt && cat notes.txt\n\n\n\ntype to narrow the list · ↑/↓ choose · enter keep · esc cancel · tab full reference"
+      },
+      {
+        "id": "results",
+        "keys": "\r",
+        "text": "search: replace text in a file\nExamples 1/7\n  # How do I replace text in a file?\n▶ sed 's/old/new/g' notes.txt\n\n  # How do I replace text in a file without opening the editor?\n  vim -es -u NONE -c '%s/a/b/' -c 'wq' f && cat f\n\n  # How do I replace a word in text?\n  echo 'hello world' | sd world there\n\n  # How do I replace a file without being asked?\n  mv -f notes.txt app.log && head -n 1 app.log\n\n  # How do I replace files that already exist?\n  unzip -qo pack.zip notes.txt && cat notes.txt\n\n\n\n↑/↓ choose · / ? search · tab full reference · y copy · esc clear/quit"
+      }
+    ]
+  }
+}
