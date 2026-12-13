@@ -5,7 +5,8 @@ const origin = `http://127.0.0.1:${port}`;
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
-  workers: 2,
+  // One worker per CPU core on CI; keep 2 on a laptop.
+  workers: process.env.CI ? '100%' : 2,
   reporter: 'list',
   use: { baseURL: origin, trace: 'retain-on-failure' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
