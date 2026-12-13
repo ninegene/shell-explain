@@ -7,6 +7,7 @@ aliases: [gls]
 tags: [files, directories]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-08
+popularity: 1
 related_guides: [big-picture]
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/ls-invocation.html

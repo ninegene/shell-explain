@@ -7,6 +7,7 @@ aliases: []
 tags: [containers, developer, devops]
 implementations: [upstream]
 updated: 2026-12-06
+popularity: 1
 references:
   - https://docs.docker.com/reference/cli/docker/
   - https://manpages.ubuntu.com/manpages/resolute/man1/docker.1.html

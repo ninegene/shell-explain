@@ -7,6 +7,7 @@ aliases: []
 tags: [process, system]
 implementations: [apple, procps, busybox]
 updated: 2026-12-08
+popularity: 2
 references:
   - https://gitlab.com/procps-ng/procps
   - https://man.freebsd.org/cgi/man.cgi?query=ps&sektion=1

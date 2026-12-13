@@ -7,6 +7,7 @@ aliases: [gusers]
 tags: [users, system]
 implementations: [gnu, apple]
 updated: 2026-12-12
+popularity: 4
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/users-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=users&sektion=1

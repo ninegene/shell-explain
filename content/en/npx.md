@@ -7,6 +7,7 @@ aliases: []
 tags: [developer, javascript, packages]
 implementations: [upstream]
 updated: 2026-12-12
+popularity: 2
 references:
   - https://docs.npmjs.com/cli/commands/npx
   - https://manpages.ubuntu.com/manpages/resolute/man1/npx.1.html

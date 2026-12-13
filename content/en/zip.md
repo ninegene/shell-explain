@@ -7,6 +7,7 @@ aliases: []
 tags: [files, archive, compression]
 implementations: [upstream]
 updated: 2026-12-09
+popularity: 2
 references:
   - https://infozip.sourceforge.net/Zip.html
   - https://manpages.ubuntu.com/manpages/resolute/man1/zip.1.html

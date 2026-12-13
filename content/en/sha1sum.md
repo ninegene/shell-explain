@@ -7,6 +7,7 @@ aliases: [gsha1sum]
 tags: [files, checksum, security]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-12
+popularity: 4
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/sha1sum-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=sha1sum&sektion=1

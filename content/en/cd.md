@@ -7,6 +7,7 @@ aliases: []
 tags: [shell, navigation, directories]
 implementations: [bash]
 updated: 2026-12-12
+popularity: 1
 references:
   - https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html
 ---

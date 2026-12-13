@@ -7,6 +7,7 @@ aliases: [gunexpand]
 tags: [text, formatting]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-12
+popularity: 4
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/unexpand-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=unexpand&sektion=1

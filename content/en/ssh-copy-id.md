@@ -7,6 +7,7 @@ aliases: [sshcopyid]
 tags: [ssh, keys, remote]
 implementations: [upstream]
 updated: 2026-11-18
+popularity: 3
 references:
   - https://github.com/openssh/openssh-portable/blob/master/contrib/ssh-copy-id.1
   - https://manpages.ubuntu.com/manpages/resolute/man1/ssh-copy-id.1.html

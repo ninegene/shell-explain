@@ -7,6 +7,7 @@ aliases: [gsdiff]
 tags: [files, text, compare]
 implementations: [gnu, apple]
 updated: 2026-12-12
+popularity: 3
 references:
   - https://www.gnu.org/software/diffutils/manual/html_node/Invoking-sdiff.html
   - https://man.freebsd.org/cgi/man.cgi?query=sdiff&sektion=1

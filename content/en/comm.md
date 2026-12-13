@@ -7,6 +7,7 @@ aliases: [gcomm]
 tags: [text, files, compare]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-12
+popularity: 3
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/comm-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=comm&sektion=1

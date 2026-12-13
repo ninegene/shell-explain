@@ -7,6 +7,7 @@ aliases: [gcmp]
 tags: [files, compare]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-12
+popularity: 3
 references:
   - https://www.gnu.org/software/diffutils/manual/html_node/Invoking-cmp.html
   - https://man.freebsd.org/cgi/man.cgi?query=cmp&sektion=1

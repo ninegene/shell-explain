@@ -7,6 +7,7 @@ aliases: [gtail]
 tags: [text, files, logs]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-10
+popularity: 1
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/tail-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=tail&sektion=1

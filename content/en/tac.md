@@ -7,6 +7,7 @@ aliases: [gtac]
 tags: [text, files]
 implementations: [gnu, busybox]
 updated: 2026-12-12
+popularity: 3
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/tac-invocation.html
   - https://busybox.net/downloads/BusyBox.html

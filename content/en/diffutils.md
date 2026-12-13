@@ -7,6 +7,7 @@ aliases: []
 tags: [package, files, compare]
 implementations: [gnu]
 updated: 2026-11-10
+popularity: 4
 references:
   - https://www.gnu.org/software/diffutils/manual/html_node/index.html
 ---

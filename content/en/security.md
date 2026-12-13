@@ -7,6 +7,7 @@ aliases: []
 tags: [macos, security, keychain]
 implementations: [upstream]
 updated: 2026-12-12
+popularity: 4
 references:
   - https://ss64.com/mac/security.html
   - https://developer.apple.com/documentation/security

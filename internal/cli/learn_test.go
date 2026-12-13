@@ -216,7 +216,7 @@ func TestSearchFindsGuidesAndTerms(t *testing.T) {
 		t.Errorf("term not found:\n%s", out)
 	}
 	_, out, _ = run(t, "search", "logs")
-	if !strings.Contains(out, "\ngrep     Find lines of text that match a pattern.\n") || strings.Contains(out, "guide ") || strings.Contains(out, "word ") {
+	if !strings.Contains("\n"+out, "\ngrep     Find lines of text that match a pattern.\n") || strings.Contains(out, "guide ") || strings.Contains(out, "word ") {
 		t.Errorf("command search changed:\n%s", out)
 	}
 	_, out, _ = run(t, "search", "zzzznothing")

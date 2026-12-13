@@ -7,6 +7,7 @@ aliases: []
 tags: [process, shell, system]
 implementations: [bash, apple, busybox]
 updated: 2026-12-08
+popularity: 2
 references:
   - https://www.gnu.org/software/bash/manual/html_node/Job-Control-Builtins.html#index-kill
   - https://man.freebsd.org/cgi/man.cgi?query=kill&sektion=1

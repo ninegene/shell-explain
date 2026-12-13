@@ -7,6 +7,7 @@ aliases: []
 tags: [search, interactive, productivity]
 implementations: [upstream]
 updated: 2026-12-11
+popularity: 3
 references:
   - https://github.com/junegunn/fzf#readme
   - https://manpages.ubuntu.com/manpages/resolute/man1/fzf.1.html

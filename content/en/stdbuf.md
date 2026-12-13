@@ -7,6 +7,7 @@ aliases: [gstdbuf]
 tags: [process, pipes, scripts]
 implementations: [gnu, apple]
 updated: 2026-12-12
+popularity: 5
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/stdbuf-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=stdbuf&sektion=1

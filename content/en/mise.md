@@ -7,6 +7,7 @@ aliases: []
 tags: [developer, tools, environment]
 implementations: [upstream]
 updated: 2026-12-12
+popularity: 3
 references:
   - https://mise.jdx.dev/
 ---

@@ -7,6 +7,7 @@ aliases: [gfmt]
 tags: [text, formatting]
 implementations: [gnu, apple]
 updated: 2026-12-11
+popularity: 4
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/fmt-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=fmt&sektion=1

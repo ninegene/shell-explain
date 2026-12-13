@@ -7,6 +7,7 @@ aliases: [gdir]
 tags: [files, directories]
 implementations: [gnu]
 updated: 2026-12-12
+popularity: 4
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/dir-invocation.html
   - https://manpages.ubuntu.com/manpages/resolute/man1/gnudir.1.html

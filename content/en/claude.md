@@ -7,6 +7,7 @@ aliases: []
 tags: [ai, developer, assistant]
 implementations: [upstream]
 updated: 2026-12-12
+popularity: 3
 references:
   - https://docs.claude.com/en/docs/claude-code/overview
 ---

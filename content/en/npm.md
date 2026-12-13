@@ -7,6 +7,7 @@ aliases: []
 tags: [developer, javascript, packages]
 implementations: [upstream]
 updated: 2026-12-06
+popularity: 1
 references:
   - https://docs.npmjs.com/cli/commands
   - https://docs.npmjs.com/

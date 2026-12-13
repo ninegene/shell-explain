@@ -7,6 +7,7 @@ aliases: [gtee]
 tags: [files, pipes, streams]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-10
+popularity: 2
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/tee-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=tee&sektion=1

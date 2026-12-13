@@ -7,6 +7,7 @@ aliases: []
 tags: [git, version-control, developer]
 implementations: [upstream]
 updated: 2026-12-07
+popularity: 1
 references:
   - https://git-scm.com/docs
   - https://git-scm.com/book/en/v2

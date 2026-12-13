@@ -7,6 +7,7 @@ aliases: []
 tags: [process, system]
 implementations: [apple, busybox]
 updated: 2026-12-12
+popularity: 3
 references:
   - https://man.freebsd.org/cgi/man.cgi?query=killall&sektion=1
   - https://busybox.net/downloads/BusyBox.html

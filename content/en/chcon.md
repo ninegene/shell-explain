@@ -7,6 +7,7 @@ aliases: [gchcon]
 tags: [files, security, selinux]
 implementations: [gnu]
 updated: 2026-11-18
+popularity: 5
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/chcon-invocation.html
   - https://manpages.ubuntu.com/manpages/resolute/man1/gnuchcon.1.html

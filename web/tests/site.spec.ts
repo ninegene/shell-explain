@@ -59,6 +59,31 @@ test('search, aliases, tags, implementation filter, and empty state', async ({
   expect(errors).toEqual([]);
 });
 
+test('command list defaults to popularity order, then alphabetical', async ({
+  page,
+}) => {
+  await page.goto('/commands/');
+  const shown = await page
+    .locator('[data-entry] h2 a')
+    .evaluateAll((links) => links.map((a) => a.textContent));
+  const expected = [...catalog.entries]
+    .sort(
+      (
+        a: { popularity: number; id: string },
+        b: { popularity: number; id: string },
+      ) => a.popularity - b.popularity || (a.id < b.id ? -1 : 1),
+    )
+    .map((e: { id: string }) => e.id);
+  expect(shown).toEqual(expected);
+  // Spot-check the tiers: everyday commands first, rare ones last.
+  const tier = (id: string) =>
+    catalog.entries.find((e: { id: string }) => e.id === id).popularity;
+  expect(tier(shown[0]!)).toBe(1);
+  expect(tier(shown[shown.length - 1]!)).toBe(5);
+  expect(shown.indexOf('git')).toBeLessThan(shown.indexOf('awk'));
+  expect(shown.indexOf('awk')).toBeLessThan(shown.indexOf('chroot'));
+});
+
 test('search also finds guides and glossary words', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));

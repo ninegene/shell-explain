@@ -7,6 +7,7 @@ aliases: []
 tags: [developer, github, lint]
 implementations: [upstream]
 updated: 2026-12-11
+popularity: 4
 references:
   - https://github.com/rhysd/actionlint#readme
 ---

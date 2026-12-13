@@ -7,6 +7,7 @@ aliases: [gfalse]
 tags: [shell, scripts]
 implementations: [bash, gnu, apple, busybox]
 updated: 2026-12-12
+popularity: 3
 references:
   - https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html#index-false
   - https://www.gnu.org/software/coreutils/manual/html_node/false-invocation.html

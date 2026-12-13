@@ -7,6 +7,7 @@ aliases: [ripgrep]
 tags: [search, text, developer]
 implementations: [upstream]
 updated: 2026-12-11
+popularity: 3
 references:
   - https://github.com/BurntSushi/ripgrep/blob/master/GUIDE.md
   - https://manpages.ubuntu.com/manpages/resolute/man1/rg.1.html

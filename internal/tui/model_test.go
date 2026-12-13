@@ -740,3 +740,29 @@ func TestUpdateHintAppearsOnlyWhenKnownAndNeverBlocks(t *testing.T) {
 		t.Fatal("hint should be dropped when it does not fit")
 	}
 }
+
+func TestDefaultListFollowsPopularityOrder(t *testing.T) {
+	var copied []string
+	m := newModel(t, &copied)
+	// Before any search text, examples are grouped by command in the catalog's
+	// popularity order (tier, then name).
+	var order []string
+	for _, h := range m.hits {
+		if len(order) == 0 || order[len(order)-1] != h.Command {
+			order = append(order, h.Command)
+		}
+	}
+	rank := map[string]int{}
+	for _, e := range m.env.Catalog.Entries {
+		rank[e.ID] = e.Popularity
+	}
+	for i := 1; i < len(order); i++ {
+		a, b := order[i-1], order[i]
+		if rank[a] > rank[b] || rank[a] == rank[b] && a > b {
+			t.Fatalf("%s listed before %s", a, b)
+		}
+	}
+	if rank[order[0]] != 1 {
+		t.Errorf("list starts with tier %d command %s", rank[order[0]], order[0])
+	}
+}

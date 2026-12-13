@@ -7,6 +7,7 @@ aliases: [gwget]
 tags: [network, web, download]
 implementations: [gnu, busybox]
 updated: 2026-12-11
+popularity: 2
 references:
   - https://www.gnu.org/software/wget/manual/wget.html
   - https://busybox.net/downloads/BusyBox.html
