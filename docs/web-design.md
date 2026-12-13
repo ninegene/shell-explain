@@ -15,9 +15,11 @@ Use the Slate & Cobalt palette for new and revised interfaces:
 | Primary ink | `#14171A` | Headings, main text and dark controls |
 | Secondary ink | `#47505A` | Descriptions and supporting text |
 | Muted ink | `#66707A` | Secondary captions and icons, where contrast permits |
-| Accent | `#1D4ED8` | Links, focus, eyebrows and active indicators |
+| Accent | `#1D4ED8` | Links, controls, focus and active indicators |
 | Accent hover | `#1E40AF` | Interactive hover states |
 | Border | `#D5DCE2` | Rules and card outlines |
+
+Use link-colored text only for interactive links and controls, not ordinary text, headings, decorative punctuation, prompts or eyebrows. Use primary or secondary ink for non-interactive text.
 
 Reserve green (`#15803D`), amber (`#B45309`) and red (`#B91C1C`) for success, warnings and errors respectively. Check text and control contrast against their actual backgrounds; do not rely on color alone to convey status. Use restrained borders instead of decorative shadows or tilted panels. Use light slate code blocks with charcoal text and a subtle border; keep terminal illustrations consistent with the slate palette and ensure text has sufficient contrast.
 

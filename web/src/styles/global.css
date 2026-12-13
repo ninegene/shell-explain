@@ -1718,3 +1718,13 @@ select:focus-visible {
   color: #1e40af;
   text-decoration: underline;
 }
+
+/* Accent-colored text signals an action, not decorative emphasis. */
+h1 em,
+.brand-dot,
+.prompt {
+  color: var(--ink);
+}
+.eyebrow {
+  color: var(--muted);
+}
