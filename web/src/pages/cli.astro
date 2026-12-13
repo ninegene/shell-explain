@@ -13,12 +13,15 @@ const examples = featured.data.sections.find(
   (section) =>
     section.implementation === 'common' && section.title === 'Examples',
 )!.code;
-const example = (examples[1] ?? examples[0])?.trim();
+const countExample = examples.find((code) => /(?:^|\s)-c(?:\s|$)/.test(code));
+const example = (countExample ?? examples[0])?.trim();
 const explanation =
-  featured.data.sections.find(
-    (section) =>
-      section.implementation === 'common' && section.options.includes('-n'),
-  ) ??
+  (countExample
+    ? featured.data.sections.find(
+        (section) =>
+          section.implementation === 'common' && section.options.includes('-c'),
+      )
+    : undefined) ??
   featured.data.sections.find(
     (section) =>
       section.implementation === 'common' && section.title === 'Overview',
@@ -103,7 +106,7 @@ const explanation =
         disagree.
       </li>
       <li>
-        <strong>Built-in lessons and glossary.</strong>
+        <strong>Built-in lessons and glossary.</strong>{' '}
         <code>explain learn</code> and <code>explain glossary</code> explain the
         words and ideas behind the commands.
       </li>

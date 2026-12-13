@@ -53,8 +53,53 @@ const firstSentence = (markdown: string) =>
     </p>
     <span>SMALL REFERENCE. USEFUL DETAILS.</span>
   </div>
+  {learn && (
+    <section class="learn-results" data-learn-results hidden>
+      <h2 id="learn-heading">Guides and words</h2>
+      <ul id="learn-list" class="learn-list" aria-labelledby="learn-heading">
+        {guides.map((g) => (
+          <li
+            data-learn="guide"
+            data-search={[
+              g.title,
+              g.subtitle,
+              g.summary,
+              ...g.tags,
+              ...wordsFor(g.id),
+            ]
+              .join(' ')
+              .toLowerCase()}
+          >
+            <a href={guideURL(g.id)}>{g.title}</a>
+            <span class="learn-kind">Guide</span>
+            <p>{g.summary}</p>
+          </li>
+        ))}
+        {glossary.terms.map((t) => (
+          <li
+            data-learn="term"
+            data-search={[t.term, plain(t.markdown)].join(' ').toLowerCase()}
+          >
+            <a href={glossaryURL(t.id)}>{t.term}</a>
+            <span class="learn-kind">Word</span>
+            <p>{firstSentence(t.markdown)}</p>
+          </li>
+        ))}
+      </ul>
+      <button
+        id="learn-more"
+        class="learn-more"
+        type="button"
+        aria-expanded="false"
+        aria-controls="learn-list"
+        hidden
+      >
+        Show more guides and words
+      </button>
+    </section>
+  )}
   <p class="order-note" data-order-note>
-    <span data-order-text>Ordered by popularity, then name.</span>
+    <span data-order-text>Ordered by popularity, then name.</span>{' '}
     <a data-order-toggle hidden href="?order=popularity"></a>
   </p>
   <div class="command-grid" data-shuffle={popularityWeights.join(',')}>
@@ -96,44 +141,6 @@ const firstSentence = (markdown: string) =>
       </article>
     ))}
   </div>
-  {learn && (
-    <section class="learn-results" data-learn-results hidden>
-      <h2 id="learn-heading">Guides and words</h2>
-      <ul class="learn-list" aria-labelledby="learn-heading">
-        {guides.map((g) => (
-          <li
-            data-learn="guide"
-            data-search={[
-              g.title,
-              g.subtitle,
-              g.summary,
-              ...g.tags,
-              ...wordsFor(g.id),
-            ]
-              .join(' ')
-              .toLowerCase()}
-          >
-            <a href={guideURL(g.id)}>{g.title}</a>
-            <span class="learn-kind">Guide</span>
-            <p>{g.summary}</p>
-          </li>
-        ))}
-        {glossary.terms.map((t) => (
-          <li
-            data-learn="term"
-            data-search={[t.term, plain(t.markdown)].join(' ').toLowerCase()}
-          >
-            <a href={glossaryURL(t.id)}>{t.term}</a>
-            <span class="learn-kind">Word</span>
-            <p>{firstSentence(t.markdown)}</p>
-          </li>
-        ))}
-      </ul>
-      <p id="learn-more" hidden>
-        More words match. <a href={glossaryURL()}>See the full glossary.</a>
-      </p>
-    </section>
-  )}
   <p id="no-results" class="empty-state" hidden>
     No matching commands, guides or words yet. Try a shorter query or choose all
     implementations.
@@ -152,9 +159,31 @@ const firstSentence = (markdown: string) =>
     const learnItems = [
       ...catalog.querySelectorAll<HTMLElement>('[data-learn]'),
     ];
-    const learnMore = catalog.querySelector<HTMLElement>('#learn-more');
-    // Few words are shown at a time; the glossary page has the rest.
-    const maxWords = 8;
+    const learnMore = catalog.querySelector<HTMLButtonElement>('#learn-more');
+    let expanded = false;
+    const previewLimit = 3;
+    // Guides and words are independent of command implementation coverage.
+    const updateLearnResults = (words: string[]) => {
+      let learnCount = 0;
+      for (const item of learnItems) {
+        const matches =
+          !!learnSection &&
+          words.length > 0 &&
+          !impl.value &&
+          words.every((w) => item.dataset.search!.includes(w));
+        if (matches) learnCount++;
+        item.hidden = !matches || (!expanded && learnCount > previewLimit);
+      }
+      if (learnSection) learnSection.hidden = learnCount === 0;
+      if (learnMore) {
+        learnMore.hidden = learnCount <= previewLimit;
+        learnMore.setAttribute('aria-expanded', String(expanded));
+        learnMore.textContent = expanded
+          ? 'Show fewer guides and words'
+          : `Show all ${learnCount} guides and words`;
+      }
+      return learnCount;
+    };
     const apply = () => {
       const words = query.value
         .toLowerCase()
@@ -170,28 +199,7 @@ const firstSentence = (markdown: string) =>
         card.hidden = !visible;
         if (visible) count++;
       }
-      // Guides and words are not specific to one implementation, so they
-      // appear only for a typed query with no implementation chosen.
-      let learnCount = 0;
-      let wordsShown = 0;
-      let wordsHidden = false;
-      for (const item of learnItems) {
-        let visible =
-          !!learnSection &&
-          words.length > 0 &&
-          !impl.value &&
-          words.every((w) => item.dataset.search!.includes(w));
-        if (visible && item.dataset.learn === 'term') {
-          if (wordsShown >= maxWords) {
-            visible = false;
-            wordsHidden = true;
-          } else wordsShown++;
-        }
-        item.hidden = !visible;
-        if (visible) learnCount++;
-      }
-      if (learnSection) learnSection.hidden = learnCount === 0;
-      if (learnMore) learnMore.hidden = !wordsHidden;
+      const learnCount = updateLearnResults(words);
       const noun = count === 1 ? 'command' : 'commands';
       catalog.querySelector('#result-count')!.textContent =
         learnCount > 0
@@ -208,6 +216,7 @@ const firstSentence = (markdown: string) =>
     };
     const restore = () => {
       const params = new URLSearchParams(location.search);
+      expanded = false;
       query.value = params.get('q') ?? '';
       impl.value = params.get('implementation') ?? '';
       apply();
@@ -216,8 +225,16 @@ const firstSentence = (markdown: string) =>
       event.preventDefault();
       apply();
     });
-    query.addEventListener('input', apply);
-    impl.addEventListener('change', apply);
+    learnMore?.addEventListener('click', () => {
+      expanded = !expanded;
+      apply();
+    });
+    const resetAndApply = () => {
+      expanded = false;
+      apply();
+    };
+    query.addEventListener('input', resetAndApply);
+    impl.addEventListener('change', resetAndApply);
     window.addEventListener('popstate', restore);
     restore();
   }

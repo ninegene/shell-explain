@@ -28,6 +28,7 @@ Use local Astro previews during development and iteration. A GitHub Actions work
 | [Command collection checklist](docs/command-collection.md) | Stage 4 inventory, implementation coverage, and completion criteria |
 | [Learning guides](docs/learning-guides.md) | Beginner guide series on the terminal, shell, operating systems and tool history |
 | [Roadmap](docs/roadmap.md) | Decisions, validation, and implementation stages |
+| [Website design guidelines](docs/web-design.md) | Visual style, readability, discovery and interaction rules |
 | [Development and verification](docs/development.md) | Build commands, local previews, test coverage, and known limits |
 | [Contributing](CONTRIBUTING.md) | Documentation contributions and source/licensing expectations |
 

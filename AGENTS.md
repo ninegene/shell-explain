@@ -20,6 +20,10 @@ Stages 1–4 are implemented locally: original content in content/en, Go parser/
 - Go is the only Markdown/front-matter parser. Astro consumes its generated, ignored JSON via a content collection. Never hand-edit generated data.
 - Keep test claims precise: unit fixtures and an optional real Linux QEMU smoke check cover BusyBox/GNU paths and examples, not every build/version. See docs/development.md; cmd/compat-check is test-only.
 
+## Website design
+
+- Follow [docs/web-design.md](docs/web-design.md) for website layout, color, readability, discovery and interaction decisions.
+
 ## Architecture conventions
 
 - One reviewed Markdown source collection must supply CLI and website explanations.

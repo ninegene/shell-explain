@@ -56,6 +56,26 @@ const firstThree = guides.slice(0, 3);
         a terminal?" to confident commands. Look up any of {entries.length}{' '}
         commands on the web, or offline with the <code>explain</code> CLI.
       </p>
+      <form class="home-search" action="/commands/" role="search">
+        <label for="home-query">Search the reference</label>
+        <div>
+          <input
+            id="home-query"
+            name="q"
+            type="search"
+            disabled
+            placeholder="Try grep, files, or permissions"
+          />
+          <button class="button" type="submit" disabled>
+            Search <span aria-hidden="true">→</span>
+          </button>
+        </div>
+        <p>Search commands, lessons and glossary words.</p>
+        <p data-search-fallback>
+          Search needs JavaScript.{' '}
+          <a href="/commands/">Browse the command reference</a> instead.
+        </p>
+      </form>
       <p class="hero-actions">
         <a class="button" href="#path">
           Start learning <span aria-hidden="true">↓</span>
@@ -87,46 +107,13 @@ const firstThree = guides.slice(0, 3);
     id="progress-data"
     set:html={JSON.stringify(progressData)}
   />
-  <section
-    class="catalog-section progress-section"
-    aria-labelledby="progress-title"
-  >
-    <div class="eyebrow">YOUR PROGRESS</div>
-    <h2 id="progress-title" class="start-heading">
-      Saved in this browser.
-    </h2>
-    <div class="progress-card">
-      <p>
-        <strong>
-          <span data-completed-count>0</span> of {guides.length}
-        </strong>{' '}
-        lessons complete<span data-in-progress-note></span>
-      </p>
-      <div class="progress-track" aria-hidden="true">
-        <div data-progress-bar></div>
-      </div>
-      <p class="progress-help">
-        A lesson is complete when you pass its quiz and tick "I have read this
-        guide". No account needed.
-      </p>
-    </div>
-    <div class="progress-more" data-progress-more hidden>
-      <a class="button" data-continue hidden></a>
-      <details class="completed-skills">
-        <summary>
-          Completed lessons (<span data-completed-count>0</span>)
-        </summary>
-        <ul data-completed-list></ul>
-      </details>
-    </div>
-    <p class="storage-warning" data-storage-warning hidden>
-      Your browser is blocking storage, so progress is kept only until you leave
-      this page.
-    </p>
-  </section>
   <section id="path" class="catalog-section">
     <div class="eyebrow">RECOMMENDED LEARNING PATH</div>
     <h2 class="start-heading">Your next lessons.</h2>
+    <p class="section-intro">
+      New here? Follow these lessons in order, or{' '}
+      <a href="/learn/">browse all lessons</a>.
+    </p>
     <ul class="series-cards path-list" data-path-list>
       {firstThree.map((g) => (
         <li class="command-card path-card">
@@ -168,6 +155,43 @@ const firstThree = guides.slice(0, 3);
       </a>
     </p>
   </section>
+  <section
+    class="catalog-section progress-section"
+    aria-labelledby="progress-title"
+  >
+    <div class="eyebrow">YOUR PROGRESS</div>
+    <h2 id="progress-title" class="start-heading">
+      Saved in this browser.
+    </h2>
+    <div class="progress-card">
+      <p>
+        <strong>
+          <span data-completed-count>0</span> of {guides.length}
+        </strong>{' '}
+        lessons complete<span data-in-progress-note></span>
+      </p>
+      <div class="progress-track" aria-hidden="true">
+        <div data-progress-bar></div>
+      </div>
+      <p class="progress-help">
+        A lesson is complete when you pass its quiz and tick "I have read this
+        guide". No account needed.
+      </p>
+    </div>
+    <div class="progress-more" data-progress-more hidden>
+      <a class="button" data-continue hidden></a>
+      <details class="completed-skills">
+        <summary>
+          Completed lessons (<span data-completed-count>0</span>)
+        </summary>
+        <ul data-completed-list></ul>
+      </details>
+    </div>
+    <p class="storage-warning" data-storage-warning hidden>
+      Your browser is blocking storage, so progress is kept only until you leave
+      this page.
+    </p>
+  </section>
   <section class="catalog-section">
     <div class="eyebrow">WHEN YOU KNOW WHAT YOU NEED</div>
     <ul class="series-cards">
@@ -192,3 +216,17 @@ const firstThree = guides.slice(0, 3);
     </ul>
   </section>
 </Layout>
+
+<script>
+  const fallback = document.querySelector<HTMLElement>(
+    '[data-search-fallback]',
+  );
+  if (fallback) fallback.hidden = true;
+  document
+    .querySelectorAll<HTMLInputElement | HTMLButtonElement>(
+      '.home-search input, .home-search button',
+    )
+    .forEach((control) => {
+      control.disabled = false;
+    });
+</script>
