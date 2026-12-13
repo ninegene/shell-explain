@@ -211,7 +211,7 @@ def capture_tui():
     fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", ROWS, COLS, 0, 0))
     raw = b""
 
-    def settle(first=0.3, quiet=0.4, limit=6.0):
+    def settle(first=0.5, quiet=0.8, limit=10.0):
         nonlocal raw
         start = last = time.time()
         while time.time() - start < limit:
@@ -255,8 +255,20 @@ def capture_tui():
     return screens, start[0], start[-1], reference_help
 
 
+def stable_capture():
+    """Capture twice and accept only identical results, so a slow machine that
+    is caught mid-redraw does not produce a half-drawn screen."""
+    previous = capture_tui()
+    for _ in range(4):
+        current = capture_tui()
+        if current == previous:
+            return current
+        previous = current
+    sys.exit("explain browse did not draw the same screens twice in a row")
+
+
 def tui_block():
-    screens, prompt, help_line, reference_help = capture_tui()
+    screens, prompt, help_line, reference_help = stable_capture()
     return {"cols": COLS, "rows": ROWS, "search": SEARCH, "start_prompt": prompt,
             "help_line": help_line, "reference_help_line": reference_help, "screens": screens}
 
