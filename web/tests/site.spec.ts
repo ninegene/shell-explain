@@ -247,7 +247,37 @@ test('search also finds guides and glossary words', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+// Every command page is compared with the CLI by default (pushes to main).
+// Pull requests set PARITY_SCOPE=sample: only the sample below, which covers
+// each kind of page (several implementations, one, none beyond Portable,
+// with and without use cases), plus the commands whose Markdown the pull
+// request changed (PARITY_CHANGED, comma-separated ids).
+const paritySample = [
+  'grep',
+  'echo',
+  'awk',
+  'ps',
+  'curl',
+  'git',
+  'cd',
+  'coreutils',
+  'top',
+  'locate',
+];
+const parityScope = process.env.PARITY_SCOPE === 'sample' ? 'sample' : 'all';
+const parityChanged = (process.env.PARITY_CHANGED ?? '')
+  .split(',')
+  .filter(Boolean);
+const catalogIds = new Set(catalog.entries.map((e: { id: string }) => e.id));
+// A renamed or removed sample command must not silently shrink the sample.
+for (const id of paritySample) {
+  if (!catalogIds.has(id))
+    throw new Error(`parity sample command missing: ${id}`);
+}
+const parityIds = new Set([...paritySample, ...parityChanged]);
+
 for (const entry of catalog.entries) {
+  if (parityScope === 'sample' && !parityIds.has(entry.id)) continue;
   for (const implementation of ['common', ...entry.implementations]) {
     test(`CLI/web parity: ${entry.id}/${implementation}`, async ({ page }) => {
       const response = JSON.parse(
