@@ -717,6 +717,12 @@ test('static pages work without JavaScript and use no third-party resources', as
     if (new URL(r.url()).origin !== new URL(baseURL!).origin)
       external.push(r.url());
   });
+  await page.goto('/');
+  await expect(page.getByRole('searchbox')).toBeDisabled();
+  await expect(page.getByText('Search needs JavaScript.')).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Browse the command reference' }),
+  ).toHaveAttribute('href', '/commands/');
   await page.goto('/commands/find/gnu/');
   await expect(
     page.getByRole('heading', { name: 'Examples', exact: true }),

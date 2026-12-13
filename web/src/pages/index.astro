@@ -63,13 +63,18 @@ const firstThree = guides.slice(0, 3);
             id="home-query"
             name="q"
             type="search"
+            disabled
             placeholder="Try grep, files, or permissions"
           />
-          <button class="button" type="submit">
+          <button class="button" type="submit" disabled>
             Search <span aria-hidden="true">→</span>
           </button>
         </div>
         <p>Search commands, lessons and glossary words.</p>
+        <p data-search-fallback>
+          Search needs JavaScript.{' '}
+          <a href="/commands/">Browse the command reference</a> instead.
+        </p>
       </form>
       <p class="hero-actions">
         <a class="button" href="#path">
@@ -211,3 +216,17 @@ const firstThree = guides.slice(0, 3);
     </ul>
   </section>
 </Layout>
+
+<script>
+  const fallback = document.querySelector<HTMLElement>(
+    '[data-search-fallback]',
+  );
+  if (fallback) fallback.hidden = true;
+  document
+    .querySelectorAll<HTMLInputElement | HTMLButtonElement>(
+      '.home-search input, .home-search button',
+    )
+    .forEach((control) => {
+      control.disabled = false;
+    });
+</script>

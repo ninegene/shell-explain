@@ -42,7 +42,7 @@ Nothing essential to reading or clicking should fall below `0.75rem`; prefer at 
 
 - Make search and the learning path easy to find on the home page. Help readers choose between lessons, command reference and the CLI.
 - In catalog search, show matching **Guides and words** before commands. Show three matches initially, with a keyboard-accessible control to show all and collapse them again. Counts should describe all matches, not just those visible in the preview.
-- Show each guide or word title and its type on the first line and its summary on the next. Titles use bold accent-colored links without a persistent underline; provide a visible hover treatment and keyboard focus. Inline prose links should remain clearly identifiable, including an underline.
+- Show each guide or word title and its type on the first line and its summary on the next. Boxed titles use bold accent-colored links without a persistent underline; provide a visible hover treatment and keyboard focus. Inline prose links should remain clearly identifiable, including an underline.
 - Keep command cards scannable: command name, summary, tags, then implementation coverage. Provide sufficient spacing and line height for metadata.
 - Provide clear implementation choices and page navigation. The selected implementation uses a dark background, white text and a distinct indicator. Use a white callout with a cobalt left border for implementation context.
 - Preserve visible spaces between text and adjacent links, including after punctuation. In Astro, use explicit whitespace where needed.

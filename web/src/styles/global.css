@@ -1706,3 +1706,15 @@ select:focus-visible {
   padding-bottom: 14px;
   padding-left: 14px;
 }
+
+.command-card h2 a,
+.command-card h3 a {
+  color: #1d4ed8;
+  font-weight: 700;
+  text-decoration: none;
+}
+.command-card h2 a:hover,
+.command-card h3 a:hover {
+  color: #1e40af;
+  text-decoration: underline;
+}
