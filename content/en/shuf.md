@@ -7,6 +7,7 @@ aliases: [gshuf]
 tags: [text, random]
 implementations: [gnu, busybox]
 updated: 2026-12-12
+popularity: 3
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/shuf-invocation.html
   - https://busybox.net/downloads/BusyBox.html

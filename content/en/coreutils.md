@@ -7,6 +7,7 @@ aliases: [gcoreutils]
 tags: [package, system]
 implementations: [gnu]
 updated: 2026-11-10
+popularity: 4
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/index.html
 ---

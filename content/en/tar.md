@@ -7,6 +7,7 @@ aliases: [gtar]
 tags: [files, compression, archive]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-12
+popularity: 1
 references:
   - https://www.gnu.org/software/tar/manual/tar.html
   - https://man.freebsd.org/cgi/man.cgi?query=bsdtar&sektion=1

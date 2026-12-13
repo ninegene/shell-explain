@@ -7,6 +7,7 @@ aliases: []
 tags: [security, git, developer]
 implementations: [upstream]
 updated: 2026-12-11
+popularity: 4
 references:
   - https://github.com/gitleaks/gitleaks#readme
 ---

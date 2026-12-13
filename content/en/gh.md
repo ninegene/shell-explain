@@ -7,6 +7,7 @@ aliases: []
 tags: [github, git, developer]
 implementations: [upstream]
 updated: 2026-12-12
+popularity: 2
 references:
   - https://cli.github.com/manual/
   - https://manpages.ubuntu.com/manpages/resolute/man1/gh.1.html

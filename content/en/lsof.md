@@ -7,6 +7,7 @@ aliases: []
 tags: [process, system, network]
 implementations: [upstream]
 updated: 2026-12-08
+popularity: 3
 references:
   - https://man7.org/linux/man-pages/man8/lsof.8.html
   - https://manpages.ubuntu.com/manpages/resolute/man8/lsof.8.html

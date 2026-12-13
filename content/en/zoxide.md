@@ -7,6 +7,7 @@ aliases: [z]
 tags: [shell, navigation, productivity]
 implementations: [upstream]
 updated: 2026-12-12
+popularity: 3
 references:
   - https://github.com/ajeetdsouza/zoxide#readme
   - https://manpages.ubuntu.com/manpages/resolute/man1/zoxide.1.html

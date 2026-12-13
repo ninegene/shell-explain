@@ -7,6 +7,7 @@ aliases: [grmdir]
 tags: [files, directories]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-11
+popularity: 3
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/rmdir-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=rmdir&sektion=1

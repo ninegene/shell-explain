@@ -7,6 +7,7 @@ aliases: [gpatch]
 tags: [files, text, compare]
 implementations: [gnu, apple]
 updated: 2026-12-11
+popularity: 3
 references:
   - https://www.gnu.org/software/diffutils/manual/html_node/Invoking-patch.html
   - https://man.freebsd.org/cgi/man.cgi?query=patch&sektion=1

@@ -7,6 +7,7 @@ aliases: []
 tags: [containers, macos, devops]
 implementations: [upstream]
 updated: 2026-12-12
+popularity: 3
 references:
   - https://github.com/abiosoft/colima#readme
 ---

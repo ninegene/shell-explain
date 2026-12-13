@@ -7,6 +7,7 @@ aliases: [sshkeygen]
 tags: [ssh, security, keys]
 implementations: [upstream]
 updated: 2026-12-11
+popularity: 3
 references:
   - https://man.openbsd.org/ssh-keygen
   - https://manpages.ubuntu.com/manpages/resolute/man1/ssh-keygen.1.html

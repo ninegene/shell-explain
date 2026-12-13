@@ -7,6 +7,7 @@ aliases: [gb2sum]
 tags: [files, checksum, security]
 implementations: [gnu]
 updated: 2026-12-11
+popularity: 4
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/b2sum-invocation.html
   - https://manpages.ubuntu.com/manpages/resolute/man1/b2sum.1.html

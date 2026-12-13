@@ -7,6 +7,7 @@ aliases: [gpaste]
 tags: [text, columns, files]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-12
+popularity: 3
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/paste-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=paste&sektion=1

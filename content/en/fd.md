@@ -7,6 +7,7 @@ aliases: []
 tags: [files, search, developer]
 implementations: [upstream]
 updated: 2026-12-11
+popularity: 3
 references:
   - https://github.com/sharkdp/fd#readme
   - https://manpages.ubuntu.com/manpages/resolute/man1/fdfind.1.html

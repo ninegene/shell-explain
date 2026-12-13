@@ -7,6 +7,7 @@ aliases: [genv]
 tags: [shell, environment, scripts]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-12
+popularity: 2
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/env-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=env&sektion=1

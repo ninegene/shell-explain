@@ -7,6 +7,7 @@ aliases: []
 tags: [shell, scripts, lint]
 implementations: [upstream]
 updated: 2026-12-11
+popularity: 3
 references:
   - https://www.shellcheck.net/wiki/
   - https://github.com/koalaman/shellcheck#readme

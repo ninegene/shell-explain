@@ -7,6 +7,7 @@ aliases: []
 tags: [developer, build, scripts]
 implementations: [upstream]
 updated: 2026-12-12
+popularity: 3
 references:
   - https://just.systems/man/en/
   - https://manpages.ubuntu.com/manpages/resolute/man1/just.1.html

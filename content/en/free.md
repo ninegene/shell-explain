@@ -7,6 +7,7 @@ aliases: []
 tags: [system, memory]
 implementations: [procps, busybox]
 updated: 2026-12-12
+popularity: 3
 references:
   - https://gitlab.com/procps-ng/procps
   - https://busybox.net/downloads/BusyBox.html

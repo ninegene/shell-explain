@@ -7,6 +7,7 @@ aliases: [gwc]
 tags: [text, files, count]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-10
+popularity: 2
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/wc-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=wc&sektion=1

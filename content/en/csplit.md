@@ -7,6 +7,7 @@ aliases: [gcsplit]
 tags: [files, text]
 implementations: [gnu, apple]
 updated: 2026-12-11
+popularity: 5
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/csplit-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=csplit&sektion=1

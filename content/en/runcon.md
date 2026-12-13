@@ -7,6 +7,7 @@ aliases: [gruncon]
 tags: [process, security, selinux]
 implementations: [gnu]
 updated: 2026-11-18
+popularity: 5
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/runcon-invocation.html
   - https://manpages.ubuntu.com/manpages/resolute/man1/gnuruncon.1.html

@@ -7,6 +7,7 @@ aliases: [gnl]
 tags: [text, files]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-11
+popularity: 4
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/nl-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=nl&sektion=1

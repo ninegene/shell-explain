@@ -20,6 +20,7 @@ aliases: ['[']
 tags: [shell]
 implementations: [upstream]
 updated: 2026-11-08
+popularity: 3
 references:
   - https://example.org/test
 ---

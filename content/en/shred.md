@@ -7,6 +7,7 @@ aliases: [gshred]
 tags: [files, security]
 implementations: [gnu, busybox]
 updated: 2026-12-12
+popularity: 4
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/shred-invocation.html
   - https://busybox.net/downloads/BusyBox.html

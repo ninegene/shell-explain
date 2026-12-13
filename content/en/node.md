@@ -7,6 +7,7 @@ aliases: []
 tags: [developer, javascript, runtime]
 implementations: [upstream]
 updated: 2026-12-12
+popularity: 2
 references:
   - https://nodejs.org/docs/latest/api/cli.html
   - https://nodejs.org/docs/latest/api/

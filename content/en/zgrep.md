@@ -7,6 +7,7 @@ aliases: [zegrep, zfgrep]
 tags: [text, search, compression]
 implementations: [gnu, apple]
 updated: 2026-12-11
+popularity: 3
 references:
   - https://www.gnu.org/software/gzip/manual/gzip.html
   - https://man.freebsd.org/cgi/man.cgi?query=gzip&sektion=1

@@ -7,6 +7,7 @@ aliases: [gexpr]
 tags: [shell, scripts, math]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-12
+popularity: 4
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/expr-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=expr&sektion=1

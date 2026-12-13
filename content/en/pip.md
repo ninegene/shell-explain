@@ -7,6 +7,7 @@ aliases: [pip3]
 tags: [python, packages]
 implementations: [upstream]
 updated: 2026-12-12
+popularity: 2
 references:
   - https://pip.pypa.io/en/stable/cli/
   - https://pip.pypa.io/en/stable/

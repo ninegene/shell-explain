@@ -7,6 +7,7 @@ aliases: [gchmod]
 tags: [files, permissions]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-08
+popularity: 1
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/chmod-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=chmod&sektion=1

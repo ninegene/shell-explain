@@ -7,6 +7,7 @@ aliases: [gunlink]
 tags: [files]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-12
+popularity: 5
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/unlink-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=unlink&sektion=1

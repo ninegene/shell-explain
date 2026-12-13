@@ -7,6 +7,7 @@ aliases: []
 tags: [packages, macos, linux]
 implementations: [upstream]
 updated: 2026-12-12
+popularity: 2
 references:
   - https://docs.brew.sh/Manpage
   - https://docs.brew.sh/

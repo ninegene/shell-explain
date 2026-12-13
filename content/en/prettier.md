@@ -7,6 +7,7 @@ aliases: []
 tags: [developer, format, web]
 implementations: [upstream]
 updated: 2026-12-11
+popularity: 3
 references:
   - https://prettier.io/docs/en/cli.html
   - https://prettier.io/docs/en/options.html

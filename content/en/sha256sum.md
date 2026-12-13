@@ -7,6 +7,7 @@ aliases: [gsha256sum]
 tags: [files, checksum, security]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-12
+popularity: 3
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/sha2-utilities.html
   - https://man.freebsd.org/cgi/man.cgi?query=sha256sum&sektion=1

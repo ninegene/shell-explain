@@ -7,6 +7,7 @@ aliases: []
 tags: [files, directories, developer]
 implementations: [upstream]
 updated: 2026-12-11
+popularity: 3
 references:
   - https://oldmanprogrammer.net/source.php?dir=projects/tree
   - https://manpages.ubuntu.com/manpages/resolute/man1/tree.1.html

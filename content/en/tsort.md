@@ -7,6 +7,7 @@ aliases: [gtsort]
 tags: [text, sorting, dependencies]
 implementations: [gnu, apple]
 updated: 2026-12-12
+popularity: 5
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/tsort-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=tsort&sektion=1

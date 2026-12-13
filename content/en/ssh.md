@@ -7,6 +7,7 @@ aliases: []
 tags: [ssh, network, remote]
 implementations: [upstream]
 updated: 2026-12-07
+popularity: 1
 references:
   - https://man.openbsd.org/ssh
   - https://man.openbsd.org/ssh_config

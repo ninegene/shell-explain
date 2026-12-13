@@ -7,6 +7,7 @@ aliases: [ggrep, egrep, fgrep]
 tags: [text, search, logs]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-08
+popularity: 1
 references:
   - https://www.gnu.org/software/grep/manual/
   - https://man.freebsd.org/cgi/man.cgi?query=grep&sektion=1

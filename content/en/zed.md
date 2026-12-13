@@ -7,6 +7,7 @@ aliases: []
 tags: [editor, developer]
 implementations: [upstream]
 updated: 2026-11-16
+popularity: 4
 references:
   - https://zed.dev/docs/
 ---

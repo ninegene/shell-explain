@@ -7,6 +7,7 @@ aliases: [gdiff]
 tags: [files, text, compare]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-10
+popularity: 2
 references:
   - https://www.gnu.org/software/diffutils/manual/html_node/Invoking-diff.html
   - https://man.freebsd.org/cgi/man.cgi?query=diff&sektion=1
