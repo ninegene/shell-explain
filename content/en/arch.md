@@ -7,6 +7,7 @@ aliases: []
 tags: [system]
 implementations: [apple, busybox]
 updated: 2026-12-12
+popularity: 5
 references:
   - https://man.freebsd.org/cgi/man.cgi?query=arch&sektion=1
   - https://busybox.net/downloads/BusyBox.html

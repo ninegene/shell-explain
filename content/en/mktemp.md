@@ -7,6 +7,7 @@ aliases: [gmktemp]
 tags: [files, directories, scripts]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-11
+popularity: 3
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/mktemp-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=mktemp&sektion=1

@@ -7,6 +7,7 @@ aliases: [gsleep]
 tags: [scripts, time]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-11
+popularity: 2
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/sleep-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=sleep&sektion=1

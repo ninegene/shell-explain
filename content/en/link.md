@@ -7,6 +7,7 @@ aliases: [glink]
 tags: [files, links]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-12
+popularity: 5
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/link-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=link&sektion=1

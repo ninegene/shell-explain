@@ -7,6 +7,7 @@ aliases: []
 tags: [json, text, data]
 implementations: [upstream]
 updated: 2026-12-11
+popularity: 2
 references:
   - https://jqlang.org/manual/
   - https://jqlang.org/

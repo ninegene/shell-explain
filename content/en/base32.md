@@ -7,6 +7,7 @@ aliases: [gbase32]
 tags: [text, encoding]
 implementations: [gnu]
 updated: 2026-12-11
+popularity: 4
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/base32-invocation.html
   - https://manpages.ubuntu.com/manpages/resolute/man1/gnubase32.1.html

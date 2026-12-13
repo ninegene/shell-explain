@@ -7,6 +7,7 @@ aliases: [gmkfifo]
 tags: [files, pipes, ipc]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-12
+popularity: 4
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/mkfifo-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=mkfifo&sektion=1

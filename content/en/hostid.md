@@ -7,6 +7,7 @@ aliases: [ghostid]
 tags: [system]
 implementations: [gnu, busybox]
 updated: 2026-11-18
+popularity: 5
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/hostid-invocation.html
   - https://busybox.net/downloads/BusyBox.html

@@ -7,6 +7,7 @@ aliases: [gpathchk]
 tags: [files, paths, scripts]
 implementations: [gnu, apple]
 updated: 2026-12-12
+popularity: 5
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/pathchk-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=pathchk&sektion=1

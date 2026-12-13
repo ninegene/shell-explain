@@ -7,6 +7,7 @@ aliases: [gnproc]
 tags: [system]
 implementations: [gnu, busybox]
 updated: 2026-12-12
+popularity: 4
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/nproc-invocation.html
   - https://busybox.net/downloads/BusyBox.html

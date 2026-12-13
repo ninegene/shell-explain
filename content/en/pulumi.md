@@ -7,6 +7,7 @@ aliases: []
 tags: [cloud, infrastructure, devops]
 implementations: [upstream]
 updated: 2026-12-12
+popularity: 3
 references:
   - https://www.pulumi.com/docs/iac/cli/commands/
 ---

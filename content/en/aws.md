@@ -7,6 +7,7 @@ aliases: []
 tags: [cloud, aws, devops]
 implementations: [upstream]
 updated: 2026-12-12
+popularity: 2
 references:
   - https://docs.aws.amazon.com/cli/latest/reference/
 ---

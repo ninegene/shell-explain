@@ -7,6 +7,7 @@ aliases: []
 tags: [developer, python, packages]
 implementations: [upstream]
 updated: 2026-12-12
+popularity: 2
 references:
   - https://docs.astral.sh/uv/
 ---

@@ -26,6 +26,23 @@ import (
 )
 
 const SchemaVersion = 1
+
+// Popularity tiers: 1 is the most used commands, 5 the rarely used ones.
+const (
+	MinPopularity = 1
+	MaxPopularity = 5
+)
+
+// ComparePopularity orders entries by popularity tier (most popular first),
+// then alphabetically by ID. Every consumer of the default command order
+// (explain list, the terminal list, the website) uses this order.
+func ComparePopularity(a, b Entry) int {
+	if a.Popularity != b.Popularity {
+		return a.Popularity - b.Popularity
+	}
+	return strings.Compare(a.ID, b.ID)
+}
+
 const VersionPolicy = "Implementation-level reference; examples are not certified for every installed version."
 
 var names = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
@@ -109,7 +126,11 @@ type Metadata struct {
 	Implementations []string `yaml:"implementations" json:"implementations"`
 	// Updated is the date (YYYY-MM-DD) the page's content was last reviewed or
 	// changed. Authors set it by hand when they edit a page's claims.
-	Updated    string   `yaml:"updated" json:"updated"`
+	Updated string `yaml:"updated" json:"updated"`
+	// Popularity is an approximate tier from MinPopularity (most used) to
+	// MaxPopularity (rare), authored by hand; see docs/command-popularity.md.
+	// Required. Entries are listed by tier, then by ID.
+	Popularity int      `yaml:"popularity" json:"popularity"`
 	References []string `yaml:"references" json:"references"`
 	// RelatedGuides names beginner guides that explain ideas this page assumes.
 	// Optional; each name must be an existing guide.
@@ -210,6 +231,9 @@ func Load(files fs.FS) (*Catalog, error) {
 		hash.Write([]byte{0})
 		c.Entries = append(c.Entries, *entry)
 	}
+	// Default order: popularity tier, then name. Search and the example index
+	// keep this order for ties.
+	slices.SortStableFunc(c.Entries, ComparePopularity)
 	if err := c.loadGuides(files, hash); err != nil {
 		return nil, err
 	}
@@ -429,6 +453,9 @@ func validateMetadata(m Metadata) error {
 	}
 	if err := validDate(m.Updated); err != nil {
 		return err
+	}
+	if m.Popularity < MinPopularity || m.Popularity > MaxPopularity {
+		return fmt.Errorf("popularity must be a whole number from %d (most used) to %d (rare)", MinPopularity, MaxPopularity)
 	}
 	if len(m.Tags) == 0 || len(m.Implementations) == 0 || len(m.References) == 0 {
 		return fmt.Errorf("tags, implementations and references are required")

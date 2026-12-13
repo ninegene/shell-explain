@@ -7,6 +7,7 @@ aliases: [gxargs]
 tags: [text, files, pipelines]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-08
+popularity: 2
 references:
   - https://www.gnu.org/software/findutils/manual/html_node/xargs-options.html
   - https://man.freebsd.org/cgi/man.cgi?query=xargs&sektion=1

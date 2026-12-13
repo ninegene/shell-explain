@@ -7,6 +7,7 @@ aliases: [gtimeout]
 tags: [scripts, process]
 implementations: [gnu, busybox]
 updated: 2026-12-12
+popularity: 3
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/timeout-invocation.html
   - https://busybox.net/downloads/BusyBox.html

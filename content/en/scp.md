@@ -7,6 +7,7 @@ aliases: []
 tags: [ssh, network, files]
 implementations: [upstream]
 updated: 2026-12-09
+popularity: 2
 references:
   - https://man.openbsd.org/scp
   - https://manpages.ubuntu.com/manpages/resolute/man1/scp.1.html

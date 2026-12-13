@@ -7,6 +7,7 @@ aliases: [gptx]
 tags: [text, index]
 implementations: [gnu]
 updated: 2026-12-12
+popularity: 5
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/ptx-invocation.html
   - https://manpages.ubuntu.com/manpages/resolute/man1/gnuptx.1.html

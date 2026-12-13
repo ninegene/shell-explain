@@ -7,6 +7,7 @@ aliases: [gtest, "["]
 tags: [shell, scripts, conditions]
 implementations: [bash, gnu, apple, busybox]
 updated: 2026-12-12
+popularity: 2
 references:
   - https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html#index-test
   - https://www.gnu.org/software/coreutils/manual/html_node/test-invocation.html

@@ -7,6 +7,7 @@ aliases: [gcut]
 tags: [text, files, columns]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-08
+popularity: 3
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/cut-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=cut&sektion=1

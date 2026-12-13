@@ -7,6 +7,7 @@ aliases: []
 tags: [system, network]
 implementations: [apple, busybox]
 updated: 2026-12-11
+popularity: 3
 references:
   - https://man.freebsd.org/cgi/man.cgi?query=hostname&sektion=1
   - https://busybox.net/downloads/BusyBox.html

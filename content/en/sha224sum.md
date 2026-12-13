@@ -7,6 +7,7 @@ aliases: [gsha224sum]
 tags: [files, checksum, security]
 implementations: [gnu, apple]
 updated: 2026-12-11
+popularity: 4
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/sha2-utilities.html
   - https://man.freebsd.org/cgi/man.cgi?query=sha224sum&sektion=1

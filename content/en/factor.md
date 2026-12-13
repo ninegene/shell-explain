@@ -7,6 +7,7 @@ aliases: [gfactor]
 tags: [numbers, math]
 implementations: [gnu, busybox]
 updated: 2026-12-12
+popularity: 5
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/factor-invocation.html
   - https://busybox.net/downloads/BusyBox.html

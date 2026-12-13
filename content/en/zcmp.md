@@ -7,6 +7,7 @@ aliases: []
 tags: [files, compare, compression]
 implementations: [gnu, apple]
 updated: 2026-12-11
+popularity: 4
 references:
   - https://www.gnu.org/software/gzip/manual/gzip.html
   - https://man.freebsd.org/cgi/man.cgi?query=gzip&sektion=1

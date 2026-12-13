@@ -7,6 +7,7 @@ aliases: [gchroot]
 tags: [system, security, containers]
 implementations: [gnu, apple, busybox]
 updated: 2026-11-18
+popularity: 5
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/chroot-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=chroot&sektion=1

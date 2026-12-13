@@ -7,6 +7,7 @@ aliases: [gtruncate]
 tags: [files, size]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-12
+popularity: 4
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/truncate-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=truncate&sektion=1

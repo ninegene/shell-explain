@@ -7,6 +7,7 @@ aliases: []
 tags: [shell, scripts, bash]
 implementations: [upstream]
 updated: 2026-12-12
+popularity: 2
 references:
   - https://www.gnu.org/software/bash/manual/bash.html
   - https://manpages.ubuntu.com/manpages/resolute/man1/bash.1.html

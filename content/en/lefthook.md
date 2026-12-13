@@ -7,6 +7,7 @@ aliases: []
 tags: [git, developer, hooks]
 implementations: [upstream]
 updated: 2026-12-12
+popularity: 4
 references:
   - https://lefthook.dev/
 ---

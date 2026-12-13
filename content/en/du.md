@@ -7,6 +7,7 @@ aliases: [gdu]
 tags: [files, system, size]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-08
+popularity: 2
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/du-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=du&sektion=1

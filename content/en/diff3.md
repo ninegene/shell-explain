@@ -7,6 +7,7 @@ aliases: [gdiff3]
 tags: [files, text, compare]
 implementations: [gnu, apple]
 updated: 2026-12-12
+popularity: 4
 references:
   - https://www.gnu.org/software/diffutils/manual/html_node/Invoking-diff3.html
   - https://man.freebsd.org/cgi/man.cgi?query=diff3&sektion=1

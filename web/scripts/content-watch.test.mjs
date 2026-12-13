@@ -195,12 +195,25 @@ test(
     }
     await rm(source);
     await until(async () => (await page('/commands/grep/')).status === 404);
-    // The CLI page falls back to the first command alphabetically.
-    // Only command pages count; guides and the glossary live in subdirectories.
-    const fallback = (await readdir(path.join(fixture, 'content/en')))
-      .filter((name) => name.endsWith('.md'))
-      .map((name) => name.replace(/\.md$/, ''))
-      .sort((a, b) => a.localeCompare(b))[0];
+    // The CLI page falls back to the first command in the default order:
+    // popularity tier, then name. Only command pages count; guides and the
+    // glossary live in subdirectories.
+    const names = (await readdir(path.join(fixture, 'content/en'))).filter(
+      (name) => name.endsWith('.md'),
+    );
+    const ranked = [];
+    for (const name of names) {
+      const text = await readFile(
+        path.join(fixture, 'content/en', name),
+        'utf8',
+      );
+      ranked.push([
+        Number(text.match(/^popularity: (\d)$/m)[1]),
+        name.replace(/\.md$/, ''),
+      ]);
+    }
+    ranked.sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1));
+    const fallback = ranked[0][1];
     await until(async () => {
       const response = await page('/cli/');
       return (

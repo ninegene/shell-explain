@@ -7,6 +7,7 @@ aliases: [ginstall]
 tags: [files, permissions, scripts]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-12
+popularity: 4
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/install-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=install&sektion=1

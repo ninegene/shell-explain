@@ -7,6 +7,7 @@ aliases: [gdf, dh]
 tags: [files, system, size]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-08
+popularity: 2
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/df-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=df&sektion=1

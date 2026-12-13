@@ -7,6 +7,7 @@ aliases: [gfold]
 tags: [text, formatting]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-11
+popularity: 4
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/fold-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=fold&sektion=1

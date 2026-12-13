@@ -7,6 +7,7 @@ aliases: [gsed]
 tags: [text, replace, files]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-08
+popularity: 1
 references:
   - https://www.gnu.org/software/sed/manual/
   - https://man.freebsd.org/cgi/man.cgi?query=sed&sektion=1

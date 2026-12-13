@@ -7,6 +7,7 @@ aliases: []
 tags: [files, text, developer]
 implementations: [upstream]
 updated: 2026-12-11
+popularity: 3
 references:
   - https://github.com/sharkdp/bat#readme
   - https://manpages.ubuntu.com/manpages/resolute/man1/batcat.1.html

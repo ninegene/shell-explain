@@ -7,6 +7,7 @@ aliases: [lima]
 tags: [virtual-machines, macos, devops]
 implementations: [upstream]
 updated: 2026-12-12
+popularity: 4
 references:
   - https://lima-vm.io/docs/
 ---

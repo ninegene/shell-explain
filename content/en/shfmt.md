@@ -7,6 +7,7 @@ aliases: []
 tags: [shell, scripts, format]
 implementations: [upstream]
 updated: 2026-12-11
+popularity: 4
 references:
   - https://github.com/mvdan/sh#shfmt
   - https://manpages.ubuntu.com/manpages/resolute/man1/shfmt.1.html

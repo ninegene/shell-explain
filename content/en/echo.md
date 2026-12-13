@@ -7,6 +7,7 @@ aliases: [gecho]
 tags: [shell, text, scripts]
 implementations: [bash, gnu, apple, busybox]
 updated: 2026-12-10
+popularity: 1
 references:
   - https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html#index-echo
   - https://www.gnu.org/software/coreutils/manual/html_node/echo-invocation.html

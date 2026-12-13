@@ -7,6 +7,7 @@ aliases: [gawk, mawk]
 tags: [text, columns, logs]
 implementations: [gnu, apple, busybox, mawk]
 updated: 2026-12-08
+popularity: 2
 references:
   - https://www.gnu.org/software/gawk/manual/
   - https://man.freebsd.org/cgi/man.cgi?query=awk&sektion=1

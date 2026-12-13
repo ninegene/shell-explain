@@ -7,6 +7,7 @@ aliases: [gdd]
 tags: [files, binary, disks]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-12
+popularity: 3
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/dd-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=dd&sektion=1
