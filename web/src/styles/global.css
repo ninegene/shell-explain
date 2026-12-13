@@ -1704,4 +1704,5 @@ select:focus-visible {
 .prose pre.cli-output {
   padding-top: 14px;
   padding-bottom: 14px;
+  padding-left: 14px;
 }
