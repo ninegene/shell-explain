@@ -190,6 +190,9 @@ type Catalog struct {
 	Series          []SeriesInfo     `json:"series"`
 	Guides          []Guide          `json:"guides"`
 	Glossary        Glossary         `json:"glossary"`
+	// PopularityWeights is the shuffle weight of each tier, tier 1 first
+	// (PopularityWeight); the website shuffles with the same numbers.
+	PopularityWeights []int `json:"popularity_weights"`
 
 	// examples is the lazily built index behind SearchExamples.
 	examplesOnce sync.Once
@@ -204,7 +207,7 @@ func Load(files fs.FS) (*Catalog, error) {
 	if len(paths) == 0 {
 		return nil, fmt.Errorf("no command Markdown files found")
 	}
-	c := &Catalog{SchemaVersion: SchemaVersion, Implementations: Implementations, Entries: []Entry{}, Series: Series, Guides: []Guide{}, Glossary: Glossary{Terms: []GlossaryTerm{}}}
+	c := &Catalog{SchemaVersion: SchemaVersion, Implementations: Implementations, Entries: []Entry{}, Series: Series, PopularityWeights: PopularityWeights(), Guides: []Guide{}, Glossary: Glossary{Terms: []GlossaryTerm{}}}
 	hash := sha256.New()
 	seen := map[string]bool{}
 	for _, p := range paths {

@@ -33,6 +33,7 @@ just build
 ./bin/explain search search logs
 ./bin/explain search extract archive --limit 5
 ./bin/explain list
+./bin/explain list --order=popularity   # fixed order: tier, then name
 ./bin/explain learn
 ./bin/explain learn big-picture --no-pager
 ./bin/explain glossary kernel
@@ -81,6 +82,8 @@ just web-test
 ```
 
 On supported Linux distributions, use `npx playwright install --with-deps chromium` from `web/` if browser system libraries are not installed. This installs operating-system packages and requires administrator privileges; see [Playwright browser setup](https://playwright.dev/docs/browsers#install-system-dependencies).
+
+Lists (`explain list`, `search`, `browse`) start in a random, popularity-weighted order unless `--order=popularity` or `EXPLAIN_ORDER=popularity` is given; `--format json` and the Go tests are always in the fixed order, and a test that wants the shuffle sets `cli.Config{RandomOrder: true, Seed: N}`. In browser tests use `?order=popularity` for the fixed order or `?seed=N` for a repeatable shuffle; see [command-popularity.md](command-popularity.md).
 
 Go tests cover schema errors, unsupported/unsafe Markdown, deterministic revision, aliases/search (including example search), structured option selection, code preservation, CLI JSON parity/errors, text wrapping, and detection boundaries. Integration checks exercise macOS system tools, prefixed/unprefixed Homebrew GNU tools and Ubuntu's `gnu`-prefixed GNU coreutils when available. A script wrapper test confirms it is not executed during identification. Native descendant fixtures verify process-group cleanup after timeout and parent exit, plus bounded output waiting when a child escapes into a new session.
 

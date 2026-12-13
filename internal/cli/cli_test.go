@@ -202,3 +202,58 @@ func TestGroupedOptions(t *testing.T) {
 		t.Fatalf("single option lookup included unrelated options: %d %s %s", status, out, stderr)
 	}
 }
+
+// runConfigured is run with a chosen Config (a fixed shuffle seed, say).
+func runConfigured(t *testing.T, cfg Config, args ...string) (int, string, string) {
+	t.Helper()
+	c, err := catalog.Load(content.Files)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg.Version, cfg.Width, cfg.Detector = "test", 40, detect.Detector{OS: "linux", Path: t.TempDir()}
+	var out, stderr bytes.Buffer
+	status := Run(context.Background(), c, args, &out, &stderr, cfg)
+	return status, out.String(), stderr.String()
+}
+
+func TestDefaultOrderIsRandomButOptional(t *testing.T) {
+	_, fixed, _ := run(t, "list")
+	random := Config{RandomOrder: true, Seed: 5}
+	_, shuffled, _ := runConfigured(t, random, "list")
+	if shuffled == fixed {
+		t.Error("RandomOrder did not change the list")
+	}
+	_, again, _ := runConfigured(t, random, "list")
+	if again != shuffled {
+		t.Error("the same seed gave two different lists")
+	}
+	_, other, _ := runConfigured(t, Config{RandomOrder: true, Seed: 6}, "list")
+	if other == shuffled {
+		t.Error("different seeds gave the same list")
+	}
+	// The flag turns the order off, and on.
+	_, flagged, _ := runConfigured(t, random, "list", "--order=popularity")
+	if flagged != fixed {
+		t.Error("--order=popularity is not the fixed order")
+	}
+	_, forced, _ := runConfigured(t, Config{Seed: 5}, "list", "--order", "random")
+	if forced != shuffled {
+		t.Error("--order=random with the same seed differs from RandomOrder")
+	}
+}
+
+func TestJSONIsNeverShuffled(t *testing.T) {
+	for _, args := range [][]string{{"list", "--format=json"}, {"search", "files", "--format=json"}, {"list", "--format=json", "--order=random"}} {
+		_, fixed, _ := run(t, args...)
+		_, got, _ := runConfigured(t, Config{RandomOrder: true, Seed: 5}, args...)
+		if got != fixed {
+			t.Errorf("%v: JSON changed with RandomOrder", args)
+		}
+	}
+}
+
+func TestOrderFlagValidation(t *testing.T) {
+	if status, _, err := run(t, "list", "--order=alphabetical"); status == 0 || !strings.Contains(err, "order must be") {
+		t.Errorf("invalid order accepted: %d %q", status, err)
+	}
+}

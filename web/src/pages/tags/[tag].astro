@@ -9,7 +9,7 @@ export async function getStaticPaths() {
 const { tag } = Astro.props;
 ---
 
-<Layout title={`#${tag}`}>
+<Layout title={`#${tag}`} shuffle>
   <div class="page-intro">
     <a class="back" href="/commands/">
       ← All commands

@@ -1,5 +1,5 @@
 ---
-import { commands, labels } from '../lib/catalog';
+import { commands, labels, popularityWeights } from '../lib/catalog';
 import { glossary, glossaryURL, guides, guideURL } from '../lib/guides';
 interface Props {
   tag?: string;
@@ -53,11 +53,16 @@ const firstSentence = (markdown: string) =>
     </p>
     <span>SMALL REFERENCE. USEFUL DETAILS.</span>
   </div>
-  <div class="command-grid">
+  <p class="order-note" data-order-note>
+    <span data-order-text>Ordered by popularity, then name.</span>
+    <a data-order-toggle hidden href="?order=popularity"></a>
+  </p>
+  <div class="command-grid" data-shuffle={popularityWeights.join(',')}>
     {entries.map((entry) => (
       <article
         class="command-card"
         data-entry
+        data-tier={entry.data.popularity}
         data-search={[
           entry.id,
           entry.data.summary,

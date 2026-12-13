@@ -302,6 +302,16 @@ input::placeholder {
   font: 9px monospace;
   letter-spacing: 1px;
 }
+.order-note {
+  margin: -8px 0 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+/* public/shuffle-order.js sets this class while it reorders the cards, so the
+   grid keeps its place and size (no layout shift) but never shows the old order. */
+.shuffle-pending .command-grid {
+  visibility: hidden;
+}
 .command-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -31,11 +31,17 @@ func main() {
 		width, guideWidth = n, n
 	}
 	cfg := cli.Config{Version: version, Width: width, GuideWidth: guideWidth, Color: cli.TerminalColor(os.Stdout), Detector: detect.Detector{OS: runtime.GOOS, Path: os.Getenv("PATH")}}
+	// Lists start in a random, popularity-weighted order unless EXPLAIN_ORDER
+	// or --order says otherwise; JSON is never shuffled.
+	cfg.RandomOrder = os.Getenv("EXPLAIN_ORDER") != "popularity"
 	cfg.Update, cfg.Install = update.NewChecker(os.Getenv), installMethod()
 	interactive := cli.IsTerminal(os.Stdin) && cli.IsTerminal(os.Stdout)
 	if interactive {
 		cfg.Browse = func(query string) error { return browse(c, cfg, query) }
 		if len(os.Args) == 1 {
+			if cfg.RandomOrder {
+				c.ShuffleByPopularity(cli.ShuffleSeed(cfg.Seed))
+			}
 			os.Exit(startInteractive(cfg))
 		}
 	}
