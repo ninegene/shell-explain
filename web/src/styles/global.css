@@ -1691,3 +1691,10 @@ select:focus-visible {
   border-color: #1e40af;
   color: #fff;
 }
+
+.prose :not(pre) > code,
+.prose pre,
+.prose pre:has(code.language-diagram),
+.prose pre.cli-output {
+  background-color: #d9dfe6;
+}

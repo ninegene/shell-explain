@@ -10,7 +10,8 @@ Use the Slate & Cobalt palette for new and revised interfaces:
 | --- | --- | --- |
 | Canvas | `#F5F6F8` | Page background |
 | Surface | `#FFFFFF` | Cards, inputs and callouts |
-| Subtle surface | `#EAECEF` | Tags and inline code |
+| Subtle surface | `#EAECEF` | Tags and quiet surfaces |
+| Code surface | `#D9DFE6` | Inline code and code blocks |
 | Primary ink | `#14171A` | Headings, main text and dark controls |
 | Secondary ink | `#47505A` | Descriptions and supporting text |
 | Muted ink | `#66707A` | Secondary captions and icons, where contrast permits |
@@ -50,6 +51,6 @@ Nothing essential to reading or clicking should fall below `0.75rem`; prefer at 
 
 Use labels above fields, visible focus indicators, and input and button heights around 44–48px or larger. Ensure dropdown arrows are large enough to see, inset from the edge and separated from the selected text. Primary buttons use a cobalt (`#1D4ED8`) background and white text, with a deep navy (`#1E40AF`) hover state. Keep button text white even inside prose. Support keyboard operation, responsive layouts and reduced motion.
 
-Use light slate (`#EAECEF`) code blocks with charcoal text, a subtle border and a contrasting copy button. Preserve horizontal scrolling for long commands. Examples and descriptions must agree and come from the shared reviewed content. Never alter copyable command text or combine separate examples for presentation. A terminal illustration should be readable and should not imply that the site runs commands. Preserve the project's existing content, implementation-selection and CLI/web parity rules in `AGENTS.md`.
+Use light slate (`#D9DFE6`) code blocks with charcoal text, a subtle border and a contrasting copy button. Preserve horizontal scrolling for long commands. Examples and descriptions must agree and come from the shared reviewed content. Never alter copyable command text or combine separate examples for presentation. A terminal illustration should be readable and should not imply that the site runs commands. Preserve the project's existing content, implementation-selection and CLI/web parity rules in `AGENTS.md`.
 
 For UI changes, run the relevant Astro checks and browser tests described in [development.md](development.md). Inspect desktop and mobile layouts, focus states, text wrapping, zoom and contrast when possible; report any checks that could not be run.
