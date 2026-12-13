@@ -31,6 +31,9 @@ type Env struct {
 	Open  func(url string) tea.Cmd
 	Color bool
 	Query string
+	// UpdateHint, when set, runs once in the background and returns a short
+	// hint such as "update available: v0.3.0", or "" for none. See update.go.
+	UpdateHint func() string
 }
 
 // statusDuration is how long a copy result replaces the key hints.
@@ -64,7 +67,8 @@ type Model struct {
 	committed     string // the search kept when the prompt was last closed with enter
 	sels          map[string]detect.Selection
 	status        string
-	statusSeq     int // identifies the latest copy result, so an old timer cannot clear a newer one
+	updateHint    string // set by the background update check, see update.go
+	statusSeq     int    // identifies the latest copy result, so an old timer cannot clear a newer one
 }
 
 // New returns a browser listing every example, filtered by env.Query.
@@ -105,7 +109,7 @@ func (m *Model) Examples() []string {
 	return codes
 }
 
-func (m *Model) Init() tea.Cmd { return textinput.Blink }
+func (m *Model) Init() tea.Cmd { return tea.Batch(textinput.Blink, m.checkUpdate()) }
 
 // body is the number of list rows: what is left after the search line, the
 // title and the key hints.
@@ -338,6 +342,9 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.refCur, m.refSearching = cur, searching
 			m.refShow()
 		}
+		return m, nil
+	case updateHintMsg:
+		m.updateHint = string(msg)
 		return m, nil
 	case copiedMsg:
 		if msg.err != nil {
@@ -840,7 +847,7 @@ func (m *Model) View() tea.View {
 		case m.committed != "":
 			top = "search: " + bold.Render(m.committed)
 		}
-		rows = append(rows, clip.Render(top), bold.Render(title))
+		rows = append(rows, clip.Render(top), bold.Render(title)+m.updateSuffix(title))
 		// Comments line up in one column: as far right as the longest visible
 		// command needs, but never past 55% of the width.
 		codeW := 0

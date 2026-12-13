@@ -49,6 +49,12 @@ curl -fsSL https://github.com/ninegene/shell-explain/releases/latest/download/in
 
 The install script verifies the SHA-256 checksum, installs into `~/.local/bin`, never uses sudo and refuses to replace an existing `explain` without `--force`; add `--dry-run` to preview. Then run `explain --version` and `explain grep`. Each [release](https://github.com/ninegene/shell-explain/releases) also has the archives, `checksums.txt` and a build provenance attestation (`gh attestation verify`). The same steps are on the [website](https://shell-explain.ninegene.com/cli/); packaging details are in [Distribution](docs/distribution.md).
 
+### Upgrade
+
+`explain update-check` asks GitHub for the latest stable release and tells you how to upgrade the way you installed it (Homebrew, mise or the install script, guessed from where the binary lives, with all three and a note when it cannot tell). It exits 0 when you are current, 10 when a newer release exists and 1 when the check failed; `--format json` gives the same answer for scripts. It never installs anything.
+
+The terminal UI (`explain browse`, or `explain` on a terminal) also looks for a newer release in the background, at most once a day, and prints the same notice after it closes. Plain lookups, pipes, `--json` and CI never check. Turn the automatic check off with `EXPLAIN_NO_UPDATE_CHECK=1` or `update_check = false` in the config file. The only data sent is the plain request for the public latest-release page. Upgrade steps and caveats: [website](https://shell-explain.ninegene.com/cli/#upgrade).
+
 ## Local quick start
 
 Requires [just](https://github.com/casey/just), Go 1.26+, and Node 22.23.4+. Install the command runner with `brew install just` on macOS.

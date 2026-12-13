@@ -46,12 +46,22 @@ func Load(path string) (show, known bool) {
 	return false, false
 }
 
-// Save stores the answer (only "no" is ever saved), creating the directory if needed.
+// Save stores the answer (only "no" is ever saved), creating the directory if
+// needed. Other settings already in the file, such as update_check, are kept.
 func Save(path string, show bool) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
-	text := fmt.Sprintf("# explain preferences. Delete this file to be asked again.\n%s = %t\n", key, show)
+	text := "# explain preferences. Delete this file to be asked again.\n"
+	if data, err := os.ReadFile(path); err == nil {
+		for _, line := range strings.Split(string(data), "\n") {
+			k, _, ok := strings.Cut(strings.TrimSpace(line), "=")
+			if ok && strings.TrimSpace(k) != key && !strings.HasPrefix(strings.TrimSpace(line), "#") {
+				text += strings.TrimSpace(line) + "\n"
+			}
+		}
+	}
+	text += fmt.Sprintf("%s = %t\n", key, show)
 	return os.WriteFile(path, []byte(text), 0o644)
 }
 

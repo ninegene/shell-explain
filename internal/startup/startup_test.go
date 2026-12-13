@@ -84,3 +84,20 @@ func TestLoadIgnoresGarbage(t *testing.T) {
 		}
 	}
 }
+
+func TestSaveKeepsOtherSettings(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config")
+	if err := os.WriteFile(path, []byte("# note\nupdate_check = false\nshow_help_on_start = true\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := Save(path, false); err != nil {
+		t.Fatal(err)
+	}
+	data, _ := os.ReadFile(path)
+	if !strings.Contains(string(data), "update_check = false") || strings.Count(string(data), "show_help_on_start") != 1 {
+		t.Fatalf("unexpected file:\n%s", data)
+	}
+	if show, known := Load(path); show || !known {
+		t.Fatal("answer not saved")
+	}
+}

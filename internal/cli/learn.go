@@ -59,7 +59,7 @@ func PagerDisabled() bool {
 // directly, because the default pager (less -FRX) exits when it fits on one
 // screen.
 func wantsPager(op options) bool {
-	return !op.noPager && !PagerDisabled() && op.format == "text" && !op.version && (len(op.args) == 0 || op.args[0] != "browse")
+	return !op.noPager && !PagerDisabled() && op.format == "text" && !op.version && (len(op.args) == 0 || (op.args[0] != "browse" && op.args[0] != "update-check"))
 }
 
 // WantsPager reports whether args ask for text output that should go through a
