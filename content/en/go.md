@@ -7,6 +7,7 @@ aliases: []
 tags: [developer, go, build]
 implementations: [upstream]
 updated: 2026-12-08
+popularity: 2
 references:
   - https://pkg.go.dev/cmd/go
   - https://go.dev/doc/

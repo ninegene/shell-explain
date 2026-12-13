@@ -7,6 +7,7 @@ aliases: [gnumfmt]
 tags: [numbers, text, formatting]
 implementations: [gnu]
 updated: 2026-12-11
+popularity: 4
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/numfmt-invocation.html
   - https://manpages.ubuntu.com/manpages/resolute/man1/gnunumfmt.1.html

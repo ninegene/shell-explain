@@ -7,6 +7,7 @@ aliases: [gpwd]
 tags: [shell, navigation, directories]
 implementations: [bash, gnu, apple, busybox]
 updated: 2026-12-11
+popularity: 2
 references:
   - https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html#index-pwd
   - https://www.gnu.org/software/coreutils/manual/html_node/pwd-invocation.html

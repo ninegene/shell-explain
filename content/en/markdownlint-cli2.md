@@ -7,6 +7,7 @@ aliases: []
 tags: [developer, markdown, lint]
 implementations: [upstream]
 updated: 2026-12-11
+popularity: 4
 references:
   - https://github.com/DavidAnson/markdownlint-cli2#readme
   - https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md

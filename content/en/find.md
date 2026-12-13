@@ -7,6 +7,7 @@ aliases: [gfind]
 tags: [files, search, directories]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-08
+popularity: 1
 references:
   - https://www.gnu.org/software/findutils/manual/
   - https://man.freebsd.org/cgi/man.cgi?query=find&sektion=1

@@ -7,6 +7,7 @@ aliases: []
 tags: [editor, text, developer]
 implementations: [upstream]
 updated: 2026-12-11
+popularity: 1
 references:
   - https://vimhelp.org/
   - https://manpages.ubuntu.com/manpages/resolute/man1/vim.1.html

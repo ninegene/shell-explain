@@ -7,6 +7,7 @@ aliases: []
 tags: [text, replace, developer]
 implementations: [upstream]
 updated: 2026-12-11
+popularity: 4
 references:
   - https://github.com/chmln/sd#readme
   - https://manpages.ubuntu.com/manpages/resolute/man1/sd.1.html

@@ -7,6 +7,7 @@ aliases: []
 tags: [files, backup, network]
 implementations: [upstream]
 updated: 2026-12-08
+popularity: 2
 references:
   - https://rsync.samba.org/documentation.html
   - https://github.com/kristapsdz/openrsync#readme

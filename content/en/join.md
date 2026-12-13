@@ -7,6 +7,7 @@ aliases: [gjoin]
 tags: [text, files, columns]
 implementations: [gnu, apple]
 updated: 2026-12-11
+popularity: 4
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/join-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=join&sektion=1

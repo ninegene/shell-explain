@@ -7,6 +7,7 @@ aliases: [gnice]
 tags: [process, system]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-11
+popularity: 4
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/nice-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=nice&sektion=1

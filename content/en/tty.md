@@ -7,6 +7,7 @@ aliases: [gtty]
 tags: [terminal, system]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-12
+popularity: 4
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/tty-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=tty&sektion=1

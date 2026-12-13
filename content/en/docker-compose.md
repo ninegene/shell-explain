@@ -7,6 +7,7 @@ aliases: [compose]
 tags: [containers, developer, devops]
 implementations: [upstream]
 updated: 2026-12-12
+popularity: 2
 references:
   - https://docs.docker.com/compose/
 ---

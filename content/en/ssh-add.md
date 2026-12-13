@@ -7,6 +7,7 @@ aliases: [sshadd]
 tags: [ssh, security, keys]
 implementations: [upstream]
 updated: 2026-12-11
+popularity: 3
 references:
   - https://man.openbsd.org/ssh-add
   - https://manpages.ubuntu.com/manpages/resolute/man1/ssh-add.1.html

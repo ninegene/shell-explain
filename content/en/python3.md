@@ -7,6 +7,7 @@ aliases: [python]
 tags: [developer, python, runtime]
 implementations: [upstream]
 updated: 2026-12-08
+popularity: 1
 references:
   - https://docs.python.org/3/using/cmdline.html
   - https://docs.python.org/3/

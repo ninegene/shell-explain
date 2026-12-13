@@ -7,6 +7,7 @@ aliases: [gsplit]
 tags: [files, text]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-12
+popularity: 3
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/split-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=split&sektion=1

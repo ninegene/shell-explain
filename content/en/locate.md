@@ -7,6 +7,7 @@ aliases: [glocate]
 tags: [files, search, index]
 implementations: [gnu, apple]
 updated: 2026-11-18
+popularity: 4
 references:
   - https://www.gnu.org/software/findutils/manual/html_node/Invoking-locate.html
   - https://man.freebsd.org/cgi/man.cgi?query=locate&sektion=1

@@ -7,6 +7,7 @@ aliases: [gln]
 tags: [files, links]
 implementations: [gnu, apple, busybox]
 updated: 2026-12-10
+popularity: 2
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/ln-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=ln&sektion=1

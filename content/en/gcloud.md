@@ -7,6 +7,7 @@ aliases: []
 tags: [cloud, gcp, devops]
 implementations: [upstream]
 updated: 2026-12-12
+popularity: 3
 references:
   - https://cloud.google.com/sdk/gcloud/reference
   - https://cloud.google.com/sdk/docs/cheatsheet

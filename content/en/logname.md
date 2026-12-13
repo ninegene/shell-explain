@@ -7,6 +7,7 @@ aliases: [glogname]
 tags: [users, system]
 implementations: [gnu, apple]
 updated: 2026-12-12
+popularity: 5
 references:
   - https://www.gnu.org/software/coreutils/manual/html_node/logname-invocation.html
   - https://man.freebsd.org/cgi/man.cgi?query=logname&sektion=1

@@ -7,6 +7,7 @@ aliases: []
 tags: [awk, bugs, gnu]
 implementations: [upstream]
 updated: 2026-11-18
+popularity: 5
 references:
   - https://www.gnu.org/software/gawk/manual/html_node/Bugs.html
   - https://manpages.ubuntu.com/manpages/resolute/man1/gawkbug.1.html

@@ -7,6 +7,7 @@ aliases: []
 tags: [shell, prompt, productivity]
 implementations: [upstream]
 updated: 2026-11-16
+popularity: 3
 references:
   - https://starship.rs/config/
 ---

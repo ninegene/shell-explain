@@ -7,6 +7,7 @@ aliases: [gprintf]
 tags: [shell, text, scripts]
 implementations: [bash, gnu, apple, busybox]
 updated: 2026-12-10
+popularity: 2
 references:
   - https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html#index-printf
   - https://www.gnu.org/software/coreutils/manual/html_node/printf-invocation.html
