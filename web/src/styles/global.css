@@ -1175,3 +1175,66 @@ input::placeholder {
 .confirm-lesson strong {
   display: block;
 }
+
+/* Captured CLI output on the Explain CLI page (not copyable, unlike command blocks) */
+.prose pre.cli-output {
+  background: var(--ink);
+  color: #e3ece6;
+  padding: 18px 20px;
+  max-height: 28em;
+  overflow: auto;
+  margin: 0 0 24px;
+}
+.prose pre.cli-output + pre.cli-output {
+  margin-top: -8px;
+}
+.prose pre.cli-output.cli-screen {
+  border: 1px solid #3d5853;
+}
+.prose pre.cli-output .a-bold {
+  font-weight: 700;
+}
+.prose pre.cli-output .a-dim {
+  color: #a9bbb3;
+}
+.prose pre.cli-output .a-ul {
+  text-decoration: underline;
+}
+.prose pre.cli-output .a-green {
+  color: #8fdca4;
+}
+.prose pre.cli-output .a-blue {
+  color: #94b8ff;
+}
+.prose pre.cli-output .a-magenta {
+  color: #eba6ee;
+}
+/* A command block sits directly above its output block. */
+.prose pre:has(+ pre.cli-output) {
+  margin-bottom: 8px;
+}
+.prose kbd {
+  font: inherit;
+  font-size: 0.85em;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 1px 6px;
+  white-space: nowrap;
+}
+.cta-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin: 32px 0 8px;
+  padding: 20px 24px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.cta-band p {
+  margin: 0;
+}

@@ -688,6 +688,94 @@ test('Explain CLI page: terminal example and install steps', async ({
   expect(response?.status()).toBe(404);
 });
 
+test('Explain CLI page: captured output matches the built binary', () => {
+  // Fails when the CLI's output or key help changes without the page being
+  // regenerated (`just build && just cli-demos`).
+  execFileSync(
+    'python3',
+    [
+      fileURLToPath(
+        new URL('../scripts/capture-cli-demos.py', import.meta.url),
+      ),
+      '--check',
+    ],
+    { encoding: 'utf8', stdio: 'pipe' },
+  );
+});
+
+test('Explain CLI page: showcase sections, copy buttons and overflow', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const demos = JSON.parse(
+    readFileSync(
+      new URL('../src/data/cli-demos.json', import.meta.url),
+      'utf8',
+    ),
+  );
+  await page.goto('/cli/');
+  const main = page.locator('main');
+  for (const heading of [
+    'Why use it',
+    'How to search and browse',
+    'Help and usage',
+    'Real output',
+    'Install',
+  ]) {
+    await expect(
+      main.getByRole('heading', { name: heading, exact: true }),
+    ).toBeVisible();
+  }
+  // Call to action near the top and after the demos, both to the install section.
+  await expect(page.locator('.hero a.button[href="#install"]')).toBeVisible();
+  await expect(page.locator('.cta-band a[href="#install"]')).toBeVisible();
+  await expect(page.locator('#install')).toHaveCount(1);
+  // The key help lines shown are the ones the program prints.
+  for (const line of [
+    demos.tui.help_line,
+    demos.tui.reference_help_line,
+    demos.tui.typing_help_line,
+  ]) {
+    await expect(
+      page.locator('pre[data-output]').filter({ hasText: line }).first(),
+    ).toBeVisible();
+  }
+  // Every command block has its own copy button copying only that block;
+  // captured output blocks have none.
+  const commands = page.locator('.prose pre:not([data-output])');
+  const count = await commands.count();
+  expect(count).toBeGreaterThan(15);
+  await expect(
+    page.getByRole('button', { name: 'Copy code example' }),
+  ).toHaveCount(count);
+  await expect(page.locator('pre[data-output] button')).toHaveCount(0);
+  for (const index of [0, 3, count - 1]) {
+    const expected = await commands.nth(index).locator('code').textContent();
+    await commands.nth(index).getByRole('button').click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      expected,
+    );
+    expect(expected).not.toMatch(/^\s*\$/);
+  }
+  // A shown command is an `explain` command line and its output is shown.
+  for (const demo of demos.demos) {
+    await expect(
+      page
+        .locator('pre:not([data-output]) code', { hasText: demo.command })
+        .first(),
+    ).toBeVisible();
+  }
+  for (const width of [375, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+});
+
 test('quiz: wrong answers retry, passing and confirming complete the lesson and update home', async ({
   page,
 }) => {
