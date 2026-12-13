@@ -62,7 +62,7 @@ const variantURL = (id: string) =>
             aria-current={v === implementation ? 'page' : undefined}
           >
             {labels[v]}
-            <span aria-hidden="true">{v === implementation ? '●' : '↗'}</span>
+            {v !== implementation && <span aria-hidden="true">↗</span>}
           </a>
         ))}
       </nav>

@@ -39,7 +39,7 @@ Read the picture from top to bottom. The bytes in the file never change. Only th
                               |        |        |
    read as text              'h'      'i'    new line
                               |        |        |
-   shown by the terminal       h        i    (next line)
+   shown by the terminal      h        i    (next line)
 
    read as numbers           104      105       10
    (what a tool like od shows)

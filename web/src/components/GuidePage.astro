@@ -62,7 +62,7 @@ const relatedGuides = guide.related_guides.flatMap((id) => {
             aria-current={g.id === guide.id ? 'page' : undefined}
           >
             {g.title}
-            <span aria-hidden="true">{g.id === guide.id ? '●' : '↗'}</span>
+            {g.id !== guide.id && <span aria-hidden="true">↗</span>}
           </a>
         ))}
       </nav>

@@ -211,11 +211,18 @@ test('search also finds guides and glossary words', async ({ page }) => {
     page.locator('[data-learn="guide"]:visible a').first(),
   ).toHaveAttribute('href', /^\/learn\/[a-z-]+\/$/);
 
-  // A one-letter query matches everything: only a few words are listed, with
-  // a link to the full glossary.
+  // A broad query previews three results, then expands and collapses them.
   await query.fill('e');
-  await expect(page.locator('[data-learn="term"]:visible')).toHaveCount(8);
-  await expect(page.locator('#learn-more')).toBeVisible();
+  const hits = page.locator('[data-learn]:visible');
+  await expect(hits).toHaveCount(3);
+  const more = page.locator('#learn-more');
+  await expect(more).toHaveAttribute('aria-expanded', 'false');
+  await more.click();
+  await expect(more).toHaveAttribute('aria-expanded', 'true');
+  expect(await hits.count()).toBeGreaterThan(3);
+  await more.click();
+  await expect(hits).toHaveCount(3);
+  await expect(more).toHaveAttribute('aria-expanded', 'false');
 
   // Choosing an implementation hides them: they are not implementation-specific.
   await query.fill('stderr');
@@ -536,7 +543,7 @@ test('learn index, home page start section, navigation and learn-more links', as
   await expect(
     page.locator('.series-tiles .series-card a').first(),
   ).toHaveAttribute('href', `/learn/${first.id}/`);
-  await page.getByRole('link', { name: 'All lessons' }).click();
+  await page.getByRole('link', { name: 'All lessons', exact: true }).click();
   await expect(page).toHaveURL(/\/learn\/$/);
   // A command page lists the guides it names, and only those.
   await page.goto('/commands/ls/');
@@ -737,14 +744,15 @@ test('static pages work without JavaScript and use no third-party resources', as
   await context.close();
 });
 
-test('home page is about lessons: progress first, no command search or list', async ({
-  page,
-}) => {
+test('home page offers search and lessons', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('h1')).toContainText('Learn the shell');
   await expect(page.locator('.hero-terminal')).toHaveCount(0);
   await expect(page.locator('#command-search, .command-list')).toHaveCount(0);
-  await expect(page.getByRole('searchbox')).toHaveCount(0);
+  await page.getByRole('searchbox').fill('grep');
+  await page.getByRole('button', { name: /search/i }).click();
+  await expect(page).toHaveURL(/\/commands\/\?q=grep/);
+  await page.goto('/');
   const headings = await page.locator('main h2').allTextContents();
   expect(headings.indexOf('Saved in this browser.')).toBeGreaterThan(
     headings.indexOf('Start with a question'),
@@ -945,4 +953,19 @@ test('404 and visual review artifacts', async ({ page }) => {
     path: '/tmp/shell-explain-mobile.png',
     fullPage: true,
   });
+});
+
+test('selected sidebar items have one indicator', async ({ page }) => {
+  for (const url of ['/commands/find/apple/', '/learn/big-picture/']) {
+    await page.goto(url);
+    const selected = page.locator('.variant-nav a[aria-current="page"]');
+    await expect(selected).toHaveCount(1);
+    await expect(selected.locator('span')).toHaveCount(0);
+    await expect(selected).not.toContainText('●');
+    expect(
+      await selected.evaluate(
+        (element) => getComputedStyle(element, '::after').content,
+      ),
+    ).not.toBe('none');
+  }
 });
