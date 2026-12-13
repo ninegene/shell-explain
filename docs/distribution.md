@@ -56,6 +56,16 @@ Install with `mise use -g github:ninegene/shell-explain`. Use consistent release
 
 A central registry entry is only a convenience shorthand and may require adoption evidence. Current guidance supports using the GitHub backend without one. Avoid designing new integration around the deprecated ubi backend. References: [GitHub backend](https://mise.jdx.dev/dev-tools/backends/github.html) and [registry policy](https://mise.jdx.dev/contributing/registry.html).
 
+## Upgrade notice
+
+The CLI never upgrades itself. It tells users that a newer release exists and which command upgrades their install; `internal/update` implements it.
+
+- **Check:** a GET of `https://github.com/ninegene/shell-explain/releases/latest`, reading the redirect to `/releases/tag/vX.Y.Z` (the same source as `install.sh`, not rate limited by the API). No cookies, body or identifiers; the User-Agent is `explain-update-check`. Only a stable `vX.Y.Z` tag counts, so drafts and prereleases are ignored. The result is cached for 24 hours in `explain/update-check.json` under the user cache directory; a failure is not retried for an hour and is silent. `EXPLAIN_UPDATE_URL` replaces the URL, for tests.
+- **When:** the terminal UI starts the check in the background (3 second limit) and shows `update available: vX.Y.Z` on the list's title row when it fits; the full notice is printed after the UI closes, only if the check had finished. `explain update-check [--format json]` checks live (8 seconds), ignores the cache and the opt-out, and exits 0 (current or development build), 10 (newer release) or 1 (could not check). Lookups, pipes, `--json`, non-terminals and CI never check.
+- **Opt out:** `EXPLAIN_NO_UPDATE_CHECK=1`, `CI` set, or `update_check = false` in the preferences file (`explain/config` in the user config directory). Development builds (`dev`, `0.1.0-dev`, dirty) are never told to upgrade.
+- **Install method** is guessed from the executable path after symlinks: `/Cellar/shell-explain/` is Homebrew, `/mise/installs/` (or `$MISE_DATA_DIR/installs/`) is mise, `~/.local/bin` is the install script (flagged as a guess); anything else lists all three.
+- **Commands shown:** Homebrew `brew update && brew upgrade ninegene/tap/shell-explain` (the formula can lag a release until its PR is merged, so brew may report nothing yet); mise `mise upgrade github:ninegene/shell-explain` (keeps the configured range, so a pinned exact version needs `mise use -g github:ninegene/shell-explain@latest`); script `curl -fsSL .../install.sh | sh -s -- --force` (the installer refuses to replace an existing `explain` without `--force` and verifies the SHA-256). Keep these in step with `internal/update/install.go`.
+
 ## Website publishing
 
 Host the static Astro site at **shell-explain.ninegene.com** on AWS: a private S3 bucket behind CloudFront with an ACM certificate, defined in Pulumi under `infra/pulumi` and deployed by GitHub Actions through an OIDC role (no stored keys). It reuses the account, Pulumi state backend and `ninegene.com` Route 53 zone of the personal site; see [infra/README.md](../infra/README.md). It costs a few cents a month. No application server or database is planned. This replaces the earlier GitHub Pages plan, which would have required making the repository public first.

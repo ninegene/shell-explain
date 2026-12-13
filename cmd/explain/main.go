@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"runtime"
 	"strconv"
 
@@ -14,6 +15,7 @@ import (
 	"github.com/ninegene/shell-explain/internal/detect"
 	"github.com/ninegene/shell-explain/internal/startup"
 	"github.com/ninegene/shell-explain/internal/tui"
+	"github.com/ninegene/shell-explain/internal/update"
 )
 
 var version = "dev"
@@ -29,6 +31,7 @@ func main() {
 		width, guideWidth = n, n
 	}
 	cfg := cli.Config{Version: version, Width: width, GuideWidth: guideWidth, Color: cli.TerminalColor(os.Stdout), Detector: detect.Detector{OS: runtime.GOOS, Path: os.Getenv("PATH")}}
+	cfg.Update, cfg.Install = update.NewChecker(os.Getenv), installMethod()
 	interactive := cli.IsTerminal(os.Stdin) && cli.IsTerminal(os.Stdout)
 	if interactive {
 		cfg.Browse = func(query string) error { return browse(c, cfg, query) }
@@ -50,14 +53,46 @@ func main() {
 // browse starts the interactive browser. It selects documentation without
 // launching any process, like `--no-probe`.
 func browse(c *catalog.Catalog, cfg cli.Config, query string) error {
-	return tui.Run(tui.Env{
+	// The newer-release check runs in the background, only here (never for
+	// plain lookups), and only when not opted out. Its notice is printed after
+	// the screen closes, and only if the check had already finished.
+	var watch *update.Watch
+	cfgPath, _ := startup.Path()
+	if update.Enabled(os.Getenv, cfgPath) && !update.IsDev(cfg.Version) {
+		watch = update.NewWatch(cfg.Update, cfg.Version)
+	}
+	env := tui.Env{
 		Catalog: c,
 		Select: func(e *catalog.Entry) (detect.Selection, error) {
 			return cli.SelectImplementation(context.Background(), cfg, e, true)
 		},
 		Color: cfg.Color,
 		Query: query,
-	})
+	}
+	if watch != nil {
+		env.UpdateHint = watch.Run
+	}
+	err := tui.Run(env)
+	if watch != nil {
+		if r, ok := watch.Result(); ok {
+			fmt.Fprint(os.Stderr, "\n"+update.Notice(r, cfg.Install))
+		}
+	}
+	return err
+}
+
+// installMethod classifies this executable's location (see update.Detect).
+func installMethod() update.Install {
+	exe, err := os.Executable()
+	if err != nil {
+		return update.Install{Method: update.Unknown}
+	}
+	resolved, err := filepath.EvalSymlinks(exe)
+	if err != nil {
+		resolved = exe
+	}
+	home, _ := os.UserHomeDir()
+	return update.Detect(exe, resolved, home, os.Getenv("MISE_DATA_DIR"))
 }
 
 // startInteractive handles `explain` with no arguments on a terminal: show the

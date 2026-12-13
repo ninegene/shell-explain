@@ -702,3 +702,41 @@ func TestStackedCommentBreaksLongDescriptions(t *testing.T) {
 		}
 	}
 }
+
+func TestUpdateHintAppearsOnlyWhenKnownAndNeverBlocks(t *testing.T) {
+	var copied []string
+	m := newModel(t, &copied)
+	if cmd := m.Init(); cmd == nil {
+		t.Fatal("Init should return the blink command")
+	}
+	if strings.Contains(m.View().Content, "update available") {
+		t.Fatal("no hint without a check")
+	}
+	// A check that never finishes must not block Init, Update or View.
+	block := make(chan struct{})
+	defer close(block)
+	m.env.UpdateHint = func() string { <-block; return "update available: v9.9.9" }
+	m.Init() // returns commands without running them
+	m.Update(tea.KeyPressMsg{Code: tea.KeyDown})
+	if strings.Contains(m.View().Content, "v9.9.9") {
+		t.Fatal("hint shown before the check finished")
+	}
+	// The result arrives as a message.
+	m.env.UpdateHint = func() string { return "update available: v0.3.0" }
+	msg := m.checkUpdate()()
+	m.Update(msg)
+	if !strings.Contains(m.View().Content, "update available: v0.3.0") {
+		t.Fatalf("hint missing:\n%s", m.View().Content)
+	}
+	// An empty result (current, offline, opted out) shows nothing.
+	m.Update(updateHintMsg(""))
+	if strings.Contains(m.View().Content, "update available") {
+		t.Fatal("empty hint should clear")
+	}
+	// Narrow terminals keep the title and drop the hint.
+	m.Update(updateHintMsg("update available: v0.3.0"))
+	m.Update(tea.WindowSizeMsg{Width: 30, Height: 20})
+	if strings.Contains(m.View().Content, "update available") {
+		t.Fatal("hint should be dropped when it does not fit")
+	}
+}
