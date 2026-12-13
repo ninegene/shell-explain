@@ -1698,3 +1698,10 @@ select:focus-visible {
 .prose pre.cli-output {
   background-color: #d9dfe6;
 }
+
+.prose pre,
+.prose pre:has(code.language-diagram),
+.prose pre.cli-output {
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
