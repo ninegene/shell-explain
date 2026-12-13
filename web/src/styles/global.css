@@ -1728,3 +1728,88 @@ h1 em,
 .eyebrow {
   color: var(--muted);
 }
+
+/* Inline explanations are buttons, not links or changes to lesson text. */
+button.term-help {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline dotted #1d4ed8;
+  text-underline-offset: 0.2em;
+}
+button.term-help:hover {
+  text-decoration-style: solid;
+}
+.term-help-hint {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.term-dialog {
+  width: min(42rem, calc(100% - 2rem));
+  max-height: min(80vh, 48rem);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-top: 4px solid #1d4ed8;
+  color: var(--ink);
+  background: #fff;
+  overflow-y: auto;
+}
+.term-dialog::backdrop {
+  background: rgb(20 23 26 / 55%);
+}
+.term-dialog-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem 0;
+}
+.term-dialog-head h2 {
+  font-size: 1.5rem;
+  margin: 0;
+  line-height: 1.3;
+}
+.term-close {
+  min-width: 44px;
+  min-height: 44px;
+  background: #fff;
+  border: 1px solid #9aa9b8;
+  font-size: 1.5rem;
+}
+.term-dialog-body {
+  padding: 0 1.5rem 1rem;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.term-dialog-body a {
+  color: #1d4ed8;
+}
+.term-dialog-foot {
+  border-top: 1px solid var(--line);
+  padding: 1rem 1.5rem;
+}
+.term-dialog-foot .button {
+  width: 100%;
+}
+@media (max-width: 600px) {
+  .term-dialog {
+    width: 100%;
+    max-width: none;
+    max-height: 85vh;
+    margin: auto 0 0;
+  }
+  .term-dialog-head,
+  .term-dialog-body,
+  .term-dialog-foot {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+}
+html:has(.term-dialog[open]) {
+  overflow: hidden;
+}
