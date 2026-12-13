@@ -72,10 +72,29 @@ jobs:
       # watcher test (web/scripts/content-watch.test.mjs), which is skipped for now
       # because it failed on this runner (run 44032763061). The pretest step builds
       # the bin/explain binary that the browser tests compare the site against.
+      #
+      # The per-page CLI/web parity tests are 619 of the ~660 tests and most of the
+      # step's time. A pull request runs them for a fixed sample of commands plus the
+      # commands whose content/en/<command>.md it changes; pushes to main and manual
+      # runs compare every page. A bad change that the sample misses turns main red
+      # and the Deploy workflow (which needs a green push to main) does not run.
       - name: Browser tests (Playwright)
         if: ${{ !cancelled() }}
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           npm --prefix web run pretest
+          if [[ "$EVENT_NAME" == pull_request ]]; then
+            git fetch --no-tags --depth=1 origin "$BASE_SHA"
+            changed="$(git diff --name-only "$BASE_SHA" HEAD -- 'content/en/*.md' \
+              | sed -E 's#^content/en/(.*)\.md$#\1#' | { grep -v / || true; } | paste -sd, -)"
+            export PARITY_SCOPE=sample PARITY_CHANGED="$changed"
+            echo "Parity tests: sample plus changed commands (${changed:-none})"
+          else
+            echo "Parity tests: every command page"
+          fi
           node web/scripts/test-e2e.mjs
       - name: Upload smoke-test evidence
         if: ${{ !cancelled() }}
