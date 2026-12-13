@@ -3,13 +3,23 @@ schema_version: 1
 id: glossary
 title: Words You Will See
 summary: Short definitions of the words beginners meet when they start using a terminal.
-updated: 2026-11-09
+updated: 2026-12-12
 ---
 
 ## Absolute path
 A path that starts with `/`, so it names a file or folder from the top of the tree, wherever you are.
 
 See: files-and-folders
+
+## Alias
+A shell shortcut that replaces a command word with other text when the shell reads it. Its availability can differ between interactive shells and scripts.
+
+See: which-tool-do-i-have
+
+## API
+A way for one program to ask another program or service to do something or provide information. A web API accepts requests over the web.
+
+See: fetch-from-the-web
 
 ## Archive
 One file that holds many files and folders, with their names, so they can be stored or sent together. The tar command makes archives. An archive is not compressed unless you ask for that.
@@ -156,20 +166,40 @@ Your personal folder. In the shell, `~` stands for it.
 
 See: files-and-folders
 
+## HTTP
+A set of rules for requests and responses on the web. Browsers and programs use it to communicate with web servers.
+
+See: fetch-from-the-web
+
 ## Implementation
 One particular program that does the job a command name stands for. GNU sed, macOS sed and BusyBox sed are three implementations of sed.
 
 See: same-command-many-versions, whos-who
+
+## JSON
+A text format for structured data, often used to send information between programs. It can represent values such as strings, numbers, lists and objects.
+
+See: fetch-from-the-web
 
 ## Kernel
 The core of the operating system. It decides which program gets the CPU and memory, and it talks to the hardware on behalf of programs.
 
 See: big-picture, what-is-an-os, who-is-boss
 
+## Library
+A collection of reusable code that programs can use instead of each including its own copy of the same work.
+
+See: distributions
+
 ## Linux
 A Unix-like kernel written from scratch by Linus Torvalds, first developed in 1991 and made free software in 1992. The GNU Project calls a complete system built from GNU tools and this kernel GNU/Linux.
 
 See: family-tree, whos-who
+
+## Locale
+A set of language and regional settings that can affect how programs sort text and display information.
+
+See: count-and-sort
 
 ## macOS
 Apple's operating system for the Mac. It is built on Darwin and adds graphical layers on top.
@@ -215,6 +245,11 @@ See: files-and-folders
 The environment variable that lists the folders, separated by colons, where the shell looks for a program by name.
 
 See: path-and-environment
+
+## Pattern
+A description of text or names to match. Its special characters depend on the tool: a shell filename pattern and a grep regular expression follow different rules.
+
+See: find-a-word
 
 ## Permission
 A setting that says whether the owner, the group or everyone else may read, write or execute a file.
@@ -276,10 +311,20 @@ The top folder, written `/`. Every other file and folder is inside it.
 
 See: files-and-folders
 
+## Script
+A file containing commands that an interpreter, such as a shell, can read and run.
+
+See: which-tool-do-i-have, find-a-word
+
 ## Shell
 A program that reads the commands you type and starts the programs they name. Bash and zsh are shells.
 
 See: big-picture, terminal-shell-command
+
+## Signal
+A notification sent to a process about an event. Some signals ask the process to stop, though the effect depends on the signal and the process.
+
+See: exit-codes
 
 ## Software
 Instructions, stored as files, that tell a computer what to do. The operating system and every program you run are software.
@@ -345,6 +390,11 @@ See: family-tree
 Behaving like Unix without being a direct descendant. Linux, a clone written from scratch, and the GNU system, written to be compatible with Unix, are Unix-like.
 
 See: family-tree, whos-who
+
+## URL
+An address that identifies a resource, such as a web page or a file, and usually says how to reach it.
+
+See: fetch-from-the-web
 
 ## UTF-8
 The common way to write text as bytes today. ASCII characters keep their numbers, and other characters take two or more bytes.

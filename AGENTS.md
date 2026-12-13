@@ -22,6 +22,8 @@ Stages 1–4 are implemented locally: original content in content/en, Go parser/
 
 ## Website design
 
+- Lesson term help uses the shared glossary and a per-guide selection; follow the Lesson term help rules in [docs/content-format.md](docs/content-format.md).
+
 - Follow [docs/web-design.md](docs/web-design.md) for website layout, color, readability, discovery and interaction decisions.
 
 ## Architecture conventions

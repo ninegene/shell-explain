@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { guideTerms, termReferences } from '../src/data/guide-term-help';
 
 const binary = fileURLToPath(new URL('../../bin/explain', import.meta.url));
 const catalog = JSON.parse(
@@ -434,7 +435,10 @@ const normalizeHTML = (s: string) =>
 async function renderedHTML(node: Locator) {
   return node.locator('.prose').evaluate((el) => {
     const copy = el.cloneNode(true) as HTMLElement;
-    copy.querySelectorAll('button').forEach((b) => b.remove());
+    copy
+      .querySelectorAll('button.term-help')
+      .forEach((b) => b.replaceWith(b.textContent ?? ''));
+    copy.querySelectorAll('button.copy-button').forEach((b) => b.remove());
     copy
       .querySelectorAll('pre, table')
       .forEach((e) =>
@@ -1008,4 +1012,82 @@ test('selected sidebar items have one indicator', async ({ page }) => {
       ),
     ).not.toBe('none');
   }
+});
+
+test('lesson term help covers every guide and preserves no-script text', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  for (const guide of catalog.guides) {
+    await page.goto(`/learn/${guide.id}/`);
+    await expect(
+      page.locator('button.term-help').first(),
+      guide.id,
+    ).toBeVisible();
+    const ids = await page
+      .locator('button.term-help')
+      .evaluateAll((buttons) =>
+        buttons.map((button) => (button as HTMLElement).dataset.term),
+      );
+    expect(new Set(ids).size, guide.id).toBe(ids.length);
+    for (const id of guideTerms[guide.id]) {
+      expect(ids, `${guide.id}: ${id} is not marked`).toContain(id);
+      expect(
+        termReferences[id]?.length,
+        `${id} needs a reference`,
+      ).toBeGreaterThan(0);
+      expect(
+        termReferences[id].every((ref) => new URL(ref).protocol === 'https:'),
+      ).toBe(true);
+      expect(
+        catalog.glossary.terms.some((term: { id: string }) => term.id === id),
+        `${guide.id}: ${id}`,
+      ).toBe(true);
+    }
+    await expect(page.locator('[data-term-hint]')).toBeVisible();
+    await expect(
+      page.locator(
+        'pre button.term-help, a button.term-help, .quiz button.term-help',
+      ),
+    ).toHaveCount(0);
+  }
+  await page.goto('/learn/fetch-from-the-web/');
+  const term = page.getByRole('button', { name: 'HTTP', exact: true });
+  await term.focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'HTTP' })).toBeVisible();
+  expect(
+    (await new AxeBuilder({ page }).include('.term-dialog').analyze())
+      .violations,
+  ).toEqual([]);
+  await expect(dialog.locator('a[target="_blank"]').first()).toHaveAttribute(
+    'href',
+    'https://developer.mozilla.org/en-US/docs/Glossary/HTTP',
+  );
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(term).toBeFocused();
+  await term.click();
+  await dialog.getByRole('button', { name: 'Back to the lesson' }).click();
+  await expect(term).toBeFocused();
+  await page.setViewportSize({ width: 375, height: 700 });
+  await term.click();
+  const dialogBox = await dialog.boundingBox();
+  expect(dialogBox).not.toBeNull();
+  expect(dialogBox!.x + dialogBox!.width).toBeLessThanOrEqual(375);
+  await dialog.getByRole('button', { name: 'Close explanation' }).click();
+  await expect(term).toBeFocused();
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    baseURL,
+  });
+  const plain = await context.newPage();
+  await plain.goto('/learn/fetch-from-the-web/');
+  await expect(plain.locator('button.term-help')).toHaveCount(0);
+  await expect(plain.locator('[data-term-hint]')).toBeHidden();
+  await expect(plain.locator('.guide-body')).toContainText('HTTP');
+  await context.close();
 });

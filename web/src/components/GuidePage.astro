@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import GuideQuiz from './GuideQuiz.astro';
 import { commands } from '../lib/catalog';
+import { guideTerms, termReferences } from '../data/guide-term-help';
 import {
   type Guide,
   findGuide,
@@ -9,6 +10,7 @@ import {
   guideNumber,
   guideURL,
   guides,
+  glossary,
   guidesIn,
   neighbors,
   seriesOf,
@@ -17,6 +19,15 @@ interface Props {
   guide: Guide;
 }
 const { guide } = Astro.props;
+const ids = guideTerms[guide.id];
+if (!ids) throw new Error(`No term-help selections for guide: ${guide.id}`);
+const selectedTerms = ids.map((id) => {
+  const term = glossary.terms.find((entry) => entry.id === id);
+  const references = termReferences[id];
+  if (!term || !references?.length)
+    throw new Error(`Missing term or reference: ${guide.id} / ${id}`);
+  return { id, term: term.term, html: term.html, references };
+});
 const info = seriesOf(guide);
 const number = guideNumber(guide.id);
 const { prev, next } = neighbors(guide.id);
@@ -80,6 +91,9 @@ const relatedGuides = guide.related_guides.flatMap((id) => {
       </div>
     </aside>
     <article class="reference-body guide-body" data-guide={guide.id}>
+      <p class="term-help-hint" data-term-hint hidden>
+        Dotted words open a short explanation and further reading.
+      </p>
       {guide.sections.map((section) => (
         <section
           class="explanation-section"
@@ -90,7 +104,7 @@ const relatedGuides = guide.related_guides.flatMap((id) => {
           {section.title === 'Check yourself' ? (
             <GuideQuiz guide={guide} />
           ) : (
-            <div class="prose" set:html={section.html} />
+            <div class="prose" data-term-scope set:html={section.html} />
           )}
         </section>
       ))}
@@ -145,7 +159,13 @@ const relatedGuides = guide.related_guides.flatMap((id) => {
       <p class="copy-status" role="status" aria-live="polite"></p>
     </article>
   </div>
+  <script
+    type="application/json"
+    id="term-help-data"
+    set:html={JSON.stringify(selectedTerms).replaceAll('<', '\\u003c')}
+  />
 </Layout>
 <script>
+  import '../scripts/term-help';
   import '../scripts/copy-buttons';
 </script>
