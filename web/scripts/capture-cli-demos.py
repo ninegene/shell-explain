@@ -276,6 +276,10 @@ def main():
     if "--check" in sys.argv[1:]:
         current = OUTPUT.read_text(encoding="utf-8") if OUTPUT.exists() else ""
         if current != fresh:
+            import difflib
+            sys.stderr.writelines(list(difflib.unified_diff(
+                current.splitlines(keepends=True), fresh.splitlines(keepends=True),
+                "committed", "captured", n=1))[:80])
             sys.stderr.write(
                 "web/src/data/cli-demos.json is out of date with bin/explain.\n"
                 "Run `just build && just cli-demos`, review the diff and commit it.\n"
