@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/ninegene/shell-explain/content"
@@ -12,9 +13,22 @@ import (
 	"github.com/ninegene/shell-explain/internal/detect"
 )
 
+// sharedCatalog is loaded once: parsing every page takes about 40 ms, and
+// the tests that call run once per page (about 1,900 calls) spent most of
+// their time doing it. Run only reorders a catalog for --order=random or
+// Config.RandomOrder, so run refuses those and runConfigured loads its own.
+var sharedCatalog = sync.OnceValues(func() (*catalog.Catalog, error) {
+	return catalog.Load(content.Files)
+})
+
 func run(t *testing.T, args ...string) (int, string, string) {
 	t.Helper()
-	c, err := catalog.Load(content.Files)
+	for _, arg := range args {
+		if strings.HasPrefix(arg, "--order") {
+			t.Fatalf("run shares one catalog and %s may reorder it: use runConfigured", arg)
+		}
+	}
+	c, err := sharedCatalog()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -244,7 +258,7 @@ func TestDefaultOrderIsRandomButOptional(t *testing.T) {
 
 func TestJSONIsNeverShuffled(t *testing.T) {
 	for _, args := range [][]string{{"list", "--format=json"}, {"search", "files", "--format=json"}, {"list", "--format=json", "--order=random"}} {
-		_, fixed, _ := run(t, args...)
+		_, fixed, _ := runConfigured(t, Config{}, args...)
 		_, got, _ := runConfigured(t, Config{RandomOrder: true, Seed: 5}, args...)
 		if got != fixed {
 			t.Errorf("%v: JSON changed with RandomOrder", args)
@@ -253,7 +267,7 @@ func TestJSONIsNeverShuffled(t *testing.T) {
 }
 
 func TestOrderFlagValidation(t *testing.T) {
-	if status, _, err := run(t, "list", "--order=alphabetical"); status == 0 || !strings.Contains(err, "order must be") {
+	if status, _, err := runConfigured(t, Config{}, "list", "--order=alphabetical"); status == 0 || !strings.Contains(err, "order must be") {
 		t.Errorf("invalid order accepted: %d %q", status, err)
 	}
 }
