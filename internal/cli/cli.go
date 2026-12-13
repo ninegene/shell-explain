@@ -14,6 +14,7 @@ import (
 
 	"github.com/ninegene/shell-explain/internal/catalog"
 	"github.com/ninegene/shell-explain/internal/detect"
+	"github.com/ninegene/shell-explain/internal/update"
 )
 
 var Help = `explain — practical, offline command help
@@ -25,6 +26,7 @@ Usage:
   explain browse [WORDS]                       Interactive browser (also: explain with no arguments)
   explain learn [GUIDE] [--section NAME]       Beginner guides; GUIDE is a name or number
   explain glossary [WORD]                      Short definitions of words you will see
+  explain update-check [--format json]         Is a newer release out? How to upgrade (exit 10 = yes)
 
 Flags (may appear before or after COMMAND):
   --implementation ID                          Select documentation (see below)
@@ -44,6 +46,9 @@ Implementations: ` + implementationList + `.
 On a terminal, text output longer than one screen goes through a pager ($PAGER, or less).
 Text output shows example usages by default. --option selects an option directly.
 JSON always includes the full selected reference, independently of --details.
+explain update-check is the only command that uses the network, and only when you run it. The
+browser looks for a newer release at most once a day, in the background; turn that off with
+EXPLAIN_NO_UPDATE_CHECK=1 or "update_check = false" in the config file. explain never upgrades itself.
 Examples are never executed. PATH detection cannot see parent-shell aliases/functions.
 `
 
@@ -63,6 +68,10 @@ type Config struct {
 	// Browse starts the interactive browser with an initial query. It is nil
 	// unless standard input and output are terminals.
 	Browse func(query string) error
+	// Update looks up the latest release for `explain update-check`; Install
+	// says how this binary was installed, so the right upgrade command is shown.
+	Update  update.Checker
+	Install update.Install
 }
 type options struct {
 	implementation, platform, option, format, color, section string
@@ -103,6 +112,8 @@ func Run(ctx context.Context, c *catalog.Catalog, args []string, out, errOut io.
 	switch op.args[0] {
 	case "browse":
 		return runBrowse(op, out, errOut, cfg)
+	case "update-check":
+		return runUpdateCheck(ctx, op, out, errOut, cfg)
 	case "learn":
 		return runLearn(c, op, out, errOut, cfg)
 	case "glossary":

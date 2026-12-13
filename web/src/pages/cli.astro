@@ -409,6 +409,27 @@ const explanation =
       <code>--dry-run</code> to see what it would do. Other options are
       <code>--version</code> and <code>--dir</code>.
     </p>
+    <h2 id="upgrade">Upgrade</h2>
+    <p>
+      Run <code>explain update-check</code> to see whether a newer release is
+      out. It prints the upgrade command that matches how you installed it, and
+      exits with status 10 when a newer release exists. The terminal UI also
+      tells you once a day, after it closes; set
+      <code>EXPLAIN_NO_UPDATE_CHECK=1</code> to turn that off. explain never
+      upgrades itself.
+    </p>
+    <pre tabindex="0"><code>brew update &amp;&amp; brew upgrade ninegene/tap/shell-explain
+mise upgrade github:ninegene/shell-explain
+curl -fsSL https://github.com/ninegene/shell-explain/releases/latest/download/install.sh | sh -s -- --force</code></pre>
+    <p>
+      Use the line for your install. The Homebrew formula can lag a release
+      until its update is merged, so <code>brew</code> may report nothing yet:
+      try again later. If you pinned an exact version in mise, run
+      <code>mise use -g github:ninegene/shell-explain@latest</code>. The install
+      script needs <code>--force</code> to replace the existing file, and adds
+      <code>--dir DIR</code> if you installed somewhere other than
+      <code>~/.local/bin</code>.
+    </p>
     <h2>Download a release</h2>
     <p>
       Every{' '}
