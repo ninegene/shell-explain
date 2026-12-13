@@ -262,12 +262,8 @@ def tui_block():
 
 
 def build():
-    version = subprocess.run(
-        [str(BINARY), "--version"], stdout=subprocess.PIPE, env=clean_env(False)
-    ).stdout.decode().strip()
     return {
         "generated_by": "web/scripts/capture-cli-demos.py (run `just cli-demos`); do not edit by hand",
-        "binary": version,
         "demos": [run_demo(d) for d in DEMOS],
         "tui": tui_block(),
     }

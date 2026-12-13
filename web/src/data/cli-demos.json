@@ -1,6 +1,5 @@
 {
   "generated_by": "web/scripts/capture-cli-demos.py (run `just cli-demos`); do not edit by hand",
-  "binary": "explain dev (schema 1, content 874a5e516bfd6b468e1e170e2d7d56efee55b65a4288ee156e38db3e756ea962)",
   "demos": [
     {
       "id": "help",

@@ -3,7 +3,6 @@ import data from '../data/cli-demos.json';
 // Captured by scripts/capture-cli-demos.py from the built binary; the browser
 // tests fail when this file no longer matches what bin/explain prints.
 export const tui = data.tui;
-export const binaryVersion = data.binary;
 
 export function demo(id: string) {
   const found = data.demos.find((d) => d.id === id);
