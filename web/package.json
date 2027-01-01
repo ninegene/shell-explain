@@ -23,7 +23,7 @@
     "test:dev": "node --test scripts/content-watch.test.mjs scripts/progress.test.mjs"
   },
   "dependencies": {
-    "astro": "7.4.13"
+    "astro": "7.5.4"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
